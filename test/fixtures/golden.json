@@ -1,0 +1,368 @@
+{
+ "about": "Cannae played with Hannibal's plan and Rally. Regenerate with UPDATE_GOLDEN=1 after an intended engine change.",
+ "setup": [
+  {
+   "id": "rcav",
+   "x": 112,
+   "y": 122,
+   "a": 1.5707963267948966,
+   "hidden": false
+  },
+  {
+   "id": "leg0",
+   "x": 345,
+   "y": 118,
+   "a": 1.5707963267948966,
+   "hidden": false
+  },
+  {
+   "id": "leg4",
+   "x": 345,
+   "y": 88,
+   "a": 1.5707963267948966,
+   "hidden": false
+  },
+  {
+   "id": "leg1",
+   "x": 410,
+   "y": 118,
+   "a": 1.5707963267948966,
+   "hidden": false
+  },
+  {
+   "id": "leg5",
+   "x": 410,
+   "y": 88,
+   "a": 1.5707963267948966,
+   "hidden": false
+  },
+  {
+   "id": "leg2",
+   "x": 475,
+   "y": 118,
+   "a": 1.5707963267948966,
+   "hidden": false
+  },
+  {
+   "id": "leg6",
+   "x": 475,
+   "y": 88,
+   "a": 1.5707963267948966,
+   "hidden": false
+  },
+  {
+   "id": "leg3",
+   "x": 540,
+   "y": 118,
+   "a": 1.5707963267948966,
+   "hidden": false
+  },
+  {
+   "id": "leg7",
+   "x": 540,
+   "y": 88,
+   "a": 1.5707963267948966,
+   "hidden": false
+  },
+  {
+   "id": "acav",
+   "x": 690,
+   "y": 122,
+   "a": 1.5707963267948966,
+   "hidden": false
+  },
+  {
+   "id": "consul",
+   "x": 445,
+   "y": 50,
+   "a": 1.5707963267948966,
+   "hidden": false
+  },
+  {
+   "id": "hasdrubal",
+   "x": 112,
+   "y": 262,
+   "a": -1.5707963267948966,
+   "hidden": false
+  },
+  {
+   "id": "afrL",
+   "x": 262,
+   "y": 268,
+   "a": -1.5707963267948966,
+   "hidden": false
+  },
+  {
+   "id": "gaul1",
+   "x": 345,
+   "y": 262,
+   "a": -1.5707963267948966,
+   "hidden": false
+  },
+  {
+   "id": "gaul2",
+   "x": 443,
+   "y": 262,
+   "a": -1.5707963267948966,
+   "hidden": false
+  },
+  {
+   "id": "gaul3",
+   "x": 541,
+   "y": 262,
+   "a": -1.5707963267948966,
+   "hidden": false
+  },
+  {
+   "id": "afrR",
+   "x": 624,
+   "y": 268,
+   "a": -1.5707963267948966,
+   "hidden": false
+  },
+  {
+   "id": "numid",
+   "x": 700,
+   "y": 262,
+   "a": -1.5707963267948966,
+   "hidden": false
+  },
+  {
+   "id": "hannibal",
+   "x": 443,
+   "y": 330,
+   "a": -1.5707963267948966,
+   "hidden": false
+  }
+ ],
+ "log": [
+  {
+   "tick": 0,
+   "unit": "hasdrubal",
+   "order": {
+    "type": "charge",
+    "target": "rcav"
+   }
+  },
+  {
+   "tick": 0,
+   "unit": "numid",
+   "order": {
+    "type": "charge",
+    "target": "acav"
+   }
+  },
+  {
+   "tick": 706,
+   "unit": "hasdrubal",
+   "order": {
+    "type": "path",
+    "pts": [
+     [
+      200,
+      40
+     ],
+     [
+      330,
+      30
+     ]
+    ]
+   }
+  },
+  {
+   "tick": 1017,
+   "unit": "hannibal",
+   "order": {
+    "type": "move",
+    "x": 160,
+    "y": 390
+   }
+  },
+  {
+   "tick": 1101,
+   "unit": "hasdrubal",
+   "order": {
+    "type": "charge",
+    "target": "acav"
+   }
+  },
+  {
+   "tick": 1501,
+   "unit": "afrL",
+   "order": {
+    "type": "charge",
+    "target": "leg0"
+   }
+  },
+  {
+   "tick": 1501,
+   "unit": "afrR",
+   "order": {
+    "type": "charge",
+    "target": "leg3"
+   }
+  },
+  {
+   "tick": 1622,
+   "unit": "hasdrubal",
+   "order": {
+    "type": "move",
+    "x": 540.9370512668348,
+    "y": 198.66046303898614
+   }
+  },
+  {
+   "tick": 1910,
+   "unit": "gaul1",
+   "order": {
+    "type": "withdraw",
+    "left": 40
+   }
+  },
+  {
+   "tick": 1934,
+   "unit": "hasdrubal",
+   "order": {
+    "type": "charge",
+    "target": "leg4"
+   }
+  },
+  {
+   "tick": 1954,
+   "unit": "gaul3",
+   "order": {
+    "type": "withdraw",
+    "left": 40
+   }
+  },
+  {
+   "tick": 2008,
+   "unit": "numid",
+   "order": {
+    "type": "charge",
+    "target": "leg7"
+   }
+  },
+  {
+   "tick": 2860,
+   "unit": "gaul2",
+   "order": {
+    "type": "withdraw",
+    "left": 40
+   }
+  },
+  {
+   "tick": 4305,
+   "unit": "hannibal",
+   "order": {
+    "type": "rally",
+    "target": "gaul2"
+   }
+  },
+  {
+   "tick": 4424,
+   "unit": "afrL",
+   "order": {
+    "type": "charge",
+    "target": "leg4"
+   }
+  },
+  {
+   "tick": 4590,
+   "unit": "hannibal",
+   "order": {
+    "type": "move",
+    "x": 160,
+    "y": 390
+   }
+  },
+  {
+   "tick": 4776,
+   "unit": "numid",
+   "order": {
+    "type": "charge",
+    "target": "leg3"
+   }
+  },
+  {
+   "tick": 5097,
+   "unit": "hannibal",
+   "order": {
+    "type": "move",
+    "x": 160,
+    "y": 390
+   }
+  },
+  {
+   "tick": 5297,
+   "unit": "afrL",
+   "order": {
+    "type": "charge",
+    "target": "leg5"
+   }
+  },
+  {
+   "tick": 5298,
+   "unit": "hasdrubal",
+   "order": {
+    "type": "charge",
+    "target": "leg6"
+   }
+  },
+  {
+   "tick": 6022,
+   "unit": "numid",
+   "order": {
+    "type": "charge",
+    "target": "leg6"
+   }
+  },
+  {
+   "tick": 6022,
+   "unit": "afrR",
+   "order": {
+    "type": "charge",
+    "target": "leg6"
+   }
+  },
+  {
+   "tick": 6536,
+   "unit": "hasdrubal",
+   "order": {
+    "type": "charge",
+    "target": "leg5"
+   }
+  },
+  {
+   "tick": 6536,
+   "unit": "numid",
+   "order": {
+    "type": "charge",
+    "target": "leg2"
+   }
+  },
+  {
+   "tick": 6536,
+   "unit": "afrR",
+   "order": {
+    "type": "charge",
+    "target": "leg2"
+   }
+  }
+ ],
+ "finalTick": 7460,
+ "over": {
+  "win": true,
+  "reason": "Encirclement"
+ },
+ "fingerprints": {
+  "0": "72f242c7",
+  "150": "a482bb08",
+  "600": "41bccf4d",
+  "1500": "db6bccf1",
+  "3000": "daa49899",
+  "4500": "6a94d54b",
+  "6000": "e7e0758c",
+  "7460": "0fba6586"
+ }
+}

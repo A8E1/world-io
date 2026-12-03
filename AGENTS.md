@@ -1,0 +1,33 @@
+# world.io — notes for agents
+
+A single-file web game: Hannibal at Cannae, 216 BC. The live site is GitHub Pages serving `index.html` from `main`.
+
+## Commands
+
+```
+npm ci && npx playwright install chromium   # first time (in Claude's cloud workspace, system Chrome is used instead)
+npm run verify                              # everything: lint, types, build, engine tests, product scenarios
+npm run test:engine                         # engine only, ~15 s
+node verify/cli.mjs run <scenario> --device phone|mac
+node verify/cli.mjs shot <screen> --device phone|mac   # a screenshot of any screen → verify-out/shots/
+node verify/cli.mjs list                    # scenarios and screens
+```
+
+Done means `npm run verify` passes and you have looked at the screenshots for what you changed (in `verify-out/`). Commit the rebuilt `index.html` with your source change; CI fails if it's stale.
+
+## Where things are
+
+- `src/engine.js` — the battle. Pure and deterministic; lint enforces it.
+- `src/render.js` — terrain and soldier drawing. Presentation only.
+- `src/content.js` — all historical text, quotes and lessons. Quotes must be real and cited.
+- `src/ui/` — one module per job (`flow`, `orders`, `panel`, `screens`, `draw`, `input`, `actions`, `replay`, `tutorial`, `hook`).
+- `docs/FEATURES.md` — every feature, how to reach it, what checks it. Update it when you add a feature.
+- `docs/VERIFICATION.md` — why the checks are what they are.
+
+## Rules no check can express yet
+
+1. A battle in progress changes only through `ENGINE.issueOrder` (the UI's `order()` calls it). The scenarios check "live battle == replay of its log"; the tutorial is the one documented exception.
+2. Never show the historical outcome before the player finishes the battle.
+3. When you change how the engine plays, run `UPDATE_GOLDEN=1 npm run test:engine`, commit `test/fixtures/golden.json`, and say why in the commit. If a balance test fails, either fix the regression or change the expectation deliberately.
+
+If you find yourself correcting the same mistake twice, turn it into a lint rule, a test or a scenario check rather than a new line here.

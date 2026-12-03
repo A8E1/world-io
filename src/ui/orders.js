@@ -1,0 +1,58 @@
+// Sending orders: every order goes through ENGINE.issueOrder so it is logged for replays.
+import E from '../engine.js';
+import { $, S, esc, byId, own, hit } from './state.js';
+import { lessonEvent } from './tutorial.js';
+
+export function describe(o, b) {
+  if (!o) return 'Waiting';
+  const t = o.target && b && b.byId[o.target];
+  return { move: 'Move', path: 'Move along the route', charge: 'Charge' + (t ? ' ' + t.name : ''), withdraw: 'Fall back', face: 'Face', hold: 'Hold', rally: 'Riding to rally ' + (t ? t.name : '') }[o.type] || o.type;
+}
+
+/** Sends `mk(unit)` to each unit id; skips units that can't take it. */
+export function order(ids, mk) {
+  const b = S.b; if (!b || S.screen !== 'battle') return;
+  const sent = [];
+  for (const id of ids) { const o = mk(byId(id)); if (o && E.issueOrder(b, id, o)) sent.push({ id, o }); }
+  if (!sent.length) return;
+  S.lastOrder = { ids: sent.map((s) => s.id), tick: b.tick };
+  showRecallToast(sent);
+  if (S.tutorial) lessonEvent({ order: sent[0].o });
+  S.panelSig = '';
+}
+
+export function moveGroup(ids, p, pathPts) {
+  const us = ids.map(byId).filter((u) => own(u) && u.state === 'ok');
+  if (!us.length) return;
+  const foe = hit(p, E.R);
+  if (foe) { order(us.filter((u) => u.type !== 'general').map((u) => u.id), () => ({ type: 'charge', target: foe.id })); return; }
+  const cx = us.reduce((s, u) => s + u.x, 0) / us.length, cy = us.reduce((s, u) => s + u.y, 0) / us.length;
+  order(us.map((u) => u.id), (u) => {
+    const ox = us.length > 1 ? u.x - cx : 0, oy = us.length > 1 ? u.y - cy : 0;
+    const clampP = (x, y) => [Math.round(Math.max(E.RIVER_X + 8, Math.min(E.W - 8, x + ox))), Math.round(Math.max(8, Math.min(E.H - 8, y + oy)))];
+    if (pathPts && pathPts.length > 1) return { type: 'path', pts: pathPts.map(([x, y]) => clampP(x, y)) };
+    const [x, y] = clampP(p.x, p.y); return { type: 'move', x, y };
+  });
+}
+
+function showRecallToast(sent) {
+  const old = document.querySelector('.toast.recall'); if (old) old.remove();
+  const names = sent.map((s) => byId(s.id).name);
+  const el = document.createElement('div'); el.className = 'toast good recall';
+  el.innerHTML = `<span>Messenger riding to ${esc(names.length > 1 ? names.length + ' units' : names[0])}…</span><button data-act="recall">Recall</button>`;
+  $('toasts').prepend(el);
+}
+export function recall() {
+  if (!S.lastOrder || !S.b) return;
+  let any = false;
+  for (const id of S.lastOrder.ids) { const u = byId(id); if (u && u.pending.length && E.issueOrder(S.b, id, { type: 'recall' })) any = true; }
+  const t = document.querySelector('.toast.recall'); if (t) t.remove();
+  if (any) toast('Messenger recalled', 'info');
+  S.lastOrder = null; S.panelSig = '';
+}
+export function toast(text, kind) {
+  const el = document.createElement('div'); el.className = 'toast ' + (kind || ''); el.textContent = text;
+  $('toasts').appendChild(el);
+  while ($('toasts').children.length > 4) $('toasts').children[$('toasts').children.length - 1].remove();
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 450); }, 3200);
+}
