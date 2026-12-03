@@ -241,13 +241,23 @@ function newBattle(units, opts) {
     rallyReadyTick: 0, flags: {},
   };
   for (const u of units) { b.byId[u.id] = u; if (u.type !== 'general') (u.side === R ? (b.stats.roman0 += u.men) : (b.stats.carth0 += u.men)); }
+  updateSight(units);
   return b;
 }
 // rebuild a battle at its start from a setup snapshot
+function updateSight(U) {
+  for (const e of U) {
+    if (e.side !== R || !alive(e)) continue;
+    let vis = false;
+    for (const f of U) if (f.side === P && alive(f) && dist(f, e) < (f.type === 'general' ? 210 : 190)) { vis = true; break; }
+    e.seen = vis;
+    if (vis) e.lastSeen = { x: e.x, y: e.y, a: e.a };
+  }
+}
 function battleFromSetup(setup, opts) {
   const units = cannaeSetup();
   for (const s of setup) { const u = units.find((x) => x.id === s.id); if (u) { u.x = s.x; u.y = s.y; u.a = s.a; u.hidden = s.hidden; } }
-  return newBattle(units, opts);
+  const b = newBattle(units, opts); updateSight(b.units); return b;
 }
 function say(b, text, kind, key) { b.events.push({ tick: b.tick, t: b.t, text, kind: kind || 'info', key: key || null }); }
 function strength(b, side) {
@@ -317,14 +327,10 @@ function step(b) {
   }
 
   // visibility (what Carthage sees) + ambush reveal
+  updateSight(U);
   for (const e of U) {
     if (!alive(e)) continue;
-    if (e.side === R) {
-      let vis = false;
-      for (const f of U) if (f.side === P && alive(f) && dist(f, e) < (f.type === 'general' ? 210 : 190)) { vis = true; break; }
-      e.seen = vis;
-      if (vis) e.lastSeen = { x: e.x, y: e.y, a: e.a };
-    } else if (e.hidden) {
+    if (e.side !== R && e.hidden) {
       for (const r of U) if (r.side === R && fighting(r) && r.type !== 'general' && dist(r, e) < 70) { e.hidden = false; say(b, `${e.name} spotted by the enemy`, 'info'); break; }
     }
   }
