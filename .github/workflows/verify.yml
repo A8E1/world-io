@@ -1,7 +1,13 @@
-name: verify
+name: verify and deploy
 on:
   push:
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -23,3 +29,25 @@ jobs:
           name: verify-evidence
           path: verify-out/
           retention-days: 14
+      - name: Collect the site
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: mkdir _site && cp index.html cannae-v1.html _site/
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: _site/
+
+  # Publishes only when every check above passed, and only from main.
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

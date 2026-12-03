@@ -130,7 +130,7 @@ It's also a lever: `node verify/cli.mjs shot battle --device phone` gives any ag
 
 **Why.** Checks only protect you if they always run.
 
-**Drawbacks.** GitHub Pages currently publishes `main` directly, so a red build on `main` is still live. Two fixes: work on branches and merge when green, or switch Pages to deploy from the Action (one setting in the repo, which you'd change).
+**Drawbacks.** A push now takes a few minutes to go live, because the site deploys only after every check passes (Pages source: GitHub Actions). A red `main` stays on the previous good version.
 
 **Usefulness.** Now: medium. Long-term: required before agents merge their own work.
 

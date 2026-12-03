@@ -1,6 +1,6 @@
 # world.io — notes for agents
 
-A single-file web game: Hannibal at Cannae, 216 BC. The live site is GitHub Pages serving `index.html` from `main`.
+A single-file web game: Hannibal at Cannae, 216 BC. Every push to `main` runs CI; GitHub Pages publishes `index.html` only if every check passes.
 
 ## Commands
 
