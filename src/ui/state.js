@@ -1,5 +1,6 @@
 // Shared UI state and small DOM helpers. Every UI module imports from here.
 import E from '../engine.js';
+import C from '../content.js';
 
 export const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 export const cv = /** @type {HTMLCanvasElement} */ ($('cv'));
@@ -14,13 +15,14 @@ export const clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)
 export const S = {
   screen: 'menu', prev: null, units: null, b: null, sel: [], mode: null, speed: 1, paused: true, evIdx: 0,
   tutorial: null, hideDispatch: false, dispatch: null, dSeen: new Set(), formation: 'line',
-  replay: null, lastGame: null, prologueIdx: 0, endTab: 'yours', drag: null, mouse: { x: 0, y: 0 },
+  replay: null, lastGame: null, endTab: 'yours', drag: null, mouse: { x: 0, y: 0 },
   lastOrder: null, panelSig: '', topSig: '', quitAsk: false, fKey: null, fReturn: null,
+  scn: 'cannae', progress: null, libSel: null, libShelf: 'campaign', chapterIdx: 0, chapterAnswer: null, debriefIdx: 0, practice: false, justOpened: null,
 };
 try { const g = localStorage.getItem('worldio.last'); if (g) S.lastGame = JSON.parse(g); } catch (e) { /* storage unavailable */ }
 
 // canvas mapping from world units to CSS pixels
-export const view = { s: 1, ox: 0, oy: 0, dpr: 1, cw: 0, ch: 0, terrain: null };
+export const view = { s: 1, ox: 0, oy: 0, dpr: 1, cw: 0, ch: 0, terrain: null, terrainId: null };
 
 // ---------- queries ----------
 /** The battle on screen: the replay's while watching one, otherwise the live battle. */
@@ -29,6 +31,12 @@ export const unitsNow = () => (B() ? B().units : S.units);
 export const byId = (id) => unitsNow().find((u) => u.id === id);
 export const own = (u) => !!u && u.side === E.P;
 export const selUnits = () => S.sel.map(byId).filter((u) => u && u.state !== 'dead');
+/** The battle being played: its engine definition, its ground and its text. */
+export const scenario = () => E.SCENARIOS[S.scn];
+export const ground = () => E.SCENARIOS[S.scn].T;
+export const battleText = () => C.battles[S.scn];
+/** The player's commander (Hannibal, or Caesar at Pharsalus). */
+export const myGeneral = () => byId(E.SCENARIOS[S.scn].player);
 
 /**
  * The one rule for what the player can see on the field. Drawing, labels, tapping and the
@@ -36,7 +44,7 @@ export const selUnits = () => S.sel.map(byId).filter((u) => u && u.state !== 'de
  */
 export function canSee(u) {
   if (u.side === E.P) return true;
-  if (S.screen === 'deploy') return u.id !== 'acav'; // their right wing is unscouted before battle
+  if (S.screen === 'deploy') return !(C.battles[S.scn].unscouted || []).includes(u.id); // e.g. their right wing at Cannae is unscouted before battle
   const b = B();
   return !b || !!u.seen;
 }
@@ -50,3 +58,18 @@ export function hit(p, side) {
   }
   return best;
 }
+
+/** Rally waves still spreading, in battle time (so pausing freezes them and replays show them). */
+export function rallyWaves() {
+  const b = B(); if (!b) return [];
+  const out = [];
+  for (let i = b.events.length - 1; i >= 0; i--) {
+    const e = b.events[i]; if (b.tick - e.tick > 40) break;
+    if (e.key === 'rally' && e.x !== undefined) out.push({ x: e.x, y: e.y, target: e.target, age: (b.tick - e.tick) / 30 });
+  }
+  return out;
+}
+
+
+/** Close enough to the unit that letting go cancels the order (about a fingertip on screen). */
+export function nearHome(u, end) { return !!u && E.distToRect(end[0], end[1], u) < Math.max(6, 22 / view.s); }

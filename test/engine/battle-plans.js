@@ -1,0 +1,93 @@
+// Scripted players for the battles beyond Cannae. Each gives orders only through
+// ENGINE.issueOrder, exactly as the UI does, and is called once per tick before ENGINE.step.
+import E from '../../src/engine.js';
+
+const f = (b, id) => b.byId[id];
+const ok = (u) => u && u.state === 'ok';
+const idle = (u) => ok(u) && !u.order && !u.pending.length && u.engagedTime === 0;
+const foes = (b) => b.units.filter((e) => e.side === E.R && e.state === 'ok' && e.type !== 'general');
+const nearest = (b, u, pred = () => true) => foes(b).filter(pred).sort((x, y) => E.dist(x, u) - E.dist(y, u))[0];
+const charge = (b, id, t) => t && E.issueOrder(b, id, { type: 'charge', target: t.id });
+const isInf = (u) => u.type.endsWith('Inf'), isCav = (u) => u.type.endsWith('Cav');
+
+/** Keeps the player's general out of reach and rallies wavering units, as a sensible player would. */
+function command(b, o) {
+  const g = E.general(b, E.P); if (!ok(g)) return;
+  if (o.rally && b.tick >= b.rallyReadyTick && !(g.order && g.order.type === 'rally') && !g.pending.length) {
+    const w = b.units.find((u) => u.side === E.P && u.type !== 'general' && u.type !== 'elephant' && !isCav(u) && (u.state === 'routing' || (u.state === 'ok' && u.morale < 30)) && E.dist(u, g) < 260);
+    if (w) { E.issueOrder(b, g.id, { type: 'rally', target: w.id }); return; }
+  }
+  if (g.order || g.pending.length) return;
+  const d = foes(b).find((u) => E.dist(u, g) < 70);
+  if (d) E.issueOrder(b, g.id, { type: 'move', x: Math.max(30, Math.min(E.W - 30, g.x + (g.x - d.x))), y: Math.max(20, Math.min(b.T.maxY - 10, g.y + (g.y - d.y))) });
+}
+
+export const plans = {
+  /** Never gives an order (the general still stays out of reach). */
+  passive: () => {},
+  /** Every unit charges the nearest enemy, again and again. */
+  headOn: (b) => { if (b.tick % 60 !== 3) return; for (const u of b.units) if (u.side === E.P && u.type !== 'general' && idle(u)) charge(b, u.id, nearest(b, u)); },
+
+  /** The Trebia: let them wade the river and tire; win the wings; Mago strikes from behind. */
+  trebia: (b, o) => {
+    const s = b._s || (b._s = {});
+    if (!s.start) { s.start = 1; charge(b, 'cavN', f(b, 'rcavN')); charge(b, 'numid', f(b, 'rcavS')); }
+    const crossed = foes(b).filter((u) => isInf(u) && u.x < 560);
+    if (!s.ele && crossed.length >= 2) { s.ele = 1; charge(b, 'eleN', nearest(b, f(b, 'eleN'), isInf)); charge(b, 'eleS', nearest(b, f(b, 'eleS'), isInf)); }
+    for (const id of ['span', 'celts', 'afr']) { const u = f(b, id); if (idle(u) && crossed.some((c) => E.dist(c, u) < 110)) charge(b, id, nearest(b, u, isInf)); }
+    if (!s.mago && foes(b).some((u) => isInf(u) && u.engagedTime > (o.mago || 6))) { s.mago = 1; const t = foes(b).filter(isInf).sort((x, y) => y.y - x.y)[0]; charge(b, 'mago', t); }
+    for (const id of ['cavN', 'numid', 'mago']) { const u = f(b, id); if (idle(u) && b.t > 8) charge(b, id, nearest(b, u)); }
+    if (b.t > 70) for (const id of ['span', 'celts', 'afr', 'eleN', 'eleS']) { const u = f(b, id); if (idle(u)) charge(b, id, nearest(b, u)); }
+  },
+
+  /** Trasimene: wait until the column is deep in the defile, close the entrance, then strike together. */
+  trasimene: (b, o) => {
+    const s = b._s || (b._s = {});
+    const van = f(b, 'van');
+    if (!s.go && (b.t > (o.go || 40) || (van && van.x > 720))) {
+      s.go = 1;
+      E.issueOrder(b, 'cav', { type: 'move', x: 60, y: 282 });
+      for (const id of ['celtsW', 'celtsE', 'light']) charge(b, id, nearest(b, f(b, id)));
+    }
+    if (s.go) for (const id of ['cav', 'celtsW', 'celtsE', 'light', 'afrSpan']) { const u = f(b, id); if (idle(u) && b.tick % 30 === 0) charge(b, id, nearest(b, u)); }
+  },
+
+  /** Zama: elephants at the hastati, infantry lines in turn, the veterans held for the Roman horse. */
+  zama: (b, o) => {
+    const s = b._s || (b._s = {});
+    if (!s.start && b.t > 2) { s.start = 1; for (const id of ['eleL', 'eleC', 'eleR']) charge(b, id, nearest(b, f(b, id), isInf)); }
+    if (!s.cav && b.t > 1) { s.cav = 1; charge(b, 'numAllies', f(b, 'masinissa')); charge(b, 'carthCav', f(b, 'laelius')); }
+    if (b.t > 12) for (const id of ['merc1', 'merc2']) { const u = f(b, id); if (idle(u)) charge(b, id, nearest(b, u, isInf)); }
+    if (b.t > (o.lib || 40)) for (const id of ['lib1', 'lib2']) { const u = f(b, id); if (idle(u)) charge(b, id, nearest(b, u, isInf)); }
+    for (const id of ['vet1', 'vet2']) {
+      const u = f(b, id); if (!idle(u)) continue;
+      const cav = nearest(b, u, isCav);
+      if (cav && E.dist(cav, u) < 160) charge(b, id, cav);
+      else if (b.t > 110) charge(b, id, nearest(b, u));
+    }
+  },
+
+  /** Pharsalus: let Labienus's horse sweep round, then spring the fourth line on it; the legions go in together. */
+  pharsalus: (b, o) => {
+    const s = b._s || (b._s = {});
+    const lab = f(b, 'labienus');
+    if (!s.start && b.t > 3) { s.start = 1; for (const id of ['legIX', 'legC', 'legC2', 'legX']) charge(b, id, nearest(b, f(b, id), isInf)); }
+    if (!s.cav && b.t > 1) { s.cav = 1; E.issueOrder(b, 'cav', { type: 'move', x: 724, y: 330 }); }
+    if (!s.fourth && ok(lab) && (lab.engagedTime > 1 || E.dist(lab, f(b, 'fourth')) < 95)) { s.fourth = 1; charge(b, 'fourth', lab); }
+    if (s.fourth && !s.arch && !ok(lab)) { s.arch = 1; charge(b, 'fourth', f(b, 'archers')); }
+    for (const id of ['legIX', 'legC', 'legC2', 'legX', 'sec1', 'sec2']) { const u = f(b, id); if (idle(u) && b.t > 20 && b.tick % 30 === 0) charge(b, id, nearest(b, u)); }
+    for (const id of ['cav', 'fourth']) { const u = f(b, id); if (idle(u) && s.fourth && b.tick % 30 === 0) charge(b, id, nearest(b, u)); }
+    if (b.t > 25) for (const id of ['sec1', 'sec2']) { const u = f(b, id); if (idle(u)) charge(b, id, nearest(b, u, isInf)); }
+    if (b.t > (o.third || 70)) { const u = f(b, 'third'); if (idle(u)) charge(b, 'third', nearest(b, u)); }
+  },
+};
+
+/** Plays a battle (up to 10 minutes) with a plan and returns it. */
+export function playBattle(id, plan, opts = {}) {
+  const b = E.newBattle(E.SCENARIOS[id].setup(), { scenario: id, seed: opts.seed });
+  const onTick = opts.onTick || (() => {});
+  while (!b.over && b.t < 600) { plan(b, opts); command(b, opts); onTick(b); E.step(b); }
+  onTick(b);
+  return b;
+}
+export const outcome = (b) => (b.over ? { win: b.over.win, reason: b.over.reason, seconds: Math.round(b.t) } : { win: null, reason: 'timeout', seconds: Math.round(b.t) });

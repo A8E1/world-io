@@ -6,6 +6,7 @@ import { expect, ROOT } from './harness.mjs';
 import { join } from 'node:path';
 
 const golden = JSON.parse(readFileSync(join(ROOT, 'test/fixtures/golden.json'), 'utf8'));
+const battlesGolden = JSON.parse(readFileSync(join(ROOT, 'test/fixtures/battles.json'), 'utf8'));
 
 /** Starts a paused battle from deployment with the given formation. */
 async function battle(g, formation = 'line') {
@@ -16,23 +17,186 @@ async function battle(g, formation = 'line') {
 
 export const scenarios = {
   'menu-to-deployment': {
-    about: 'Menu → prologue → briefing → deployment, with the unscouted Roman wing hidden.',
+    about: 'Menu → campaign → the Trebia chapter (with its question) → deployment; later chapters stay locked.',
     async run(g) {
       let s = await g.state();
       expect(s.screen === 'menu', `starts on the menu, not ${s.screen}`);
       await g.shot('menu');
       await g.press('begin-campaign');
-      for (let i = 0; i < 3; i++) { s = await g.state(); if (s.screen !== 'prologue') break; await g.shot(`prologue-${i + 1}`); await g.press('prologueNext'); }
-      s = await g.waitFor((st) => st.screen === 'brief', 'the briefing');
-      const text = await g.page.locator('#screen').innerText();
-      expect(text.includes('POLYBIUS 3.113') && text.includes('Gisco'), 'briefing shows its sourced quotes');
-      await g.shot('briefing');
+      s = await g.waitFor((st) => st.screen === 'campaign', 'the campaign');
+      const camp = await g.page.locator('#screen').innerText();
+      expect(/Hannibal’s War/.test(camp) && /READ THE CHAPTER/.test(camp), 'the campaign opens on the first chapter');
+      expect((await g.page.locator('[data-act="libPick"][data-k="trasimene"] svg[aria-label="locked"]').count()) === 1, 'Trasimene is locked until the Trebia debrief');
+      expect((await g.page.locator('[data-act="libPick"][data-k="cannae"] svg[aria-label="locked"]').count()) === 1, 'Cannae is locked for a new player');
+      await g.shot('campaign');
+      await g.press('libPick', 1);
+      expect(/Finish the debrief of The Trebia/.test(await g.page.locator('#screen').innerText()), 'a locked chapter says what opens it');
+      await g.press('libPick', 0);
+      await g.press('openChapter');
+      s = await g.waitFor((st) => st.screen === 'chapter', 'the chapter');
+      for (let i = 0; i < 6 && (await g.page.locator('[data-act="chapterNext"]').count()); i++) {
+        const text = await g.page.locator('#screen').innerText();
+        expect(!/perished|Placentia|ten thousand in number/.test(text), 'the chapter never tells how the battle ended');
+        await g.shot(`chapter-${i + 1}`); await g.press('chapterNext');
+      }
+      let text = await g.page.locator('#screen').innerText();
+      expect(/COMMANDER’S QUESTION/.test(text), 'the last page asks the commander’s question');
+      expect(await g.page.locator('[data-act="toDeploy"]').isDisabled(), 'you cannot deploy before answering');
+      await g.press('answer', 0);
+      text = await g.page.locator('#screen').innerText();
+      expect(/Not quite/.test(text) && await g.page.locator('[data-act="toDeploy"]').isDisabled(), 'a wrong answer explains nothing away and keeps you here');
+      await g.press('answer', 1);
+      expect(/Right\./.test(await g.page.locator('#screen').innerText()), 'the right answer is explained');
+      await g.shot('question-answered');
+      expect((await g.state()).progress.read.trebia, 'answering marks the chapter read');
       await g.press('toDeploy');
-      s = await g.waitFor((st) => st.screen === 'deploy', 'deployment');
+      s = await g.waitFor((st) => st.screen === 'deploy' && st.scenario === 'trebia', 'the Trebia deployment');
+      const drawn = await g.drawn();
+      expect(drawn.includes('celts') && drawn.includes('leg1'), `both armies are drawn: ${drawn}`);
+      expect(/TREBIA/.test(s.top), `the top bar names the battle (${s.top})`);
+      await g.shot('deployment');
+    },
+  },
+
+  'cannae-briefing-for-returning-players': {
+    about: 'Someone who played Cannae before the library keeps it open; its chapter carries the sourced briefing; their right wing is unscouted.',
+    async run(g) {
+      await g.page.evaluate(() => { localStorage.setItem('worldio.last', JSON.stringify({ scenario: 'cannae', setup: [], log: [], tick: 0, over: { win: false, reason: 'x' }, final: '', events: [] })); localStorage.removeItem('worldio.progress'); });
+      await g.page.reload(); await g.page.waitForFunction(() => !!window.__worldio);
+      await g.press('begin-campaign');
+      await g.press('libPick', 2);
+      let text = await g.page.locator('#screen').innerText();
+      expect(/READY TO FIGHT/.test(text), 'Cannae is open and ready for a returning player');
+      await g.press('openChapter');
+      await g.press('chapterNext');
+      text = await g.page.locator('#screen').innerText();
+      expect(text.includes('POLYBIUS 3.113') && text.includes('Gisco'), 'the Cannae chapter shows its sourced quotes');
+      await g.shot('briefing');
+      await g.press('chapterNext'); await g.press('answer', 1); await g.press('toDeploy');
+      await g.waitFor((st) => st.screen === 'deploy' && st.scenario === 'cannae', 'Cannae deployment');
       const drawn = await g.drawn();
       expect(drawn.includes('leg0') && drawn.includes('afrL'), `legions and your army are drawn in deployment: ${drawn}`);
       expect(!drawn.includes('acav'), 'the unscouted Roman allied horse is not drawn before battle');
       await g.shot('deployment');
+    },
+  },
+
+  'campaign-gating-and-debrief': {
+    about: 'Fight a battle to its end; the debrief opens only then, and finishing it opens the next chapter.',
+    async run(g) {
+      await g.call('deployBattle', 'trebia');
+      await g.press('begin');
+      await g.waitFor((st) => st.screen === 'battle', 'battle');
+      expect(!/perished|Placentia/.test(await g.page.locator('body').innerText()), 'no outcome during battle');
+      await g.call('advance', 18000);
+      const s = await g.waitFor((st) => st.screen === 'end', 'the after-action report', 6000);
+      expect(!!s.progress.fought.trebia, 'the battle counts as fought');
+      let report = await g.page.locator('#screen').innerText();
+      expect(/YOUR GENERALSHIP/.test(report) && !/Placentia/.test(report), 'the report shows grades but not the history');
+      await g.shot('report');
+      await g.press('endTab', 1);
+      report = await g.page.locator('#screen').innerText();
+      expect(/Placentia|ten thousand/.test(report), '“What really happened” shows the debrief');
+      await g.shot('debrief-1');
+      while (await g.page.locator('[data-act="debriefNext"]').count()) await g.press('debriefNext');
+      await g.shot('debrief-last');
+      await g.press('finishDebrief');
+      const st = await g.waitFor((x) => x.screen === 'campaign', 'back in the campaign');
+      expect(st.progress.debriefed.trebia, 'the debrief is recorded');
+      expect((await g.page.locator('[data-act="libPick"][data-k="trasimene"] svg[aria-label="locked"]').count()) === 0, 'Trasimene is now open');
+      expect(/READ THE CHAPTER/.test(await g.page.locator('#screen').innerText()), 'and selected, ready to read');
+      expect(/A new chapter is open: Lake Trasimene/.test(await g.page.locator('#screen').innerText()), 'the new chapter is announced');
+      await g.shot('trasimene-open');
+    },
+  },
+
+  'every-battle-plays': {
+    about: 'Trebia, Trasimene, Zama and Pharsalus each deploy, fight, draw both armies and replay exactly.',
+    async run(g) {
+      for (const id of ['trebia', 'trasimene', 'zama', 'pharsalus']) {
+        await g.call('deployBattle', id);
+        let s = await g.state();
+        expect(s.screen === 'deploy' && s.scenario === id, `${id} deploys`);
+        await g.shot(`${id}-deploy`);
+        await g.press('begin');
+        s = await g.waitFor((st) => st.screen === 'battle' && st.paused, `${id} battle`);
+        expect(s.dispatch === 'start', `${id} opens with its dispatch`);
+        const covered = await g.coveredUnits();
+        expect(covered.length === 0, `${id}: the opening dispatch hides your units: ${covered}`);
+        const units = await g.units(), drawn = await g.drawn();
+        const mine = units.filter((u) => u.side === E.P && u.state !== 'dead').map((u) => u.id);
+        expect(mine.every((id2) => drawn.includes(id2)), `${id}: all your units are drawn (${mine.filter((x) => !drawn.includes(x))})`);
+        expect(units.filter((u) => u.side === E.R && !u.seen).every((u) => !drawn.includes(u.id)), `${id}: unseen enemies are not drawn`);
+        await g.shot(`${id}-start`);
+        await g.press('closeDispatch');
+        const foe = units.find((u) => u.side === E.R && u.type !== 'general');
+        const first = units.find((u) => u.side === E.P && u.type !== 'general' && u.type !== 'elephant');
+        await g.call('order', [first.id], { type: 'charge', target: foe.id });
+        await g.call('advance', 900);
+        expect(await g.call('replayMatches'), `${id}: the live battle equals the replay of its order log`);
+        await g.shot(`${id}-fighting`);
+      }
+    },
+  },
+
+  'iphone-fit': {
+    devices: ['iphone11', 'iphone15pro', 'iphoneSE', 'iphone11safari'],
+    about: 'On real iPhone sizes (notch and home indicator included), nothing you must see or touch is cut off, on any screen.',
+    async run(g) {
+      const problems = [];
+      const check = async (where) => { await g.frames(3); problems.push(...(await g.fitProblems(where))); await g.shot(where); };
+      await check('menu');
+      await g.press('begin-campaign'); await check('campaign');
+      await g.press('libPick', 3); await check('campaign-locked-card');
+      await g.press('openCaptains'); await check('captains');
+      await g.press('openChapter'); await check('chapter-1');
+      await g.press('chapterNext'); await check('chapter-2');
+      await g.press('chapterNext'); await g.press('answer', 0); await check('chapter-question');
+      for (const id of ['cannae', 'trebia', 'trasimene', 'zama', 'pharsalus']) {
+        await g.call('deployBattle', id, id === 'cannae' ? 'crescent' : null);
+        await check(`${id}-deploy`);
+        const mine = (await g.units()).find((u) => u.side === E.P && u.type !== 'general');
+        await g.tapAt(await g.screenOf(mine.id)); await check(`${id}-deploy-unit`);
+        await g.press('begin'); await g.waitFor((st) => st.screen === 'battle', 'battle');
+        await check(`${id}-battle`);
+        await g.press('closeDispatch');
+        await g.call('advance', 300);
+        const u = (await g.units()).find((x) => x.side === E.P && x.type !== 'general' && x.state === 'ok');
+        await g.tapAt(await g.screenOf(u.id)); await g.page.waitForTimeout(200);
+        await check(`${id}-unit-panel`);
+        const gen = (await g.units()).find((x) => x.side === E.P && x.type === 'general');
+        await g.tapAt(await g.screenOf(gen.id)); await g.page.waitForTimeout(200);
+        await check(`${id}-general-panel`);
+      }
+      await g.call('deployBattle', 'trebia'); await g.press('begin');
+      await g.waitFor((st) => st.screen === 'battle', 'battle');
+      await g.call('advance', 18000);
+      await g.waitFor((st) => st.screen === 'end', 'the report', 6000);
+      await check('report');
+      await g.press('endTab', 1); await check('debrief');
+      await g.press('watchReplay'); await g.waitFor((st) => st.screen === 'replay', 'the replay'); await check('replay');
+      await g.call('go', 'menu'); await g.press('tutorial'); await check('tutorial');
+      await g.call('go', 'formations'); await check('formations');
+      expect(problems.length === 0, problems.join('\n'));
+    },
+  },
+
+  'rotating-the-phone-refits-the-field': {
+    devices: ['iphone11'],
+    about: 'Opening in portrait and turning the phone sideways (or Safari changing its bars) re-fits the battlefield.',
+    async run(g) {
+      await g.page.setViewportSize({ width: 414, height: 896 });
+      await g.call('deployBattle', 'cannae', 'crescent');
+      await g.page.waitForTimeout(200);
+      await g.page.setViewportSize({ width: 896, height: 414 });
+      await g.page.waitForTimeout(300);
+      const problems = await g.fitProblems('after rotating');
+      expect(problems.length === 0, problems.join('\n'));
+      await g.shot('rotated');
+      await g.page.setViewportSize({ width: 896, height: 340 });
+      await g.page.waitForTimeout(300);
+      const p2 = await g.fitProblems('after Safari shows its bars');
+      expect(p2.length === 0, p2.join('\n'));
     },
   },
 
@@ -99,8 +263,14 @@ export const scenarios = {
       s = await g.state(); v = await g.unit('gaul2');
       expect(v.pending === 0 && s.lastLogged.type === 'recall', 'Recall stops the messenger');
       const f1 = await g.screenOf('gaul1');
-      await g.drag([f1, { x: f1.x, y: f1.y - 70 }, f1]);
+      await g.drag([f1, { x: f1.x, y: f1.y - 70 }, { x: f1.x + 4, y: f1.y - 3 }]);
       expect((await g.state()).log === s.log, 'dragging back onto the unit cancels');
+      expect((await g.page.locator('#toasts').innerText()).includes('Order cancelled'), 'cancelling says so');
+      // a curved drag gives a straight order to where you let go, never a route
+      const g3 = await g.unit('gaul3'), from3 = await g.screenOf('gaul3');
+      await g.drag([from3, { x: from3.x + 60, y: from3.y - 30 }, { x: from3.x - 50, y: from3.y - 60 }, await g.worldToScreen(g3.x - 30, g3.y - 70)]);
+      s = await g.state();
+      expect(s.lastLogged.unit === 'gaul3' && s.lastLogged.type === 'move', `a curved drag sends a straight move (${JSON.stringify(s.lastLogged)})`);
       const leg = await g.unit('leg1');
       await g.drag([await g.screenOf('afrL'), await g.worldToScreen(leg.x, leg.y)]);
       s = await g.state();
@@ -156,7 +326,7 @@ export const scenarios = {
       expect(!/Vincere scis/.test(report), 'no historical outcome before you open it');
       await g.shot('report');
       await g.press('endTab', 1);
-      expect(/Vincere scis/.test(await g.page.locator('#screen').innerText()), '“What really happened” shows the history');
+      expect(/Vincere scis/.test(await g.page.locator('#screen').innerText()), '“What really happened” shows the history (the debrief)');
       await g.shot('history');
       await g.press('watchReplay');
       s = await g.waitFor((st) => st.screen === 'replay', 'the replay');
@@ -204,7 +374,7 @@ export const scenarios = {
       s = await g.state();
       expect(s.tutorial.lesson === 6, 'on the last lesson');
       await g.press('nextLesson');
-      await g.waitFor((st) => st.screen === 'brief' && !st.tutorial, 'the tutorial hands you to the real briefing');
+      await g.waitFor((st) => st.screen === 'campaign' && !st.tutorial, 'the tutorial hands you to the campaign');
       await g.shot('tutorial-finished');
     },
   },
@@ -247,6 +417,15 @@ export const scenarios = {
       const log1 = s.log; await g.page.keyboard.press('h'); s = await g.state();
       expect(s.log === log1 + 1 && s.lastLogged.type === 'hold', 'H holds');
       await g.page.keyboard.press('Escape'); expect((await g.state()).sel.length === 0, 'Esc deselects');
+      // Esc in the middle of a drag cancels that order
+      const p0 = await g.screenOf('gaul2'), log2 = (await g.state()).log;
+      await g.page.mouse.move(p0.x, p0.y); await g.page.mouse.down();
+      for (let i = 1; i <= 8; i++) { await g.page.mouse.move(p0.x + i * 8, p0.y - i * 10); await g.page.waitForTimeout(8); }
+      await g.frames(2); await g.shot('dragging-before-esc');
+      await g.page.keyboard.press('Escape'); await g.page.mouse.up(); await g.frames(2);
+      s = await g.state();
+      expect(s.log === log2, 'Esc while dragging sends nothing');
+      expect((await g.page.locator('#toasts').innerText()).includes('Order cancelled'), 'Esc cancelling says so');
       await g.page.keyboard.press(' '); expect(!(await g.state()).paused, 'Space resumes');
       await g.page.keyboard.press(' '); expect((await g.state()).paused, 'Space pauses');
       await g.shot('mac-panel');
@@ -258,11 +437,17 @@ export const scenarios = {
   'same-battle-in-this-browser': {
     browsers: ['chromium', 'webkit'],
     devices: ['phone'],
-    about: "This browser's JavaScript engine replays the committed battle to the same fingerprints as Node (Safari = your iPhone).",
+    about: "This browser's JavaScript engine replays every committed battle to the same fingerprints as Node (Safari = your iPhone).",
     async run(g) {
       for (const [tick, fp] of Object.entries(golden.fingerprints)) {
         const got = await g.call('simulateFingerprint', golden.setup, golden.log, Number(tick));
         expect(got === fp, `tick ${tick}: ${got} here vs ${fp} in Node`);
+      }
+      for (const [id, gb] of Object.entries(battlesGolden)) {
+        for (const [tick, fp] of Object.entries(gb.fingerprints)) {
+          const got = await g.call('simulateFingerprint', gb.setup, gb.log, Number(tick), id);
+          expect(got === fp, `${id} tick ${tick}: ${got} here vs ${fp} in Node`);
+        }
       }
     },
   },

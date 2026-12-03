@@ -1,7 +1,7 @@
 // Draws the field every frame. Presentation only: never changes the battle.
 import E from '../engine.js';
 import Render from '../render.js';
-import { S, ctx, view, B, unitsNow, byId, canSee, hit } from './state.js';
+import { S, ctx, view, B, unitsNow, byId, canSee, hit, rallyWaves, nearHome, ground, battleText, scenario } from './state.js';
 
 function label(text, x, y, col, bold) {
   ctx.font = (bold ? '600 ' : '') + '10.5px Inter, sans-serif'; ctx.textAlign = 'center';
@@ -14,6 +14,19 @@ function orderTarget(b, u, o) {
   if (o.type === 'path') return o.pts.slice(o.i || 0);
   if (o.type === 'charge' || o.type === 'rally') { const t = b && b.byId[o.target]; return t ? [[t.x, t.y]] : null; }
   return null;
+}
+function pill(text, x, y, bg) {
+  ctx.font = '600 11px Inter, sans-serif'; ctx.textAlign = 'center';
+  const tw = ctx.measureText(text).width + 16;
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x - tw / 2, y - 12, tw, 20, 10); ctx.fill();
+  ctx.fillStyle = '#FBF9F4'; ctx.fillText(text, x, y + 2);
+}
+/** Morning mist over the shore at Trasimene: thick in the valley, thinning as the morning goes on. */
+function mist(b) {
+  const a = b ? Math.max(0, 0.5 * (1 - b.t / 150)) : 0.5; if (a < 0.02) return;
+  const g = ctx.createLinearGradient(0, 120, 0, E.H);
+  g.addColorStop(0, 'rgba(244,243,238,0)'); g.addColorStop(0.45, `rgba(244,243,238,${a})`); g.addColorStop(1, `rgba(244,243,238,${a * 0.8})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, E.W, E.H);
 }
 export const drawn = new Set(); // ids painted in the last frame, for verification
 
@@ -30,17 +43,21 @@ export function draw() {
   drawn.clear();
   const sc = S.screen, b = B(), U = unitsNow(); if (!U) return;
   if (sc === 'deploy') {
-    const Z = E.DEPLOY;
+    const T = ground(), Z = T.deploy;
     ctx.setLineDash([6, 5]); ctx.strokeStyle = '#1F4E8C'; ctx.lineWidth = 1.5; ctx.fillStyle = 'rgba(31,78,140,0.06)';
     ctx.beginPath(); ctx.rect(Z.x0, Z.y0, Z.x1 - Z.x0, Z.y1 - Z.y0); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
     label('YOUR DEPLOYMENT ZONE', Z.x0 + 82, Z.y0 + 14, '#1F4E8C', true);
-    const D = E.DEAD; ctx.save(); ctx.beginPath(); ctx.rect(D.x0, D.y0, D.x1 - D.x0, D.y1 - D.y0); ctx.clip();
-    ctx.strokeStyle = 'rgba(120,104,72,0.3)'; ctx.lineWidth = 1.2;
-    for (let x = D.x0 - 100; x < D.x1; x += 7) { ctx.beginPath(); ctx.moveTo(x, D.y1); ctx.lineTo(x + 100, D.y0); ctx.stroke(); }
-    ctx.restore(); label('dead ground', (D.x0 + D.x1) / 2, D.y1 + 12, '#6E5634', false);
-    const ac = U.find((u) => u.id === 'acav');
-    ctx.setLineDash([4, 3]); ctx.strokeStyle = '#B07A55'; ctx.lineWidth = 1.5; ctx.strokeRect(ac.x - 28, ac.y - 11, 56, 22); ctx.setLineDash([]);
-    label('?', ac.x, ac.y + 4, '#8A4A22', true); label('unscouted', ac.x, ac.y + 24, '#8A4A22', false);
+    for (const D of T.dead) {
+      ctx.save(); ctx.beginPath(); ctx.rect(D.x0, D.y0, D.x1 - D.x0, D.y1 - D.y0); ctx.clip();
+      ctx.strokeStyle = 'rgba(120,104,72,0.22)'; ctx.lineWidth = 1.1;
+      for (let x = D.x0 - (D.y1 - D.y0); x < D.x1; x += 8) { ctx.beginPath(); ctx.moveTo(x, D.y1); ctx.lineTo(x + (D.y1 - D.y0), D.y0); ctx.stroke(); }
+      ctx.restore(); label('dead ground', (D.x0 + D.x1) / 2, Math.min(D.y1 + 12, E.H - 4), '#6E5634', false);
+    }
+    for (const id of battleText().unscouted || []) {
+      const ac = U.find((u) => u.id === id); if (!ac) continue;
+      ctx.setLineDash([4, 3]); ctx.strokeStyle = '#B07A55'; ctx.lineWidth = 1.5; ctx.strokeRect(ac.x - 28, ac.y - 11, 56, 22); ctx.setLineDash([]);
+      label('?', ac.x, ac.y + 4, '#8A4A22', true); label('unscouted', ac.x, ac.y + 24, '#8A4A22', false);
+    }
   }
   // order lines
   if (b) for (const u of U) {
@@ -53,12 +70,13 @@ export function draw() {
     ctx.beginPath(); ctx.moveTo(u.x, u.y); for (const [x, y] of pts) ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]);
     const l = pts[pts.length - 1]; ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(l[0], l[1], 3, 0, 6.3); ctx.fill(); ctx.globalAlpha = 1;
   }
-  const h = U.find((u) => u.id === 'hannibal');
+  const h = U.find((u) => u.id === scenario().player);
   if (h && h.state !== 'dead' && (S.paused || sc === 'deploy' || S.sel.includes('hannibal'))) {
     ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(31,78,140,0.45)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(h.x, h.y, 95, 0, 6.3); ctx.stroke(); ctx.setLineDash([]);
   }
   // soldiers
+  Render.drawDust(ctx);
   for (const u of U) {
     if (u.type === 'general') continue;
     if (!canSee(u)) continue;
@@ -78,6 +96,8 @@ export function draw() {
     }
   }
   for (const u of U) if (u.type === 'general' && u.state !== 'dead' && canSee(u)) { Render.drawGeneral(ctx, u, { glow: !!(b && u.order && u.order.type === 'rally') }); drawn.add(u.id); }
+  for (const r of rallyWaves()) Render.drawRallyWave(ctx, r);
+  if (S.scn === 'trasimene') mist(b);
   // selection + labels
   for (const u of U) {
     if (u.state === 'dead' || !canSee(u)) continue;
@@ -94,22 +114,27 @@ export function draw() {
   // drag preview
   const dr = S.drag;
   if (dr && dr.kind === 'command' && dr.moved) {
-    const u = byId(dr.id), pts = dr.pts, end = pts[pts.length - 1];
-    const cancel = E.distToRect(end[0], end[1], u) < 6;
-    const foe = !cancel && hit({ x: end[0], y: end[1] }, E.R);
-    ctx.strokeStyle = cancel ? '#8A8273' : foe ? '#7A2E0C' : '#1C1B19'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(u.x, u.y); for (const [x, y] of pts) ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]);
-    if (!cancel) {
-      const p2 = pts.length > 1 ? pts[pts.length - 2] : [u.x, u.y];
-      const a = Math.atan2(end[1] - p2[1], end[0] - p2[0]);
+    const u = byId(dr.id), end = dr.pts[dr.pts.length - 1];
+    const cancel = nearHome(u, end);
+    if (cancel) { // back home: the line goes, the unit turns rust, and it says what letting go will do
+      ctx.save(); ctx.translate(u.x, u.y); ctx.rotate(u.a + Math.PI / 2); ctx.strokeStyle = '#C2551F'; ctx.lineWidth = 2.4;
+      if (u.type === 'general') { ctx.beginPath(); ctx.arc(0, 0, 21, 0, 6.3); ctx.stroke(); } else ctx.strokeRect(-u.w / 2 - 5, -u.d / 2 - 5, u.w + 10, u.d + 10);
+      ctx.restore();
+      pill('Release to cancel', u.x, u.y - (u.type === 'general' ? 24 : u.d / 2) - 16, '#7A2E0C');
+    } else {
+      const foe = hit({ x: end[0], y: end[1] }, E.R);
+      const a = Math.atan2(end[1] - u.y, end[0] - u.x), col = foe ? '#7A2E0C' : '#1C1B19';
+      ctx.strokeStyle = col; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(u.x, u.y); ctx.lineTo(end[0] - Math.cos(a) * 6, end[1] - Math.sin(a) * 6); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = col; ctx.save(); ctx.translate(end[0], end[1]); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(2, 0); ctx.lineTo(-8, -5); ctx.lineTo(-8, 5); ctx.closePath(); ctx.fill(); ctx.restore();
       if (!foe) Render.drawGhostOutline(ctx, u, end[0], end[1], a, '#1F4E8C');
       else { ctx.strokeStyle = '#7A2E0C'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(foe.x, foe.y, 22, 0, 6.3); ctx.stroke(); }
       const eta = (E.messengerTicks(S.b, u) / 30).toFixed(1);
-      const txt = (foe ? 'Charge ' + foe.name : (S.sel.length > 1 ? 'Move ' + S.sel.length + ' units' : 'Move here')) + ' · ' + eta + 's';
+      const txt = (foe ? 'Charge ' + foe.name : (S.sel.length > 1 && S.sel.includes(u.id) ? 'Move ' + S.sel.length + ' units' : 'Move here')) + ' · ' + eta + 's';
       ctx.font = '600 11px Inter, sans-serif'; const tw = ctx.measureText(txt).width + 14;
       ctx.fillStyle = foe ? '#7A2E0C' : '#1C1B19'; ctx.fillRect(end[0] - tw / 2, end[1] + 18, tw, 18);
       ctx.fillStyle = '#FBF9F4'; ctx.textAlign = 'center'; ctx.fillText(txt, end[0], end[1] + 31);
-    } else label('release to cancel', u.x, u.y - u.d / 2 - 10, '#5E594F', true);
+    }
   }
   if (dr && dr.kind === 'box' && dr.moved) {
     ctx.setLineDash([5, 4]); ctx.strokeStyle = '#1C1B19'; ctx.lineWidth = 1.2; ctx.fillStyle = 'rgba(28,27,25,0.05)';

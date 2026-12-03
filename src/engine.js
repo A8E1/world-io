@@ -59,12 +59,15 @@ const TYPES = {
   heavyCav: { label: 'Heavy cavalry', speed: 30, turn: 2.4, atk: 1.15, resist: 1.0 },
   lightCav: { label: 'Light cavalry', speed: 38, turn: 3.0, atk: 0.7, resist: 0.75 },
   general: { label: 'Commander', speed: 26, turn: 4.0, atk: 0, resist: 1 },
+  // War elephants: a terrifying charge, but skittish. A panicked elephant tramples anyone in its way.
+  elephant: { label: 'War elephants', speed: 18, turn: 1.4, atk: 2.0, resist: 1.9 },
 };
 const VS = {
-  heavyInf: { heavyInf: 1, lineInf: 1.1, heavyCav: 0.9, lightCav: 0.8 },
-  lineInf: { heavyInf: 0.9, lineInf: 1, heavyCav: 0.85, lightCav: 0.8 },
-  heavyCav: { heavyInf: 0.45, lineInf: 0.6, heavyCav: 1, lightCav: 0.9 },
-  lightCav: { heavyInf: 0.3, lineInf: 0.35, heavyCav: 0.75, lightCav: 1 },
+  heavyInf: { heavyInf: 1, lineInf: 1.1, heavyCav: 0.9, lightCav: 0.8, elephant: 0.7 },
+  lineInf: { heavyInf: 0.9, lineInf: 1, heavyCav: 0.85, lightCav: 0.8, elephant: 0.6 },
+  heavyCav: { heavyInf: 0.45, lineInf: 0.6, heavyCav: 1, lightCav: 0.9, elephant: 0.4 },
+  lightCav: { heavyInf: 0.3, lineInf: 0.35, heavyCav: 0.75, lightCav: 1, elephant: 0.9 },
+  elephant: { heavyInf: 1.3, lineInf: 1.5, heavyCav: 1.7, lightCav: 1.7, elephant: 1 },
 };
 const K_CAS = 0.0011, K_MOR = 1.0, ROUT_AT = 12, RALLY_AT = 45;
 const RALLY_COOLDOWN = 90 * 30, RALLY_BOOST = 10 * 30;
@@ -102,6 +105,149 @@ function cannaeSetup() {
   return U;
 }
 
+// ---------- battlefields ----------
+// Each battle has its own ground. `CUR` is the ground of the battle being stepped right now: step()
+// and newBattle() set it first, so everything inside a tick reads the right map.
+const CANNAE_T = {
+  id: 'cannae', riverX: RIVER_X, routeMinX: 0, routeMaxX: W - 6, maxY: H - 8, lakeY: 0, exitX: 0, escapeX: 0, escapeShare: 0, veterans: null, faces: 0,
+  hills: [HILL], dead: [DEAD], water: [], deploy: DEPLOY, wind: WIND, sight: [190, 210], reveal: 70,
+  flee: null, ai: null, elephants: false, lanes: false, enemyBroke: 'The Roman army has broken',
+};
+let CUR = CANNAE_T;
+const LEFT = PI, RIGHT = 0, UP = -HALF_PI, DOWN = HALF_PI;
+const ground = (o) => Object.assign({}, CANNAE_T, { riverX: 0, routeMinX: -40, routeMaxX: W + 40, hills: [], dead: [], water: [], wind: null, flee: null, ai: { rear: [0, -1] } }, o);
+
+// The Trebia, December 218 BC. You hold the west bank; the Romans must wade the river to reach you.
+const TREBIA_T = ground({
+  id: 'trebia', water: [{ x0: 575, x1: 618, y0: -50, y1: H + 50 }], dead: [{ x0: 330, x1: 520, y0: 342, y1: 412 }],
+  deploy: { x0: 40, x1: 530, y0: 14, y1: 410 }, sight: [300, 320], reveal: 46, elephants: true,
+  flee: { carthage: [-1, 0], rome: [1, 0] }, ai: { rear: [1, 0] },
+});
+function trebiaSetup() {
+  const U = [];
+  const C = (o) => U.push(mkUnit(Object.assign({ side: P, a: RIGHT }, o))), Rm = (o) => U.push(mkUnit(Object.assign({ side: R, a: LEFT, fatigue: 30 }, o)));
+  C({ id: 'cavN', type: 'heavyCav', name: 'Spanish & Celtic horse', men: 5000, x: 318, y: 46, w: 50, d: 18 });
+  C({ id: 'eleN', type: 'elephant', name: 'Elephants (north)', men: 1200, beasts: 10, x: 382, y: 92, w: 44, d: 14 });
+  C({ id: 'span', type: 'heavyInf', name: 'Spaniards', men: 6000, x: 330, y: 140, w: 60, d: 22 });
+  C({ id: 'celts', type: 'lineInf', name: 'Celts', men: 8000, x: 336, y: 212, w: 70, d: 18 });
+  C({ id: 'afr', type: 'heavyInf', name: 'Africans', men: 6000, x: 330, y: 284, w: 60, d: 22 });
+  C({ id: 'eleS', type: 'elephant', name: 'Elephants (south)', men: 1200, beasts: 10, x: 382, y: 332, w: 44, d: 14 });
+  C({ id: 'numid', type: 'lightCav', name: 'Numidian horse', men: 4000, x: 300, y: 376, w: 50, d: 16 });
+  C({ id: 'mago', type: 'heavyCav', name: "Mago's band", men: 2000, x: 452, y: 384, w: 46, d: 16, hidden: true });
+  C({ id: 'hannibal', type: 'general', name: 'Hannibal', men: 1, x: 196, y: 212, w: 18, d: 18 });
+  Rm({ id: 'rcavN', type: 'heavyCav', name: 'Roman horse (north)', men: 2000, x: 700, y: 44, w: 46, d: 16 });
+  Rm({ id: 'all1', type: 'heavyInf', name: 'Allied infantry I', men: 10000, x: 690, y: 112, w: 62, d: 24 });
+  Rm({ id: 'leg1', type: 'heavyInf', name: 'Roman legions I', men: 8000, x: 690, y: 182, w: 60, d: 22 });
+  Rm({ id: 'leg2', type: 'heavyInf', name: 'Roman legions II', men: 8000, x: 690, y: 250, w: 60, d: 22 });
+  Rm({ id: 'all2', type: 'heavyInf', name: 'Allied infantry II', men: 10000, x: 690, y: 320, w: 62, d: 24 });
+  Rm({ id: 'rcavS', type: 'heavyCav', name: 'Roman horse (south)', men: 2000, x: 700, y: 386, w: 46, d: 16 });
+  Rm({ id: 'sempronius', type: 'general', name: 'Consul Sempronius', men: 1, x: 790, y: 214, w: 18, d: 18 });
+  return U;
+}
+
+// Lake Trasimene, June 217 BC. The Roman column marches east along the shore road, in morning mist,
+// beneath hills where your whole army waits unseen.
+const TRASIMENE_T = ground({
+  id: 'trasimene', maxY: 334, lakeY: 334, exitX: 884,
+  hills: [{ x: 210, y: 60, rx: 230, ry: 92 }, { x: 570, y: 56, rx: 250, ry: 88 }, { x: 836, y: 232, rx: 92, ry: 84 }],
+  dead: [{ x0: 40, x1: 888, y0: 10, y1: 178 }, { x0: 760, x1: 896, y0: 178, y1: 316 }],
+  deploy: { x0: 40, x1: 896, y0: 10, y1: 316 }, sight: [300, 320], reveal: 28,
+  flee: { carthage: [0, -1], rome: [-1, 0] }, ai: { rear: [-1, 0], march: { x: 880, y: 270 }, confusion: 6, escapeW: { x: 4, y: 282 } },
+  escapeX: 16, escapeShare: 0.35,
+});
+function trasimeneSetup() {
+  const U = [];
+  const C = (o) => U.push(mkUnit(Object.assign({ side: P, a: DOWN, hidden: true }, o))), Rm = (o) => U.push(mkUnit(Object.assign({ side: R, a: RIGHT }, o)));
+  C({ id: 'cav', type: 'heavyCav', name: 'Cavalry', men: 6000, x: 96, y: 142, w: 50, d: 18 });
+  C({ id: 'celtsW', type: 'lineInf', name: 'Celts (west)', men: 7000, x: 250, y: 140, w: 70, d: 18 });
+  C({ id: 'celtsE', type: 'lineInf', name: 'Celts (east)', men: 8000, x: 420, y: 140, w: 70, d: 18 });
+  C({ id: 'light', type: 'lineInf', name: 'Slingers & pikemen', men: 6000, x: 610, y: 140, w: 70, d: 16 });
+  C({ id: 'afrSpan', type: 'heavyInf', name: 'Africans & Spaniards', men: 9000, x: 812, y: 268, w: 64, d: 24, a: LEFT });
+  C({ id: 'hannibal', type: 'general', name: 'Hannibal', men: 1, x: 836, y: 196, w: 18, d: 18 });
+  // the column: narrow front, long files, all facing east along the road
+  Rm({ id: 'van', type: 'heavyInf', name: 'Vanguard', men: 6000, x: 620, y: 274, w: 20, d: 66 });
+  Rm({ id: 'leg1', type: 'heavyInf', name: 'Legion I', men: 5000, x: 538, y: 276, w: 20, d: 62 });
+  Rm({ id: 'leg2', type: 'heavyInf', name: 'Legion II', men: 5000, x: 458, y: 278, w: 20, d: 62 });
+  Rm({ id: 'flaminius', type: 'general', name: 'Consul Flaminius', men: 1, x: 404, y: 304, w: 18, d: 18 });
+  Rm({ id: 'all1', type: 'heavyInf', name: 'Allied legion I', men: 5000, x: 352, y: 280, w: 20, d: 62 });
+  Rm({ id: 'all2', type: 'heavyInf', name: 'Allied legion II', men: 5000, x: 272, y: 282, w: 20, d: 62 });
+  Rm({ id: 'rcav', type: 'heavyCav', name: 'Roman horse', men: 2500, x: 196, y: 284, w: 18, d: 48 });
+  Rm({ id: 'rear', type: 'heavyInf', name: 'Rearguard', men: 3000, x: 130, y: 286, w: 20, d: 50 });
+  return U;
+}
+
+// Zama, 202 BC. Your last army: elephants in front, three lines of infantry behind them.
+const ZAMA_T = ground({
+  id: 'zama', deploy: { x0: 40, x1: 860, y0: 228, y1: 410 }, sight: [230, 250], elephants: true, lanes: true,
+  enemyBroke: "Scipio's army has broken",
+});
+function zamaSetup() {
+  const U = [];
+  const C = (o) => U.push(mkUnit(Object.assign({ side: P, a: UP }, o))), Rm = (o) => U.push(mkUnit(Object.assign({ side: R, a: DOWN }, o)));
+  C({ id: 'numAllies', type: 'lightCav', name: 'Numidian allies', men: 2000, x: 120, y: 282, w: 46, d: 16 });
+  C({ id: 'eleL', type: 'elephant', name: 'Elephants (left)', men: 1300, beasts: 27, x: 300, y: 246, w: 64, d: 14 });
+  C({ id: 'eleC', type: 'elephant', name: 'Elephants (centre)', men: 1300, beasts: 27, x: 450, y: 246, w: 64, d: 14 });
+  C({ id: 'eleR', type: 'elephant', name: 'Elephants (right)', men: 1250, beasts: 26, x: 600, y: 246, w: 64, d: 14 });
+  C({ id: 'merc1', type: 'lineInf', name: 'Mercenaries (left)', men: 6000, x: 360, y: 282, w: 80, d: 18 });
+  C({ id: 'merc2', type: 'lineInf', name: 'Mercenaries (right)', men: 6000, x: 540, y: 282, w: 80, d: 18 });
+  C({ id: 'lib1', type: 'lineInf', name: 'Libyans & Carthaginians (left)', men: 6000, x: 360, y: 318, w: 80, d: 18 });
+  C({ id: 'lib2', type: 'lineInf', name: 'Libyans & Carthaginians (right)', men: 6000, x: 540, y: 318, w: 80, d: 18 });
+  C({ id: 'vet1', type: 'heavyInf', name: 'Veterans of Italy (left)', men: 6000, x: 380, y: 370, w: 70, d: 22 });
+  C({ id: 'vet2', type: 'heavyInf', name: 'Veterans of Italy (right)', men: 6000, x: 520, y: 370, w: 70, d: 22 });
+  C({ id: 'carthCav', type: 'heavyCav', name: 'Carthaginian horse', men: 2000, x: 770, y: 282, w: 46, d: 16 });
+  C({ id: 'hannibal', type: 'general', name: 'Hannibal', men: 1, x: 450, y: 400, w: 18, d: 18 });
+  Rm({ id: 'masinissa', type: 'lightCav', name: "Masinissa's Numidians", men: 6000, x: 130, y: 150, w: 56, d: 18 });
+  Rm({ id: 'hast1', type: 'heavyInf', name: 'Hastati (right)', men: 4500, x: 340, y: 150, w: 80, d: 18 });
+  Rm({ id: 'hast2', type: 'heavyInf', name: 'Hastati (left)', men: 4500, x: 560, y: 150, w: 80, d: 18 });
+  Rm({ id: 'prin1', type: 'heavyInf', name: 'Principes (right)', men: 4000, x: 340, y: 116, w: 80, d: 18 });
+  Rm({ id: 'prin2', type: 'heavyInf', name: 'Principes (left)', men: 4000, x: 560, y: 116, w: 80, d: 18 });
+  Rm({ id: 'triarii', type: 'heavyInf', name: 'Triarii', men: 3000, x: 450, y: 82, w: 100, d: 18 });
+  Rm({ id: 'laelius', type: 'heavyCav', name: "Laelius's Italian horse", men: 1500, x: 770, y: 150, w: 46, d: 16 });
+  Rm({ id: 'scipio', type: 'general', name: 'Scipio', men: 1, x: 450, y: 44, w: 18, d: 18 });
+  return U;
+}
+
+// Pharsalus, August 48 BC. You are Caesar. A stream guards both armies' western flank; on the open
+// east side, Pompey has massed his cavalry.
+const PHARSALUS_T = ground({
+  id: 'pharsalus', riverX: RIVER_X, routeMinX: 0, dead: [{ x0: 640, x1: 840, y0: 330, y1: 406 }],
+  deploy: { x0: 52, x1: 888, y0: 228, y1: 406 }, sight: [230, 250], reveal: 60, ai: { rear: [0, -1], holdInf: true, patience: 120 },
+  veterans: { atk: 1.22, mor: 0.78 }, faces: 7, // Caesar's veterans of Gaul; the cohorts told to strike at the horsemen's faces
+  enemyBroke: "Pompey's army has broken",
+});
+function pharsalusSetup() {
+  const U = [];
+  const C = (o) => U.push(mkUnit(Object.assign({ side: P, a: UP }, o))), Rm = (o) => U.push(mkUnit(Object.assign({ side: R, a: DOWN }, o)));
+  C({ id: 'legIX', type: 'heavyInf', name: 'Legions VIII & IX', men: 3500, x: 140, y: 262, w: 64, d: 20 });
+  C({ id: 'legC', type: 'heavyInf', name: 'Centre legions', men: 5000, x: 290, y: 262, w: 80, d: 22 });
+  C({ id: 'legC2', type: 'heavyInf', name: 'Centre legions II', men: 3000, x: 440, y: 262, w: 66, d: 20 });
+  C({ id: 'legX', type: 'heavyInf', name: 'Tenth Legion', men: 3000, x: 580, y: 262, w: 62, d: 20 });
+  C({ id: 'cav', type: 'heavyCav', name: "Caesar's horse", men: 1000, x: 700, y: 262, w: 40, d: 14 });
+  C({ id: 'sec1', type: 'heavyInf', name: 'Second line (left)', men: 2500, x: 220, y: 302, w: 70, d: 18 });
+  C({ id: 'sec2', type: 'heavyInf', name: 'Second line (right)', men: 2500, x: 500, y: 302, w: 70, d: 18 });
+  C({ id: 'third', type: 'heavyInf', name: 'Third line', men: 1500, x: 360, y: 340, w: 70, d: 18 });
+  C({ id: 'fourth', type: 'heavyInf', name: 'Fourth line (six cohorts)', men: 2000, x: 740, y: 370, w: 52, d: 18, hidden: true });
+  C({ id: 'caesar', type: 'general', name: 'Caesar', men: 1, x: 640, y: 320, w: 18, d: 18 });
+  Rm({ id: 'cil', type: 'heavyInf', name: 'Cilician legion & Spanish cohorts', men: 9000, x: 250, y: 140, w: 80, d: 26 });
+  Rm({ id: 'syr', type: 'heavyInf', name: 'Syrian legions', men: 10000, x: 430, y: 140, w: 84, d: 26 });
+  Rm({ id: 'legI3', type: 'heavyInf', name: 'Legions I & III', men: 9000, x: 610, y: 140, w: 80, d: 26 });
+  Rm({ id: 'pomp2a', type: 'heavyInf', name: 'Second line (right)', men: 8000, x: 340, y: 102, w: 84, d: 22 });
+  Rm({ id: 'pomp2b', type: 'heavyInf', name: 'Second line (left)', men: 9000, x: 530, y: 102, w: 84, d: 22 });
+  Rm({ id: 'labienus', type: 'heavyCav', name: "Labienus's cavalry", men: 7000, x: 790, y: 148, w: 70, d: 24 });
+  Rm({ id: 'archers', type: 'lineInf', name: 'Archers & slingers', men: 3000, x: 800, y: 102, w: 60, d: 16 });
+  Rm({ id: 'pompey', type: 'general', name: 'Pompey', men: 1, x: 650, y: 60, w: 18, d: 18 });
+  return U;
+}
+
+/** Every playable battle: its ground, its armies, and the ids of the two commanders. */
+const SCENARIOS = {
+  cannae: { id: 'cannae', T: CANNAE_T, setup: cannaeSetup, player: 'hannibal', enemy: 'consul' },
+  trebia: { id: 'trebia', T: TREBIA_T, setup: trebiaSetup, player: 'hannibal', enemy: 'sempronius' },
+  trasimene: { id: 'trasimene', T: TRASIMENE_T, setup: trasimeneSetup, player: 'hannibal', enemy: 'flaminius' },
+  zama: { id: 'zama', T: ZAMA_T, setup: zamaSetup, player: 'hannibal', enemy: 'scipio' },
+  pharsalus: { id: 'pharsalus', T: PHARSALUS_T, setup: pharsalusSetup, player: 'caesar', enemy: 'pompey' },
+};
+
 // Carthaginian formation presets (positions only; ids -> [x,y])
 const FORMATIONS = {
   line: { name: 'Straight line', pos: { hasdrubal: [112, 262], afrL: [250, 262], gaul1: [345, 262], gaul2: [443, 262], gaul3: [541, 262], afrR: [636, 262], numid: [720, 262], hannibal: [443, 320] } },
@@ -131,14 +277,22 @@ function distToRect(px, py, u) {
 }
 function reach(u) { return Math.min(u.w, u.d) / 2 + 5; }
 function inContact(a, b) { return distToRect(a.x, a.y, b) < reach(a) || distToRect(b.x, b.y, a) < reach(b); }
-function onHill(u) { const dx = (u.x - HILL.x) / HILL.rx, dy = (u.y - HILL.y) / HILL.ry; return dx * dx + dy * dy < 1; }
-function inDeadGround(u) { return u.x >= DEAD.x0 && u.x <= DEAD.x1 && u.y >= DEAD.y0 && u.y <= DEAD.y1; }
+/** @param {Unit} u @param {any} [T] terrain (defaults to the battle being stepped) */
+function onHill(u, T) {
+  for (const hl of (T || CUR).hills) { const dx = (u.x - hl.x) / hl.rx, dy = (u.y - hl.y) / hl.ry; if (dx * dx + dy * dy < 1) return true; }
+  return false;
+}
+/** @param {Unit} u @param {any} [T] */
+function inDeadGround(u, T) { for (const D of (T || CUR).dead) if (u.x >= D.x0 && u.x <= D.x1 && u.y >= D.y0 && u.y <= D.y1) return true; return false; }
+/** @param {Unit} u @param {any} [T] */
+function inWater(u, T) { for (const Z of (T || CUR).water) if (u.x >= Z.x0 && u.x <= Z.x1 && u.y >= Z.y0 && u.y <= Z.y1) return true; return false; }
 function attackDir(def, att) {
   const l = toLocal(def, att.x, att.y);
   const nf = l.f / (def.d / 2 + 6), ns = Math.abs(l.s) / (def.w / 2 + 6);
   return nf >= ns ? 'front' : -nf >= ns ? 'rear' : 'flank';
 }
-function facingWind(u) { return dcos(u.a - WIND.toward) < -0.5; } // facing into the wind
+/** @param {Unit} u @param {any} [T] */
+function facingWind(u, T) { const wd = (T || CUR).wind; return !!wd && dcos(u.a - wd.toward) < -0.5; } // facing into the wind
 const alive = (u) => u.state !== 'dead';
 const fighting = (u) => u.state === 'ok';
 
@@ -157,10 +311,13 @@ function fingerprint(b) {
   return (h >>> 0).toString(16).padStart(8, '0');
 }
 function cloneSetup(units) { return units.map((u) => ({ id: u.id, x: u.x, y: u.y, a: u.a, hidden: !!u.hidden })); }
-/** @param {Unit[]} units @param {{ aiOff?: boolean, seed?: number }} [opts] @returns {Battle} */
+/** @param {Unit[]} units @param {{ aiOff?: boolean, seed?: number, scenario?: string }} [opts] @returns {Battle} */
 function newBattle(units, opts) {
   opts = opts || {};
+  const sc = SCENARIOS[opts.scenario || 'cannae'];
+  CUR = sc.T;
   const b = {
+    scenario: sc.id, T: sc.T,
     tick: 0, t: 0, units, byId: {}, events: [], over: null, log: [], aiOff: !!opts.aiOff,
     rng: mulberry32(opts.seed || 216), setup: cloneSetup(units), seed: opts.seed || 216,
     stats: { firstRear: null, hannibalMinHp: 100, roman0: 0, carth0: 0, firstContact: null },
@@ -172,21 +329,23 @@ function newBattle(units, opts) {
 }
 // rebuild a battle at its start from a setup snapshot
 function updateSight(U) {
+  const [unitSight, genSight] = CUR.sight;
   for (const e of U) {
     if (e.side !== R || !alive(e)) continue;
     let vis = false;
-    for (const f of U) if (f.side === P && alive(f) && dist(f, e) < (f.type === 'general' ? 210 : 190)) { vis = true; break; }
+    for (const f of U) if (f.side === P && alive(f) && dist(f, e) < (f.type === 'general' ? genSight : unitSight)) { vis = true; break; }
     e.seen = vis;
     if (vis) e.lastSeen = { x: e.x, y: e.y, a: e.a };
   }
 }
-/** @param {SetupEntry[]} setup @param {{ aiOff?: boolean, seed?: number }} [opts] @returns {Battle} */
+/** @param {SetupEntry[]} setup @param {{ aiOff?: boolean, seed?: number, scenario?: string }} [opts] @returns {Battle} */
 function battleFromSetup(setup, opts) {
-  const units = cannaeSetup();
+  const units = SCENARIOS[(opts && opts.scenario) || 'cannae'].setup();
   for (const s of setup) { const u = units.find((x) => x.id === s.id); if (u) { u.x = s.x; u.y = s.y; u.a = s.a; u.hidden = s.hidden; } }
   const b = newBattle(units, opts); updateSight(b.units); return b;
 }
-function say(b, text, kind, key) { b.events.push({ tick: b.tick, t: b.t, text, kind: kind || 'info', key: key || null }); }
+// Events are for the player's eyes only (toasts, dispatches, effects); they never feed back into the battle.
+function say(b, text, kind, key, data) { b.events.push({ tick: b.tick, t: b.t, text, kind: kind || 'info', key: key || null, ...(data || {}) }); }
 /** @param {Battle} b @param {string} side @returns {number} share of the side's starting men still fighting */
 function strength(b, side) {
   let m = 0;
@@ -244,7 +403,7 @@ function advanceWithLog(b, log, toTick) {
   b.logCursor = i;
   return b;
 }
-/** @param {SetupEntry[]} setup @param {LogEntry[]} log @param {number} toTick @param {{ aiOff?: boolean, seed?: number }} [opts] @returns {Battle} */
+/** @param {SetupEntry[]} setup @param {LogEntry[]} log @param {number} toTick @param {{ aiOff?: boolean, seed?: number, scenario?: string }} [opts] @returns {Battle} */
 function simulate(setup, log, toTick, opts) {
   return advanceWithLog(battleFromSetup(setup, opts), log, toTick);
 }
@@ -252,6 +411,7 @@ function simulate(setup, log, toTick, opts) {
 /** Advance one tick (1/30 s). @param {Battle} b */
 function step(b) {
   if (b.over) return;
+  CUR = b.T;
   const dt = TICK;
   b.tick++; b.t = b.tick * TICK;
   const U = b.units;
@@ -259,7 +419,7 @@ function step(b) {
   for (const u of U) {
     if (u.pending.length && u.pending[0].at <= b.tick) {
       u.order = u.pending.shift().order; u.chargeTime = 0;
-      if (u.order && (u.order.type === 'move' || u.order.type === 'path' || u.order.type === 'charge') && u.hidden) { u.hidden = false; say(b, `${u.name} burst from hiding!`, 'good', 'ambush'); }
+      if (u.order && (u.order.type === 'move' || u.order.type === 'path' || u.order.type === 'charge') && u.hidden) { u.hidden = false; say(b, `${u.name} burst from hiding!`, u.side === P ? 'good' : 'bad', u.side === P ? 'ambush' : 'enemyAmbush'); }
       if (u.order && u.order.type === 'path') u.order.i = 0;
     }
   }
@@ -269,11 +429,11 @@ function step(b) {
   for (const e of U) {
     if (!alive(e)) continue;
     if (e.side !== R && e.hidden) {
-      for (const r of U) if (r.side === R && fighting(r) && r.type !== 'general' && dist(r, e) < 70) { e.hidden = false; say(b, `${e.name} spotted by the enemy`, 'info'); break; }
+      for (const r of U) if (r.side === R && fighting(r) && r.type !== 'general' && dist(r, e) < CUR.reveal) { e.hidden = false; say(b, `${e.name} spotted by the enemy`, 'info'); break; }
     }
   }
 
-  if (!b.aiOff && b.tick % 30 === 1) romanAI(b);
+  if (!b.aiOff && b.tick % 30 === 1) { if (CUR.ai) enemyAI(b); else romanAI(b); }
 
   const contacts = new Map();
   for (const u of U) contacts.set(u, []);
@@ -302,12 +462,17 @@ function step(b) {
       if (onHill(a) && !onHill(d)) pow *= 1.2;
       if (facingWind(a)) pow *= 0.9; // dust in their eyes
       if (d.state === 'routing') pow *= 2.5;
+      if (CUR.elephants && a.type === 'elephant' && CUR.lanes && d.type.endsWith('Inf')) pow *= 0.45; // the enemy opened lanes for them
+      if (CUR.veterans && a.side === P) pow *= CUR.veterans.atk;
       dmg.set(d, dmg.get(d) + pow * K_CAS * dt);
       if (dir === 'front') { const pr = press.get(d), dd = Math.max(dist(a, d), 1); pr.x += (d.x - a.x) / dd * pow; pr.y += (d.y - a.y) / dd * pow; pr.p += pow; }
       let m = (pow / Math.max(d.men, 300)) * K_MOR * TYPES[d.type].resist * dt;
       if (dir === 'flank') m *= 1.8; else if (dir === 'rear') m *= 2.8;
       if (dir === 'front' && a.type.endsWith('Inf') && d.type.endsWith('Inf')) m *= 0.4;
       if (a.chargeTime > 0) m *= 1.6;
+      if (CUR.elephants && a.type === 'elephant') m *= d.type.endsWith('Cav') ? 1.8 : 1.4; // horses and men fear them
+      if (CUR.veterans && d.side === P) m *= CUR.veterans.mor;
+      if (CUR.faces && a.side === P && a.type.endsWith('Inf') && d.side === R && d.type === 'heavyCav') m *= CUR.faces; // spears thrust at riders' faces
       mor.set(d, mor.get(d) + m);
       if (d.state === 'ok' && !d.attackedFrom.includes(dir)) d.attackedFrom.push(dir);
       if (b.stats.firstContact === null && a.type.endsWith('Inf') && d.type.endsWith('Inf')) { b.stats.firstContact = b.t; say(b, 'The lines meet', 'info', 'contact'); }
@@ -315,6 +480,7 @@ function step(b) {
       if (dir !== 'front' && a.side === P) { if (dir === 'rear') d.rearHits += dt; else d.flankHits += dt; }
     }
   }
+  if (CUR.elephants) trample(b, U, dmg, mor, dt);
 
   for (const u of U) {
     if (!alive(u)) continue;
@@ -323,7 +489,7 @@ function step(b) {
       if (u.hp <= 0) { u.state = 'dead'; say(b, `${u.name} has fallen!`, u.side === P ? 'bad' : 'good', u.side === P ? 'hannibalDown' : 'consulDown'); for (const f of U) if (f.side === u.side && fighting(f)) f.morale -= 30; }
       if (u.side === P) {
         b.stats.hannibalMinHp = Math.min(b.stats.hannibalMinHp, Math.max(0, u.hp));
-        if (u.hp < 75 && !b.flags.warned) { b.flags.warned = true; say(b, 'Hannibal is in danger — pull him back!', 'bad', 'danger'); }
+        if (u.hp < 75 && !b.flags.warned) { b.flags.warned = true; say(b, `${u.name} is in danger — pull him back!`, 'bad', 'danger'); }
       }
       continue;
     }
@@ -358,7 +524,7 @@ function step(b) {
     const th = U.find((e) => e.side !== g.side && e.state === 'ok' && e.type !== 'general' && distToRect(g.x, g.y, e) < 26);
     if (th && !(g.order && g.order.guard)) {
       const dx = g.x - th.x, dy = g.y - th.y, n = dhyp(dx, dy) || 1;
-      g.order = { type: 'move', guard: true, x: Math.max(RIVER_X + 10, Math.min(W - 10, g.x + dx / n * 45)), y: Math.max(10, Math.min(H - 10, g.y + dy / n * 45)) };
+      g.order = { type: 'move', guard: true, x: Math.max(CUR.riverX + 10, Math.min(W - 10, g.x + dx / n * 45)), y: Math.max(10, Math.min(CUR.maxY - 2, g.y + dy / n * 45)) };
     }
   }
 
@@ -371,10 +537,11 @@ function step(b) {
     if (u.state === 'routing') {
       let fx = 0, fy = 0;
       for (const e of U) if (e.side !== u.side && fighting(e) && e.type !== 'general') { const dd = Math.max(dist(e, u), 10); fx += (u.x - e.x) / (dd * dd); fy += (u.y - e.y) / (dd * dd); }
-      fy += (u.side === R ? -1 : 1) * 0.0004;
+      if (CUR.flee) { const fl = CUR.flee[u.side]; fx += fl[0] * 0.0004; fy += fl[1] * 0.0004; } else fy += (u.side === R ? -1 : 1) * 0.0004;
       u.a = turnTo(u.a, datan2(fy, fx), T.turn * 2 * dt);
       moved = advance(u, T.speed * 1.25 * dt);
-      if (u.x < RIVER_X - 10 || u.y < -30 || u.y > H + 30 || u.x > W + 30) { u.state = 'dead'; say(b, `${u.name} fled the field`, u.side === P ? 'bad' : 'good'); }
+      if (CUR.lakeY && u.y > CUR.lakeY + 12) { u.state = 'dead'; say(b, `${u.name} driven into the lake`, u.side === P ? 'bad' : 'good'); }
+      else if (u.x < CUR.riverX - 10 || u.y < -30 || u.y > H + 30 || u.x > W + 30 || u.x < -30) { u.state = 'dead'; say(b, `${u.name} fled the field`, u.side === P ? 'bad' : 'good'); }
     } else {
       const o = u.order;
       if (o && (o.type === 'charge' || o.type === 'rally')) { const tg = b.byId[o.target]; if (!tg || !alive(tg)) u.order = null; }
@@ -403,7 +570,7 @@ function step(b) {
           u.a = turnTo(u.a, want, T.turn * dt);
           const isBlocked = (ang) => { const ax = u.x + dcos(ang) * (u.d / 2 + 4), ay = u.y + dsin(ang) * (u.d / 2 + 4); return u.type !== 'general' && U.some((f) => f !== u && f.side === u.side && alive(f) && f.type !== 'general' && distToRect(ax, ay, f) < 1.5); };
           if (Math.abs(wrap(want - u.a)) < 0.9) {
-            if (!isBlocked(u.a)) moved = advance(u, Math.min(dd, T.speed * fatMul * dt));
+            if (!isBlocked(u.a)) moved = advance(u, Math.min(dd, T.speed * fatMul * (CUR.water.length && inWater(u) ? 0.4 : 1) * dt));
             else if (u.side === P) {
               const side = wrap(want - u.a) >= 0 ? 1 : -1;
               for (const off of [side * 1.2, -side * 1.2]) if (!isBlocked(u.a + off)) { moved = slide(u, dcos(u.a + off) * T.speed * 0.6 * fatMul * dt, dsin(u.a + off) * T.speed * 0.6 * fatMul * dt); break; }
@@ -422,6 +589,10 @@ function step(b) {
       if (!cs.length && u.chargeTime < 0.01) u.chargeTime = 0;
     }
     if (u.state === 'ok') u.fatigue = Math.max(0, Math.min(100, u.fatigue + (cs.length ? 0.9 : moved > 0 ? 0.25 : -1.6) * dt));
+    if (u.state === 'ok' && CUR.water.length && u.type !== 'general' && inWater(u)) u.fatigue = Math.min(100, u.fatigue + 3.2 * dt); // wading icy water
+    if (CUR.exitX && u.side === R && u.state === 'ok' && u.type !== 'general' && (u.x > CUR.exitX || u.x < CUR.escapeX)) {
+      u.state = 'dead'; b.stats.escaped = (b.stats.escaped || 0) + u.men; say(b, `${u.name} slipped out of the trap`, 'bad', 'escaped');
+    }
     u.moving = moved > 0;
   }
 
@@ -438,9 +609,10 @@ function step(b) {
   }
 
   const rs = strength(b, R), cst = strength(b, P), h = general(b, P);
-  if (h.state === 'dead') b.over = { win: false, reason: 'Hannibal has fallen.' };
+  if (h.state === 'dead') b.over = { win: false, reason: `${h.name} has fallen.` };
   else if (cst < 0.28) b.over = { win: false, reason: 'Your army has broken.' };
-  else if (rs < 0.22) b.over = { win: true, reason: b.stats.firstRear !== null ? 'Encirclement' : 'The Roman army has broken' };
+  else if (CUR.escapeShare && (b.stats.escaped || 0) > CUR.escapeShare * b.stats.roman0) b.over = { win: false, reason: 'Most of the Roman army slipped out of the trap.' };
+  else if (rs < 0.22) b.over = { win: true, reason: b.stats.firstRear !== null ? 'Encirclement' : CUR.enemyBroke };
   if (b.over) say(b, b.over.win ? 'Victory!' : 'Defeat.', b.over.win ? 'good' : 'bad', 'end');
 }
 
@@ -451,7 +623,7 @@ function doRally(b, g, target) {
   target.boostUntil = b.tick + RALLY_BOOST;
   for (const f of b.units) if (f !== target && f.side === g.side && f.state === 'ok' && f.type !== 'general' && dist(f, target) < 90) f.morale = Math.min(100, f.morale + 8);
   b.rallyReadyTick = b.tick + RALLY_COOLDOWN;
-  say(b, `Hannibal rallies the ${target.name}!`, 'good', 'rally');
+  say(b, `${g.name} rallies the ${target.name}!`, 'good', 'rally', { x: g.x, y: g.y, target: target.id });
 }
 
 function rout(b, u) {
@@ -471,9 +643,9 @@ function turnTo(a, want, maxStep) { const d = wrap(want - a); return Math.abs(d)
 function advance(u, len) { return slide(u, dcos(u.a) * len, dsin(u.a) * len); }
 function slide(u, dx, dy) {
   const ox = u.x, oy = u.y;
-  u.x = Math.min(W - 6, Math.max(u.state === 'routing' ? 0 : RIVER_X + 6, u.x + dx));
+  u.x = Math.min(u.state === 'routing' ? CUR.routeMaxX : W - 6, Math.max(u.state === 'routing' ? CUR.routeMinX : CUR.riverX + 6, u.x + dx));
   u.y = Math.min(H + 40, Math.max(-40, u.y + dy));
-  if (u.state !== 'routing') u.y = Math.min(H - 8, Math.max(8, u.y));
+  if (u.state !== 'routing') u.y = Math.min(CUR.maxY, Math.max(8, u.y));
   return dhyp(u.x - ox, u.y - oy);
 }
 
@@ -504,7 +676,65 @@ function romanAI(b) {
   }
 }
 
-export const ENGINE = { TICK, W, H, RIVER_X, HILL, DEAD, DEPLOY, P, R, WIND, TYPES, FORMATIONS, RALLY_COOLDOWN,
-  cannaeSetup, applyFormation, newBattle, fingerprint, battleFromSetup, simulate, advanceWithLog, canOrder, step, issueOrder, messengerTicks, strength, general,
+// Panicked elephants run blind and trample whoever is in the way — their own side included.
+function trample(b, U, dmg, mor, dt) {
+  for (const e of U) {
+    if (e.type !== 'elephant' || e.state !== 'routing') continue;
+    for (const o of U) {
+      if (o === e || !alive(o) || o.type === 'general' || o.type === 'elephant' || !inContact(e, o)) continue;
+      dmg.set(o, dmg.get(o) + e.men * 0.9 * K_CAS * dt);
+      mor.set(o, mor.get(o) + 1.4 * dt);
+      const key = 'tr' + e.id + o.id;
+      if (!b.flags[key]) { b.flags[key] = 1; say(b, `Panicked elephants trample the ${o.name}!`, o.side === P ? 'bad' : 'good', o.side === P ? 'trampled' : 'enemyTrampled'); }
+    }
+  }
+}
+
+// The enemy commander for every battle but Cannae (Cannae keeps romanAI, unchanged, so its
+// committed replays stay exact). Its habits come from the battle's ground: `rear` is the
+// direction behind its own lines, `march` keeps a column on the road until it is attacked,
+// `holdInf` keeps the infantry standing to receive a charge.
+function enemyAI(b) {
+  const A = CUR.ai, U = b.units;
+  const foes = U.filter((u) => u.side === P && fighting(u) && u.type !== 'general' && !u.hidden);
+  const mine = U.filter((u) => u.side === R && fighting(u) && u.type !== 'general');
+  if (A.march && !b.flags.alarm) {
+    const hit = mine.some((r) => r.engagedTime > 0) || foes.some((f) => mine.some((r) => dist(r, f) < 150));
+    if (hit) { b.flags.alarm = b.tick; say(b, 'The Romans are caught on the march!', 'good', 'caught'); }
+  }
+  const confused = A.march && b.flags.alarm && b.tick - b.flags.alarm < A.confusion * 30;
+  const [rx, ry] = A.rear;
+  for (const u of U) {
+    if (u.side !== R || u.state !== 'ok') continue;
+    if (u.type === 'general') {
+      if (!mine.length) continue;
+      let cx = 0, cy = 0; for (const l of mine) { cx += l.x; cy += l.y; } cx /= mine.length; cy /= mine.length;
+      const danger = foes.find((f) => dist(f, u) < 120);
+      u.order = danger ? { type: 'move', x: u.x + (u.x - danger.x), y: u.y + (u.y - danger.y) }
+        : { type: 'move', x: Math.max(CUR.riverX + 12, Math.min(W - 12, cx + rx * 60)), y: Math.max(14, Math.min(CUR.maxY - 4, cy + ry * 60)) };
+      continue;
+    }
+    if (u.engagedTime > 0) continue;
+    if (A.march && (!b.flags.alarm || confused)) { u.order = { type: 'move', x: A.march.x, y: A.march.y + (u.y - A.march.y) * 0.5 }; continue; }
+    const near = foes.filter((f) => dist(u, f) < 75);
+    // caught in a trap, men with no enemy close by try to get out the way they came
+    if (A.escapeW && !foes.some((f) => dist(u, f) < 140)) { u.order = { type: 'move', x: A.escapeW.x, y: A.escapeW.y }; continue; }
+    if (A.holdInf && (b.t < A.patience || b.stats.firstContact !== null) && u.type.endsWith('Inf') && !near.length) { if (u.order && u.order.type === 'charge') u.order = null; continue; }
+    let best = null, bs = 1e9;
+    for (const f of foes) {
+      let s = dist(u, f);
+      // infantry keeps to the enemy in front of it; horsemen hunt other horsemen first
+      if (u.type.endsWith('Inf')) s += Math.abs((f.x - u.x) * ry - (f.y - u.y) * rx) * 1.2 + (f.type.endsWith('Cav') ? 150 : 0);
+      else s += f.type.endsWith('Cav') ? 0 : 120;
+      if (s < bs) { bs = s; best = f; }
+    }
+    if (!best) { if (u.order && u.order.type === 'charge') u.order = null; continue; }
+    if (u.type.endsWith('Inf') && b.t < 4) continue;
+    u.order = { type: 'charge', target: best.id };
+  }
+}
+
+export const ENGINE = { TICK, W, H, RIVER_X, HILL, DEAD, DEPLOY, P, R, WIND, TYPES, FORMATIONS, RALLY_COOLDOWN, SCENARIOS,
+  cannaeSetup, inWater, applyFormation, newBattle, fingerprint, battleFromSetup, simulate, advanceWithLog, canOrder, step, issueOrder, messengerTicks, strength, general,
   distToRect, attackDir, inContact, onHill, inDeadGround, facingWind, wrap, dsin, dcos, datan2, dhyp, mulberry32, dist, alive };
 export default ENGINE;

@@ -10,14 +10,21 @@ import { showDispatch } from './dispatch.js';
 
 export function resize() {
   const r0 = $('field').getBoundingClientRect(), tl = $('timeline'), th = tl.style.display === 'none' ? 0 : tl.offsetHeight;
+  // keep the battlefield above the home indicator: the land may run under it, the battle may not
+  const sab = th ? 0 : $('safeprobe').offsetHeight;
   const r = { width: r0.width, height: Math.max(100, r0.height - th) };
   view.dpr = Math.min(window.devicePixelRatio || 1, 3);
   view.cw = r.width; view.ch = r.height;
   cv.width = Math.round(r.width * view.dpr); cv.height = Math.round(r.height * view.dpr);
   cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px';
-  view.s = Math.min(r.width / E.W, r.height / E.H);
-  view.ox = (r.width - E.W * view.s) / 2; view.oy = (r.height - E.H * view.s) / 2;
-  if (!view.terrain) view.terrain = Render.buildTerrain();
+  view.s = Math.min(r.width / E.W, (r.height - sab) / E.H);
+  view.ox = (r.width - E.W * view.s) / 2; view.oy = (r.height - sab - E.H * view.s) / 2;
+  ensureTerrain();
+}
+/** Paints the current battlefield (once per battle) and sets its colours. */
+export function ensureTerrain() {
+  if (view.terrainId !== S.scn) { view.terrain = Render.buildTerrain(S.scn); view.terrainId = S.scn; }
+  Render.setPalette(C.battles[S.scn].palette);
 }
 export const toWorld = (cx, cy) => { const r = cv.getBoundingClientRect(); return { x: (cx - r.left - view.ox) / view.s, y: (cy - r.top - view.oy) / view.s }; };
 export const toClient = (x, y) => { const r = cv.getBoundingClientRect(); return { x: r.left + view.ox + x * view.s, y: r.top + view.oy + y * view.s }; };
@@ -29,29 +36,33 @@ export function setPanelOpen() {
 }
 export function select(ids) { S.sel = ids; S.mode = null; setPanelOpen(); S.panelSig = ''; }
 
-function freshUnits(formation) { const u = E.cannaeSetup(); if (formation) E.applyFormation(u, formation); Render.reset(); return u; }
+function freshUnits(formation) { const u = E.SCENARIOS[S.scn].setup(); if (formation && S.scn === 'cannae') E.applyFormation(u, formation); Render.reset(); return u; }
 
 export function go(screen) {
   S.prev = S.screen; S.screen = screen; S.topSig = ''; S.panelSig = '';
   $('screen').className = 'screen'; $('screen').innerHTML = '';
   $('timeline').style.display = screen === 'replay' ? '' : 'none';
   $('dispatch').innerHTML = ''; $('lesson').innerHTML = '';
-  if (['menu', 'prologue', 'brief', 'end', 'formations'].includes(screen)) renderScreen();
+  if (['menu', 'campaign', 'captains', 'chapter', 'debrief', 'end', 'formations'].includes(screen)) renderScreen();
   setPanelOpen(); renderTop();
   if (screen === 'battle' && S.tutorial) renderLesson();
 }
-export function startDeploy(formation) {
+/** Deploys the current battle (or `scn`). The formation presets exist only for Cannae. */
+export function startDeploy(formation, scn) {
+  if (scn) S.scn = scn;
+  ensureTerrain();
   S.tutorial = null; S.b = null; S.formation = formation || S.formation || 'line';
   S.units = freshUnits(S.formation); S.sel = []; S.dSeen = new Set(); go('deploy');
 }
 export function startBattle() {
-  S.b = E.newBattle(S.units, { aiOff: !!(S.tutorial && !C.lessons[S.tutorial.i].live) });
+  S.b = E.newBattle(S.units, { scenario: S.scn, aiOff: !!(S.tutorial && !C.lessons[S.tutorial.i].live) });
   S.units = S.b.units; S.sel = []; S.paused = !S.tutorial; S.speed = 1; S.evIdx = 0; S.dSeen = new Set();
   $('toasts').innerHTML = '';
   go('battle');
   if (!S.tutorial) showDispatch('start');
 }
 export function startTutorial() {
+  S.scn = 'cannae'; ensureTerrain();
   S.tutorial = { i: 0, done: false }; S.units = freshUnits('crescent');
   startBattle(); S.paused = false;
 }

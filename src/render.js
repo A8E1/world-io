@@ -3,18 +3,116 @@ import E from './engine.js';
 
 export const Render = (function () {
   const COL = {
-    carthage: { heavyInf: '#1F4E8C', lineInf: '#4F7BB5', heavyCav: '#1F4E8C', lightCav: '#4F7BB5', general: '#1F4E8C', edge: '#0F2D57' },
-    rome: { heavyInf: '#C2551F', lineInf: '#D98A63', heavyCav: '#C2551F', lightCav: '#D98A63', general: '#C2551F', edge: '#7A2E0C' },
+    carthage: { heavyInf: '#1F4E8C', lineInf: '#4F7BB5', heavyCav: '#1F4E8C', lightCav: '#4F7BB5', elephant: '#3A5F8F', general: '#1F4E8C', edge: '#0F2D57' },
+    rome: { heavyInf: '#C2551F', lineInf: '#D98A63', heavyCav: '#C2551F', lightCav: '#D98A63', elephant: '#B5653A', general: '#C2551F', edge: '#7A2E0C' },
+    senate: { heavyInf: '#5B3F7A', lineInf: '#8A6FA8', heavyCav: '#5B3F7A', lightCav: '#8A6FA8', elephant: '#6E5490', general: '#5B3F7A', edge: '#34204D' },
   };
+  // Which palette each side is drawn in. The player is always the 'carthage' side in the engine;
+  // at Pharsalus that side is Caesar's Romans (rust) and the enemy is Pompey's (purple).
+  let PAL = { carthage: 'carthage', rome: 'rome' };
+  function setPalette(map) { PAL = { carthage: 'carthage', rome: 'rome', ...(map || {}) }; }
+  const colors = (side) => COL[PAL[side] || side] || COL.carthage;
   const LAYOUT = { // spacing across, spacing in depth, dot size
     heavyInf: { sx: 6, sf: 6, size: 4 },
     lineInf: { sx: 7.5, sf: 7, size: 5.2 },
     heavyCav: { sx: 9, sf: 8.5, size: 7 },
     lightCav: { sx: 11, sf: 10, size: 7 },
+    elephant: { sx: 9, sf: 9, size: 7.5 },
   };
 
   // ---------- terrain ----------
-  function buildTerrain() {
+  // Each battlefield is painted once into an offscreen canvas. What the sources describe (rivers,
+  // the lake, hills, the road) is placed from the engine's ground; farms, trees, scrub and
+  // stones are invented scenery.
+  function buildTerrain(id) {
+    if (!id || id === 'cannae') return buildCannae();
+    const T = E.SCENARIOS[id].T;
+    const k = 2, c = document.createElement('canvas'); c.width = E.W * k; c.height = E.H * k;
+    const g = c.getContext('2d'); g.scale(k, k);
+    let seed = 7 + id.length * 13; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const look = {
+      trebia: { base: '#E2E0D2', patches: ['rgba(196,202,176,0.6)', 'rgba(214,214,200,0.7)'], grass: 'rgba(110,118,96,0.45)', trees: '#8C9A7C' },
+      trasimene: { base: '#E2D9B6', patches: ['rgba(190,204,150,0.7)', 'rgba(206,214,170,0.6)'], grass: 'rgba(96,110,62,0.5)', trees: '#8FA273' },
+      zama: { base: '#E8D6AE', patches: ['rgba(222,196,146,0.7)', 'rgba(206,196,150,0.5)'], grass: 'rgba(130,120,70,0.45)', trees: '#A3A06E' },
+      pharsalus: { base: '#E3D8B4', patches: ['rgba(198,206,160,0.7)', 'rgba(226,212,166,0.7)'], grass: 'rgba(96,110,62,0.5)', trees: '#8FA273' },
+    }[id];
+    g.fillStyle = look.base; g.fillRect(0, 0, E.W, E.H);
+    const patch = (x, y, rx, ry, col) => { const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, col); gr.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); g.save(); g.translate(x, y); g.scale(rx, ry); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, 6.3); g.fill(); g.restore(); };
+    for (let i = 0; i < 7; i++) patch(60 + rnd() * 780, 30 + rnd() * 360, 120 + rnd() * 160, 60 + rnd() * 80, look.patches[i % 2]);
+    const trees = (cx, cy, n, sp) => {
+      for (let i = 0; i < n; i++) {
+        const x = cx + (rnd() - 0.5) * sp * 2, y = cy + (rnd() - 0.5) * sp * 1.2, r = 3.5 + rnd() * 2.5;
+        g.fillStyle = 'rgba(60,70,40,0.18)'; g.beginPath(); g.arc(x + 1.5, y + 2, r, 0, 6.3); g.fill();
+        g.fillStyle = look.trees; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.22)'; g.beginPath(); g.arc(x - 1.2, y - 1.4, r * 0.45, 0, 6.3); g.fill();
+      }
+    };
+    const label = (text, x, y, col, rot) => { g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.fillStyle = col; g.font = '600 10px Inter, sans-serif'; g.fillText(text, 0, 0); g.restore(); };
+    // hills with contour rings (height reads from the rings)
+    for (const hl of T.hills) {
+      const hg = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+      hg.addColorStop(0, 'rgba(150,132,90,0.4)'); hg.addColorStop(1, 'rgba(150,132,90,0)');
+      g.save(); g.translate(hl.x, hl.y); g.scale(hl.rx * 1.1, hl.ry * 1.1); g.fillStyle = hg; g.beginPath(); g.arc(0, 0, 1, 0, 6.3); g.fill(); g.restore();
+      for (let i = 0; i < 4; i++) { const f = 1 - i * 0.22; g.strokeStyle = `rgba(140,118,76,${0.35 + i * 0.12})`; g.lineWidth = 1.1; g.beginPath(); g.ellipse(hl.x + i * 2, hl.y - i * 2, hl.rx * f, hl.ry * f, 0, 0, 6.3); g.stroke(); }
+    }
+    if (id === 'trebia') {
+      // the Trebia, running north to south between the armies, with sandy banks
+      const Z = T.water[0], mid = (Z.x0 + Z.x1) / 2;
+      const river = () => { g.beginPath(); g.moveTo(mid - 4, -10); g.bezierCurveTo(mid + 14, 90, mid - 16, 200, mid + 6, 290); g.bezierCurveTo(mid + 18, 360, mid - 6, 400, mid, 430); };
+      g.lineCap = 'round';
+      g.strokeStyle = '#D4CDB6'; g.lineWidth = Z.x1 - Z.x0 + 16; river(); g.stroke();
+      g.strokeStyle = '#A7BFCB'; g.lineWidth = Z.x1 - Z.x0 - 6; river(); g.stroke();
+      g.strokeStyle = '#C4D5DE'; g.lineWidth = 12; river(); g.stroke();
+      label('T R E B I A', mid - 4, 230, '#3D5A6C', -1.5);
+      // the overgrown watercourse where an ambush could hide
+      const D = T.dead[0];
+      g.strokeStyle = 'rgba(120,130,96,0.6)'; g.lineWidth = 10; g.beginPath(); g.moveTo(D.x0 - 20, D.y0 + 40); g.bezierCurveTo(D.x0 + 60, D.y0 + 20, D.x1 - 60, D.y1 - 10, D.x1 + 40, D.y0 + 30); g.stroke();
+      for (let i = 0; i < 26; i++) trees(D.x0 + rnd() * (D.x1 - D.x0), D.y0 + 16 + rnd() * (D.y1 - D.y0 - 24), 1, 4);
+      // sleet on the ground
+      for (let i = 0; i < 260; i++) { g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.arc(rnd() * E.W, rnd() * E.H, 0.6 + rnd() * 0.8, 0, 6.3); g.fill(); }
+      trees(120, 40, 5, 12); trees(820, 380, 5, 12); trees(860, 60, 4, 10);
+    }
+    if (id === 'trasimene') {
+      // the lake along the south, the shore road beneath the hills, wooded slopes
+      const ly = T.lakeY;
+      g.fillStyle = '#D6CCAA'; g.fillRect(0, ly - 8, E.W, 20);
+      const lk = g.createLinearGradient(0, ly, 0, E.H); lk.addColorStop(0, '#B7CDD6'); lk.addColorStop(1, '#97B5C3');
+      g.fillStyle = lk; g.beginPath(); g.moveTo(0, ly + 6); for (let x = 0; x <= E.W; x += 30) g.lineTo(x, ly + 6 + Math.sin(x / 47) * 3); g.lineTo(E.W, E.H); g.lineTo(0, E.H); g.closePath(); g.fill();
+      g.strokeStyle = '#E4EEF2'; g.lineWidth = 1.2; for (let i = 0; i < 14; i++) { const x = rnd() * E.W, y = ly + 24 + rnd() * 60; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 8, y + 4, x + 16, y); g.stroke(); }
+      label('L A K E   T R A S I M E N E', 330, ly + 56, '#3D5A6C', 0);
+      g.lineCap = 'round';
+      const road = () => { g.beginPath(); g.moveTo(-10, 286); g.bezierCurveTo(200, 296, 420, 268, 600, 280); g.bezierCurveTo(720, 288, 800, 300, 910, 296); };
+      g.strokeStyle = '#D9C9A0'; g.lineWidth = 8; road(); g.stroke();
+      g.strokeStyle = '#C4B184'; g.lineWidth = 1; g.setLineDash([3, 5]); road(); g.stroke(); g.setLineDash([]);
+      for (let i = 0; i < 16; i++) trees(40 + rnd() * 820, 30 + rnd() * 120, 3, 10);
+      trees(860, 150, 6, 12);
+    }
+    if (id === 'zama') {
+      // dry plain with scrub; the exact site is debated, so nothing here is a named place
+      for (let i = 0; i < 70; i++) { const x = rnd() * E.W, y = rnd() * E.H; g.fillStyle = 'rgba(120,116,70,0.45)'; g.beginPath(); g.arc(x, y, 1.6 + rnd() * 2.2, 0, 6.3); g.fill(); }
+      trees(90, 40, 4, 12); trees(820, 380, 5, 14); trees(40, 380, 3, 10); trees(870, 70, 3, 10);
+      g.lineCap = 'round'; g.strokeStyle = '#DCC79A'; g.lineWidth = 6; g.beginPath(); g.moveTo(-10, 210); g.bezierCurveTo(200, 190, 600, 240, 910, 200); g.stroke();
+    }
+    if (id === 'pharsalus') {
+      // the Enipeus on the western flank, the plain, hills to the north behind Pompey's camp
+      const river = () => { g.beginPath(); g.moveTo(26, -10); g.bezierCurveTo(46, 70, 14, 140, 30, 210); g.bezierCurveTo(44, 290, 12, 350, 28, 430); };
+      g.strokeStyle = '#C9BC98'; g.lineWidth = 40; river(); g.stroke();
+      g.strokeStyle = '#A9C6D4'; g.lineWidth = 24; river(); g.stroke();
+      g.strokeStyle = '#BFD6E1'; g.lineWidth = 10; river(); g.stroke();
+      label('E N I P E U S', 16, 250, '#3D5A6C', -1.45);
+      for (let i = 0; i < 5; i++) { const hx = 160 + i * 170; g.strokeStyle = 'rgba(140,118,76,0.35)'; g.lineWidth = 1.1; g.beginPath(); g.ellipse(hx, 4, 90, 26, 0, 0, 6.3); g.stroke(); }
+      trees(860, 300, 5, 12); trees(120, 400, 4, 12); trees(500, 410, 4, 10);
+    }
+    // grass and stones everywhere
+    g.strokeStyle = look.grass; g.lineWidth = 1.1;
+    for (let i = 0; i < 110; i++) {
+      const x = rnd() * E.W, y = 6 + rnd() * (E.H - 12);
+      if (T.lakeY && y > T.lakeY - 4) continue;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + 1.5, y - 4); g.moveTo(x + 3, y); g.lineTo(x + 3, y - 5); g.moveTo(x + 6, y); g.lineTo(x + 4.5, y - 4); g.stroke();
+    }
+    return c;
+  }
+  function buildCannae() {
     const k = 2, c = document.createElement('canvas'); c.width = E.W * k; c.height = E.H * k;
     const g = c.getContext('2d'); g.scale(k, k);
     let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -76,8 +174,12 @@ export const Render = (function () {
   }
 
   // ---------- soldiers ----------
-  const bodies = new Map(); // unit id -> { dots, shapeA, still, n }
-  function reset() { bodies.clear(); }
+  // Every soldier dot is a small "boid": it has its own pace and momentum, steers to its slot in
+  // the formation, keeps a little room from its neighbours, and turns to face where it is going.
+  // Presentation only: the unit's real position comes from the engine; this is how men get there.
+  const bodies = new Map(); // unit id -> { slots, dots, shapeA, still, n, fade, ripple }
+  let dust = []; // { x, y, r, life, vx, vy }
+  function reset() { bodies.clear(); dust = []; }
   function slotsFor(u) {
     const L = LAYOUT[u.type];
     const cols = Math.max(1, Math.floor(u.w / L.sx)), rows = Math.max(1, Math.floor(u.d / L.sf));
@@ -88,7 +190,7 @@ export const Render = (function () {
       let s = (c - (cols - 1) / 2) * L.sx, f = u.d / 2 - L.sf / 2 - r * L.sf;
       if (u.type === 'lineInf' && r % 2) s += L.sx / 2 * (c < cols - 1 ? 1 : -1);
       if (u.type === 'lightCav') { s += (rnd() - 0.5) * 5; f += (rnd() - 0.5) * 4; }
-      out.push({ s, f, row: r, rows, sc: (rnd() - 0.5) * 44, fc: (rnd() - 0.5) * 30 });
+      out.push({ s, f, row: r, rows, sc: (rnd() - 0.5) * 44, fc: (rnd() - 0.5) * 30, pace: 0.85 + rnd() * 0.4, wob: rnd() * 6.3 });
     }
     return out;
   }
@@ -97,33 +199,78 @@ export const Render = (function () {
     const s = routing ? sl.s * 1.6 + sl.sc : sl.s, f = routing ? sl.f * 1.6 + sl.fc : sl.f;
     return { x: u.x + c * f - sn * s, y: u.y + sn * f + c * s };
   }
-  // simDt: seconds of battle time that passed this frame (0 while paused)
-  function update(units, simDt, instant) {
+  const CAV = { heavyCav: 1, lightCav: 1 };
+  // simDt: seconds of battle time that passed this frame (0 while paused).
+  // fx.rallies: [{ x, y, age, target }] rally waves in progress (age in seconds).
+  function update(units, simDt, instant, fx) {
+    const rallies = (fx && fx.rallies) || [];
     for (const u of units) {
       if (u.type === 'general') continue;
       let bd = bodies.get(u.id);
-      if (!bd) { const sl = slotsFor(u); bd = { slots: sl, dots: sl.map((q) => { const p = slotWorld(u, q, false); return { x: p.x, y: p.y }; }), shapeA: 1, still: 1, fade: 1 }; bodies.set(u.id, bd); }
+      if (!bd) {
+        const sl = slotsFor(u);
+        bd = { slots: sl, dots: sl.map((q) => { const p = slotWorld(u, q, false); return { x: p.x, y: p.y, vx: 0, vy: 0, a: u.a, ph: q.wob, flash: 0 }; }), shapeA: 1, still: 1, fade: 1, ripple: 0, n: sl.length };
+        bodies.set(u.id, bd);
+      }
       const routing = u.state === 'routing', dead = u.state === 'dead';
       const want = dead ? 0 : Math.max(1, Math.round(bd.slots.length * Math.min(1, u.men / u.maxMen)));
       bd.n = want;
       if (dead) bd.fade = Math.max(0, bd.fade - simDt * 1.5);
       const T = E.TYPES[u.type];
-      let err = 0;
+      const wave = rallies.find((r) => r.target === u.id);
+      let err = 0, glow = 0;
       for (let i = 0; i < bd.slots.length; i++) {
         const sl = bd.slots[i], d = bd.dots[i], p = slotWorld(u, sl, routing);
         const dx = p.x - d.x, dy = p.y - d.y, dd = Math.sqrt(dx * dx + dy * dy);
-        if (instant || dd > 160) { d.x = p.x; d.y = p.y; continue; }
-        const lag = 1 - 0.28 * sl.row / Math.max(1, sl.rows - 1) - 0.3 * u.fatigue / 100;
-        const maxStep = (T.speed * 1.7 + 8) * lag * simDt;
-        if (dd > 0.001) { const k = Math.min(1, maxStep / dd); d.x += dx * k; d.y += dy * k; }
-        if (i < want) err += Math.max(0, dd - maxStep);
+        if (instant || dd > 160) { d.x = p.x; d.y = p.y; d.vx = 0; d.vy = 0; d.a = u.a; continue; }
+        if (simDt <= 0) continue;
+        // rally wave: each man flashes gold as the ring passes him and snaps back into rank
+        let snap = 1;
+        if (wave) { const r = wave.age * 160, dw = Math.hypot(d.x - wave.x, d.y - wave.y); if (Math.abs(r - dw) < 14) d.flash = 1; if (dw < r) snap = 2.2; }
+        d.flash = Math.max(0, d.flash - simDt * 2.2); if (d.flash > glow) glow = d.flash;
+        const tired = 1 - 0.3 * u.fatigue / 100;
+        const maxV = (T.speed * 2.2 + 10) * sl.pace * tired * snap * (routing ? 1.3 : 1);
+        let wx = dx * 3.4 * snap, wy = dy * 3.4 * snap; const wl = Math.sqrt(wx * wx + wy * wy);
+        if (wl > maxV) { wx *= maxV / wl; wy *= maxV / wl; }
+        sl.wob += simDt * 2.3;
+        const jig = u.moving ? 4 : 0.6;
+        wx += Math.cos(sl.wob * 0.7) * jig; wy += Math.sin(sl.wob) * jig;
+        // keep a little room from the men beside you (only near neighbours in the same unit)
+        const R = LAYOUT[u.type].sx * 0.75;
+        for (let k = Math.max(0, i - 12); k < Math.min(bd.dots.length, i + 13); k++) {
+          if (k === i) continue; const o = bd.dots[k], ex = d.x - o.x, ey = d.y - o.y, e2 = ex * ex + ey * ey;
+          if (e2 < R * R && e2 > 0.0001) { const e = Math.sqrt(e2), f = (R - e) * 6; wx += ex / e * f; wy += ey / e * f; }
+        }
+        const acc = (CAV[u.type] ? 260 : 150) * snap;
+        let ax = wx - d.vx, ay = wy - d.vy; const al = Math.sqrt(ax * ax + ay * ay), lim = acc * simDt;
+        if (al > lim) { ax *= lim / al; ay *= lim / al; }
+        d.vx += ax; d.vy += ay; d.x += d.vx * simDt; d.y += d.vy * simDt;
+        const sp = Math.sqrt(d.vx * d.vx + d.vy * d.vy);
+        const ta = sp > 4 ? Math.atan2(d.vy, d.vx) : u.a;
+        let da = ta - d.a; da = Math.atan2(Math.sin(da), Math.cos(da)); d.a += da * Math.min(1, simDt * (sp > 4 ? 8 : 3));
+        d.ph += simDt * sp * 0.6;
+        if (i < want && sp > (CAV[u.type] ? 14 : 8) && dust.length < 320 && Math.random() < simDt * (CAV[u.type] ? 7 : 1.6)) {
+          dust.push({ x: d.x - d.vx * 0.05, y: d.y + 1.5, r: 1.2 + Math.random() * 1.6, life: 1, vx: -d.vx * 0.08 + (Math.random() - 0.5) * 3, vy: -2 - Math.random() * 2 });
+        }
+        if (i < want) err += Math.max(0, dd - 2);
       }
       err /= Math.max(1, want);
+      bd.glow = glow;
       if (instant) { bd.shapeA = routing || dead ? 0 : 1; bd.still = 1; continue; }
-      if (!u.moving && !routing && !dead && err < 1.2) bd.still += simDt; else bd.still = 0;
+      const was = bd.still;
+      if (!u.moving && !routing && !dead && err < 1.6) bd.still += simDt; else bd.still = 0;
+      if (was <= 0.5 && bd.still > 0.5) bd.ripple = 1; // the unit locks back into formation
+      bd.ripple = Math.max(0, bd.ripple - simDt * 1.8);
       const target = bd.still > 0.5 ? 1 : 0;
       if (simDt > 0) bd.shapeA += Math.max(-simDt * 5, Math.min(simDt * 2.5, target - bd.shapeA));
     }
+    if (simDt > 0) {
+      for (const p of dust) { p.life -= simDt * 0.9; p.x += p.vx * simDt; p.y += p.vy * simDt; p.r += simDt * 3.5; }
+      dust = dust.filter((p) => p.life > 0);
+    }
+  }
+  function drawDust(ctx) {
+    for (const p of dust) { ctx.fillStyle = `rgba(170,146,108,${(0.3 * p.life).toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.3); ctx.fill(); }
   }
 
   function moraleAlpha(u) { return u.state === 'routing' ? 0.45 : 0.45 + 0.55 * Math.max(0, Math.min(100, u.morale)) / 100; }
@@ -134,36 +281,61 @@ export const Render = (function () {
     else if (type === 'lineInf') { ctx.moveTo(-w / 2, -d / 2); ctx.lineTo(w / 2, -d / 2); ctx.lineTo(w / 2, -d / 2 + 0.55 * d); ctx.lineTo(0, d / 2); ctx.lineTo(-w / 2, -d / 2 + 0.55 * d); ctx.closePath(); }
     else if (type === 'heavyCav') { ctx.moveTo(0, -d / 2); ctx.lineTo(w / 2, d / 2); ctx.lineTo(-w / 2, d / 2); ctx.closePath(); }
     else if (type === 'lightCav') { const y = (p) => -d / 2 + p * d; ctx.moveTo(0, y(0)); ctx.lineTo(w / 2, y(0.62)); ctx.lineTo(w / 2, y(1)); ctx.lineTo(0, y(0.42)); ctx.lineTo(-w / 2, y(1)); ctx.lineTo(-w / 2, y(0.62)); ctx.closePath(); }
+    else if (type === 'elephant') ctx.ellipse(0, 0, w / 2, d / 2, 0, 0, 6.3);
   }
   function drawSoldiers(ctx, u, opts) {
     const bd = bodies.get(u.id); if (!bd) return;
-    const c = COL[u.side], base = moraleAlpha(u) * (bd.fade ?? 1) * (opts.ghost ? 0.35 : 1);
+    const c = colors(u.side), base = moraleAlpha(u) * (bd.fade ?? 1) * (opts.ghost ? 0.35 : 1);
     if (base <= 0.01) return;
     const L = LAYOUT[u.type];
     const dotA = (1 - bd.shapeA) * base;
     if (dotA > 0.02) {
-      ctx.fillStyle = c[u.type]; ctx.globalAlpha = dotA;
-      const rot = u.a + Math.PI / 2;
       for (let i = 0; i < bd.n; i++) {
-        const d = bd.dots[i];
-        ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(rot);
-        shapePath(ctx, u.type, L.size, L.size * (u.type === 'heavyInf' ? 1 : 1.05)); ctx.fill();
+        const d = bd.dots[i], sp = Math.sqrt(d.vx * d.vx + d.vy * d.vy);
+        if (sp > 10) { // a soft trail behind men on the move
+          ctx.globalAlpha = Math.min(0.22, sp / 300) * dotA; ctx.strokeStyle = c[u.type]; ctx.lineWidth = L.size * 0.5; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.vx * 0.1, d.y - d.vy * 0.1); ctx.stroke();
+        }
+        ctx.globalAlpha = dotA; ctx.fillStyle = d.flash > 0.25 ? '#D9A441' : c[u.type];
+        const bob = sp > 6 ? 1 + 0.12 * Math.sin(d.ph) : 1;
+        ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.a + Math.PI / 2); ctx.scale(bob, bob);
+        shapePath(ctx, u.type, L.size, L.size * (u.type === 'heavyInf' || u.type === 'elephant' ? 1 : 1.05)); ctx.fill();
         ctx.restore();
       }
     }
     if (bd.shapeA > 0.02) {
-      const sh = Math.max(0.55, Math.min(1, bd.n / bd.slots.length) ** 0.5);
+      const sh = Math.max(0.55, Math.sqrt(Math.min(1, bd.n / bd.slots.length)));
       ctx.save(); ctx.translate(u.x, u.y); ctx.rotate(u.a + Math.PI / 2);
       ctx.globalAlpha = bd.shapeA * base; ctx.fillStyle = c[u.type];
       const w = u.w * (u.type === 'heavyInf' || u.type === 'lineInf' ? sh : 1), d = u.d;
-      shapePath(ctx, u.type, w, d); ctx.fill();
-      if (u.type === 'heavyInf' || u.type === 'lineInf') { ctx.fillStyle = c.edge; ctx.fillRect(-w / 2, -d / 2, w, 3); }
+      if (u.type === 'elephant') { for (let i = 0; i < bd.n; i++) { const p = bd.dots[i]; ctx.restore(); ctx.save(); ctx.globalAlpha = bd.shapeA * base; ctx.fillStyle = c[u.type]; ctx.translate(p.x, p.y); ctx.rotate(u.a + Math.PI / 2); shapePath(ctx, 'elephant', L.size, L.size); ctx.fill(); } }
+      else {
+        shapePath(ctx, u.type, w, d); ctx.fill();
+        if (u.type === 'heavyInf' || u.type === 'lineInf') { ctx.fillStyle = c.edge; ctx.fillRect(-w / 2, -d / 2, w, 3); }
+        if (bd.glow > 0.05) { ctx.globalAlpha = bd.shapeA * base * bd.glow * 0.8; ctx.fillStyle = '#D9A441'; shapePath(ctx, u.type, w, d); ctx.fill(); }
+      }
+      ctx.restore();
+    }
+    if (bd.ripple > 0 && u.state === 'ok') { // locked back into formation
+      const e = 1 - bd.ripple;
+      ctx.save(); ctx.translate(u.x, u.y); ctx.rotate(u.a + Math.PI / 2);
+      ctx.globalAlpha = bd.ripple * 0.45 * base; ctx.strokeStyle = c.edge; ctx.lineWidth = 1.2;
+      ctx.strokeRect(-u.w / 2 - 2 - e * 7, -u.d / 2 - 2 - e * 7, u.w + 4 + e * 14, u.d + 4 + e * 14);
       ctx.restore();
     }
     ctx.globalAlpha = 1;
   }
+  // the gold ring that bursts from the general when he rallies a unit
+  function drawRallyWave(ctx, r) {
+    if (r.age > 1.1) return;
+    const k = r.age / 1.1;
+    ctx.save(); ctx.globalAlpha = (1 - k) * 0.9; ctx.strokeStyle = '#D9A441'; ctx.lineWidth = 5 * (1 - k) + 1;
+    ctx.beginPath(); ctx.arc(r.x, r.y, r.age * 160, 0, 6.3); ctx.stroke();
+    ctx.globalAlpha = (1 - k) * 0.25; ctx.fillStyle = '#E8C47A'; ctx.beginPath(); ctx.arc(r.x, r.y, 14 + 10 * k, 0, 6.3); ctx.fill();
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
   function drawGeneral(ctx, u, opts) {
-    const col = u.side === 'carthage' ? '#1F4E8C' : '#C2551F';
+    const col = colors(u.side).general;
     ctx.save(); ctx.translate(u.x, u.y);
     ctx.globalAlpha = opts.ghost ? 0.3 : 1;
     const guards = Math.max(0, Math.round(6 * Math.max(0, u.hp) / 100));
@@ -185,12 +357,13 @@ export const Render = (function () {
   }
   // small icon of a troop type for the HTML panel
   function iconSVG(type, side, w = 30, h = 20) {
-    const col = COL[side || 'carthage'][type] || '#1F4E8C';
+    const col = colors(side || 'carthage')[type] || '#1F4E8C';
     const pts = { heavyInf: '0,0 30,0 30,20 0,20', lineInf: '0,0 30,0 30,11 15,20 0,11', heavyCav: '15,0 30,20 0,20', lightCav: '15,0 30,12.4 30,20 15,8.4 0,20 0,12.4' }[type];
+    if (type === 'elephant') return `<svg width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true"><ellipse cx="8" cy="10" rx="7" ry="7" fill="${col}"/><ellipse cx="22" cy="10" rx="7" ry="7" fill="${col}"/></svg>`;
     if (!pts) return `<svg width="${h}" height="${h}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#FBF9F4" stroke="${col}" stroke-width="2"/><path d="M10 4.5 L11.4 8.2 L15.3 8.3 L12.2 10.7 L13.3 14.5 L10 12.3 L6.7 14.5 L7.8 10.7 L4.7 8.3 L8.6 8.2 Z" fill="${col}"/></svg>`;
     return `<svg width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true"><polygon points="${pts}" fill="${col}"/></svg>`;
   }
-  return { buildTerrain, reset, update, drawSoldiers, drawGeneral, drawGhostOutline, shapePath, iconSVG, COL, bodies };
+  return { buildTerrain, reset, update, drawSoldiers, drawDust, drawRallyWave, drawGeneral, drawGhostOutline, shapePath, iconSVG, COL, colors, setPalette, bodies };
 })();
 
 export default Render;

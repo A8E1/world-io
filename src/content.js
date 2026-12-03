@@ -1,26 +1,128 @@
 // ===== world.io history & teaching content =====
 // Quotations are from public-domain translations: Polybius (Loeb, W. R. Paton), Livy (Canon Roberts, 1905),
-// Plutarch (Loeb, B. Perrin). Everything else is plain retelling.
+// Plutarch (Loeb, B. Perrin), Caesar (Loeb, A. G. Peskett). Everything else is plain retelling.
 export const CONTENT = {
-  prologue: [
-    {
-      kicker: 'PROLOGUE · I OF III', title: 'The Oath',
-      body: 'Carthage, 237 BC. Hamilcar Barca is about to march for Spain. At the altar he lays his nine-year-old son’s hand on the sacrifice, and makes him swear.',
-      quote: '“…never to be the friend of the Romans.”', source: 'POLYBIUS, HISTORIES 3.11 · as told by Hannibal himself',
-      after: 'The boy’s name is Hannibal.',
-    },
-    {
-      kicker: 'PROLOGUE · II OF III', title: 'Over the Alps',
-      body: '218 BC. Hannibal leads his army out of Spain, over the Pyrenees, across the Rhône, and through the Alps in the first snows. Cold, rockfalls and mountain tribes cost him nearly half his army.',
-      after: 'That December, at the river Trebia, he tempts a hungry Roman army across icy water — and destroys it.',
-    },
-    {
-      kicker: 'PROLOGUE · III OF III', title: 'Rome Runs Out of Patience',
-      body: '217 BC. At Lake Trasimene a Roman army marches into morning mist, and into Hannibal’s ambush. The consul Flaminius is killed. Rome turns to Fabius Maximus, who refuses to give battle and shadows Hannibal for months. They call him the Delayer.',
-      after: 'By summer 216 BC, Rome is done waiting. Two new consuls, Varro and Paullus, march out with the largest army the Republic has ever raised.',
-    },
+  // ===== The library: every battle's chapter (read before you fight) and debrief (after) =====
+  // Quotations: Polybius (Loeb, W. R. Paton), Caesar, Civil War (Loeb, A. G. Peskett),
+  // Plutarch (Loeb, B. Perrin). Debriefs are shown only after the battle has been fought.
+  campaign: ['trebia', 'trasimene', 'cannae', 'zama'],
+  captains: ['pharsalus'],
+  // Great captains not built yet, shown so the shelf has a direction (setup only, never outcomes)
+  comingSoon: [
+    { name: 'Gaugamela', year: '331 BC', you: 'Alexander', note: 'Pike phalanx and scythed chariots' },
+    { name: 'Alesia', year: '52 BC', you: 'Caesar', note: 'A siege facing two ways' },
   ],
-  timeline: [['237 BC', 'The oath'], ['218 BC', 'Over the Alps · the Trebia'], ['217 BC', 'Lake Trasimene'], ['216 BC', 'Rome raises eight legions']],
+  battles: {
+    cannae: {
+      teaser: 'The largest army Rome has ever raised, drawn up on a dusty plain by the Aufidus. You are outnumbered almost two to one.', title: 'Cannae', short: 'CANNAE · 216 BC', year: '216 BC', date: '2 August 216 BC', you: 'Hannibal', against: 'Varro & Paullus',
+      sides: { carthage: 'Carthage', rome: 'Rome' }, palette: null, unscouted: ['acav'],
+      chips: [['Wind toward Rome', 'cool'], ['Morning sun, side-on', 'cool'], ['Dry, dusty plain', 'earth']],
+      scout: 'Deep legions in the center, weak horse by the river. Their right is <b>unscouted</b>.',
+      deployTip: 'Drag units anywhere in the blue zone. Behind the hill is dead ground for an ambush.',
+      chapter: [
+        { dark: true, kicker: 'HANNIBAL’S WAR · CHAPTER III', title: 'Rome Runs Out of Patience', body: 'Since he came down from the Alps, Hannibal has marched the length of Italy. For months the dictator Fabius Maximus has refused to give battle and shadowed him from the hills. They call him the Delayer.', after: 'By summer 216 BC, Rome is done waiting. Two new consuls, Varro and Paullus, march out with the largest army the Republic has ever raised.' },
+        { kicker: 'APULIA · DAWN, 2 AUGUST 216 BC', title: 'The Morning of Cannae', body: 'Rome’s two consuls share command of the army, a day each. For days Aemilius Paullus has held back. But the command turns with the sun.', quote: '“Next day it was Terentius’ turn to take the command.”', source: 'POLYBIUS 3.113', after: 'Gaius Terentius Varro wants his battle. His legions are crossing the Aufidus now.', cards: [['ROME', '“about eighty thousand foot and rather more than six thousand horse”', 'POLYBIUS 3.113'], ['CARTHAGE', 'Some 40,000 foot and 10,000 horse, far from home', '']], aside: { lead: 'The officer Gisco marvels at the size of the Roman host. Hannibal answers:', quote: '“…in all this multitude there is no one who is called Gisco.”', after: 'The laughter spreads through the ranks.', source: 'PLUTARCH, FABIUS 15' } },
+        { kicker: 'WHAT TO WATCH FOR', title: 'Before you fight', body: 'Open, dusty plain. The river on one flank, a hill to the east. A hot wind, the Vulturnus, is rising behind you and will blow dust into Roman faces. The Romans have stacked their legions deep in the center.', question: { q: 'Your center is Gauls and Spaniards, facing the deepest Roman legions. What should it do?', options: ['Hold its ground at all costs', 'Give ground slowly, bending back, while your wings close in', 'Charge first, before the legions are ready'], answer: 1, why: 'A center that gives ground slowly keeps fighting and draws the legions deeper, while your cavalry and Africans close round them. A center that breaks opens your own army.' } },
+      ],
+      debrief: [{ cannae: true }, { kicker: 'WHY IT MATTERED', title: 'Fourteen more years', body: 'Rome never asked for peace. Its allies in the south began to go over to Hannibal, yet Rome raised new legions and went back to Fabius’s way of war. The war ground on for fourteen more years, to a final reckoning in Africa, at Zama.' }],
+      dispatches: {},
+    },
+
+    trebia: {
+      teaser: 'Winter in the Po valley. A Roman army must wade an icy river to reach you, and the ground between the camps hides a secret.', title: 'The Trebia', short: 'TREBIA · 218 BC', year: '218 BC', date: 'December 218 BC', you: 'Hannibal', against: 'Sempronius',
+      sides: { carthage: 'Carthage', rome: 'Rome' }, palette: null,
+      chips: [['Snow and sleet', 'cool'], ['An icy river between you', 'cool'], ['A hidden watercourse', 'earth']],
+      scout: 'The Romans are on the far bank. To reach you they must wade the Trebia, breast-high, in the snow. An overgrown watercourse runs across the plain on your side.',
+      deployTip: 'Drag units anywhere in the blue zone. Mago’s band waits hidden in the watercourse.',
+      chapter: [
+        { dark: true, kicker: 'HANNIBAL’S WAR · CHAPTER I', title: 'The Oath', body: 'Carthage, 237 BC. Hamilcar Barca is about to march for Spain. At the altar he lays his nine-year-old son’s hand on the sacrifice and makes him swear.', quote: '“…never to be the friend of the Romans.”', source: 'POLYBIUS 3.11 · as told by Hannibal himself', after: 'The boy’s name is Hannibal. Nineteen years later he leads an army out of Spain to carry the war into Italy itself.' },
+        { dark: true, kicker: 'CHAPTER I · OVER THE ALPS', title: 'Into Italy', body: '218 BC. Over the Pyrenees, across the Rhône, and through the Alps as the first snows fall. Cold, rockfalls and mountain tribes cost him a huge part of his army. He comes down into the Po valley with an exhausted force, his elephants, and one hope: that the Gauls of northern Italy will join him against Rome.', after: 'Rome rushes the consul Tiberius Sempronius north from Sicily. By December his army is camped across the river Trebia from Hannibal’s.' },
+        { kicker: 'THE SOURCES SAY', title: 'A cold morning', body: 'Hannibal studied the ground between the two camps. He found a watercourse with overgrown banks on a flat, open plain, and the night before he hid his brother Mago there with picked men.', quote: '“a thousand horse and as many foot”', source: 'POLYBIUS 3.71', after: 'At dawn his Numidian horsemen rode across the river to provoke the Romans. Sempronius was eager for battle and sent his whole army after them.', cards: [['THE DAY', '“the day exceedingly cold and snowy”', 'POLYBIUS 3.72'], ['THE ROMANS', '“the water was breast-high”', 'POLYBIUS 3.72']] },
+        { kicker: 'WHAT TO WATCH FOR', title: 'Before you fight', body: 'Men who wade icy water arrive tired, and tired men hit softer and break sooner. Your elephants are terrifying, but if they panic they trample anyone in their way, your own men included. Mago stays hidden until he moves or the enemy comes close.', question: { q: 'Polybius says the Romans waded the river before they had eaten. What does that mean on your battlefield?', options: ['They arrive fresh and eager, so strike first on their side of the river', 'They arrive tired: let them come to you on your bank', 'It changes nothing; numbers decide'], answer: 1, why: 'Every Roman unit starts the battle tired, and wading the Trebia tires them more. Make them cross, then fight them on your side.' } },
+      ],
+      debrief: [
+        { kicker: 'WHAT REALLY HAPPENED', title: 'The trap in the watercourse', body: 'Hannibal’s cavalry and elephants routed the Roman wings. Then Mago’s men burst out of the watercourse into the Roman rear. Caught front and back, most of the army was cut down near the river. But the Roman center did something remarkable: it fought straight through the Carthaginian line.', quote: '“not less than ten thousand in number”', source: 'POLYBIUS 3.74 · the Romans who broke through and reached Placentia' },
+        { kicker: 'THE COST', title: 'Winter’s toll', body: 'Most of Hannibal’s losses fell on his new Gaulish allies. Then the cold did what the Romans could not.', quote: '“all the elephants perished except one”', source: 'POLYBIUS 3.74', after: 'Historians debate how many elephants survived the Alps to fight here.' },
+        { kicker: 'WHY IT MATTERED', title: 'Italy opens', body: 'Sempronius reported the defeat as if the weather had cost him the day. The Gauls of the Po valley now flocked to Hannibal. In spring he would cross the Apennines toward Etruria, and a new consul, Gaius Flaminius, would march out to stop him.' },
+      ],
+      dispatches: {
+        start: { title: 'The river', quote: '“the infantry had great difficulty in crossing, as the water was breast-high”', source: 'POLYBIUS 3.72', note: 'In the game: units in the river move slowly and tire fast. The Romans start the battle tired.' },
+        contact: { title: 'The lines meet', text: 'Cold, hungry legionaries close with your line. Hold them on your bank.', source: 'after POLYBIUS 3.73' },
+        ambush: { title: 'Mago', text: 'The watercourse comes alive. Mago’s men are in the Roman rear before anyone sees them coming.', source: 'after POLYBIUS 3.74' },
+        trampled: { title: 'The elephants panic', text: 'Wounded and terrified, the elephants turn back and trample whatever is in their way. Your own men too.' },
+      },
+    },
+
+    trasimene: {
+      teaser: 'A road between the hills and a lake, a morning of thick mist, and a consul in a hurry.', title: 'Lake Trasimene', short: 'TRASIMENE · 217 BC', year: '217 BC', date: 'June 217 BC', you: 'Hannibal', against: 'Flaminius',
+      sides: { carthage: 'Carthage', rome: 'Rome' }, palette: null,
+      chips: [['Morning mist', 'cool'], ['Hills above a lake shore', 'earth'], ['They are marching in column', 'warm']],
+      scout: 'A narrow road runs between the hills and the lake. The Roman column will march along it in the mist, not expecting you. Your whole army waits on the slopes above.',
+      deployTip: 'Place units anywhere on the hills; they stay hidden until they move or the Romans blunder into them.',
+      chapter: [
+        { dark: true, kicker: 'HANNIBAL’S WAR · CHAPTER II', title: 'The New Consul', body: 'Spring, 217 BC. Rome elects Gaius Flaminius consul: a popular politician, bold, and certain that Hannibal must be brought to battle quickly. Hannibal marches south through the marshes of Etruria and past the Roman camp, burning the countryside to provoke him.', after: 'Flaminius follows. The road leads along the north shore of Lake Trasimene.' },
+        { kicker: 'THE SOURCES SAY', title: 'The defile', body: 'Hannibal camped on the hill that closed the far end of the valley with his Spaniards and Africans. He hid his light troops under the hills along the valley, and took his cavalry and the Celts round to the hills near the entrance.', quote: '“It was an unusually misty morning”', source: 'POLYBIUS 3.84', after: 'Flaminius entered the valley at dawn without scouting ahead.', cards: [['ON THE HILLS', '“stationed them in an extended line under the hills”', 'POLYBIUS 3.83'], ['IN THE VALLEY', '“the condition of the atmosphere rendered it very difficult to see”', 'POLYBIUS 3.84']] },
+        { kicker: 'WHAT TO WATCH FOR', title: 'Before you fight', body: 'A column on the march is long and thin. Hit it in the side and you are striking its flank. In the mist the Romans only see your men when they are almost on top of them. But once the trap is sprung, any Roman who cannot see an enemy nearby will try to escape the way he came.', question: { q: 'The Roman column is entering the valley below you. When should you spring the trap?', options: ['At once, while the first Romans are still at the entrance', 'When the column is deep in the defile, and your cavalry can close the way back', 'Never: wait on the hills until they attack you'], answer: 1, why: 'Strike too early and most of the column simply turns round and leaves. Wait until it is strung out along the shore, then close the entrance behind it.' } },
+      ],
+      debrief: [
+        { kicker: 'WHAT REALLY HAPPENED', title: 'Massacre in the mist', body: 'Hannibal gave the signal to every part of his army at once. The Romans, still in marching order, were attacked from front, rear and the hills at their side before they could form a line. Many were driven into the lake. The consul himself was cut down.', quote: '“So there fell in the valley about fifteen thousand of the Romans”', source: 'POLYBIUS 3.84' },
+        { kicker: 'THE ONES WHO GOT OUT', title: 'Six thousand', body: 'About six thousand men at the head of the column fought their way forward through the enemy in front of them and out of the valley. They took refuge in a village. The next day, surrounded, they surrendered.', source: 'after POLYBIUS 3.84', after: 'Hannibal’s own loss was about 1,500, most of them Celts (Polybius 3.85). Historians still debate exactly where along the shore the ambush happened.' },
+        { kicker: 'WHY IT MATTERED', title: 'Rome changes course', body: 'Rome appointed a dictator, Quintus Fabius Maximus. He refused to give battle and shadowed Hannibal for months. They called him Cunctator, the Delayer. By summer 216 BC, Rome had run out of patience with waiting.' },
+      ],
+      dispatches: {
+        start: { title: 'The mist', quote: '“It was an unusually misty morning”', source: 'POLYBIUS 3.84', note: 'In the game: the Romans see your hidden units only when they are very close. Wait for the column to enter the valley.' },
+        caught: { title: 'The signal', text: 'The trap is sprung. All along the shore the Romans turn toward the hills, still in marching order.', source: 'after POLYBIUS 3.84' },
+        escaped: { title: 'They are getting away', text: 'Romans are slipping out of the valley. Close the way they came!' },
+        contact: { title: 'In the column', text: 'Men who cannot see the enemy cannot form a line. Strike them in the side.' },
+      },
+    },
+
+    zama: {
+      teaser: 'Recalled to Africa after fifteen years in Italy, you face a Roman general who has studied every battle you fought.', title: 'Zama', short: 'ZAMA · 202 BC', year: '202 BC', date: '202 BC', you: 'Hannibal', against: 'Scipio',
+      sides: { carthage: 'Carthage', rome: 'Rome' }, palette: null,
+      chips: [['Eighty elephants', 'cool'], ['Three lines of infantry', 'cool'], ['Their horse is stronger', 'warm']],
+      scout: 'Scipio has drawn up his maniples with lanes left open between them. His Numidian ally Masinissa brings more horsemen than you have.',
+      deployTip: 'Drag units anywhere in the blue zone. Your veterans stand behind the other two lines.',
+      chapter: [
+        { dark: true, kicker: 'HANNIBAL’S WAR · CHAPTER IV', title: 'Recalled', body: 'For fifteen years Hannibal has fought in Italy. Rome never asked for peace. Now a young Roman general, Publius Cornelius Scipio, has carried the war to Africa, and Carthage calls Hannibal home to save the city.', after: 'Scipio learned his trade fighting Hannibal’s brothers in Spain. He has studied the man he is about to face.' },
+        { kicker: 'THE SOURCES SAY', title: 'Two plans', body: 'Hannibal put his elephants in front, then three lines of infantry: mercenaries, then Libyans and Carthaginians, and last the veterans who had come back with him from Italy. Scipio drew up his maniples with gaps between them, because of the elephants, and put his cavalry on both wings: Laelius with the Italian horse and Masinissa with his Numidians.', quote: '“his elephants, of which he had over eighty”', source: 'POLYBIUS 15.11', cards: [['SCIPIO', '“with certain intervals between the maniples”', 'POLYBIUS 15.9'], ['HANNIBAL', '“last of all the troops he had brought over from Italy”', 'POLYBIUS 15.11']] },
+        { kicker: 'WHAT TO WATCH FOR', title: 'Before you fight', body: 'Elephants that charge into those open lanes do far less harm, and frightened elephants turn and trample your own men. The Roman cavalry is stronger than yours. If it chases your horsemen off the field, watch for it coming back.', question: { q: 'Scipio has left lanes between his maniples. What will your elephants find?', options: ['A solid wall to smash through', 'Open lanes they can be driven down, doing little harm', 'Nothing different from any other battle'], answer: 1, why: 'Against infantry that opens lanes, elephants do less than half their usual damage. Use them, but don’t count on them, and keep them away from your own lines if they panic.' } },
+      ],
+      debrief: [
+        { kicker: 'WHAT REALLY HAPPENED', title: 'The elephants turn', body: 'Trumpets and bugles sounded on every side. Some elephants panicked and stampeded back into Hannibal’s own Numidians, and Masinissa charged at the same moment. Laelius used the confusion to rout the Carthaginian horse on the other wing.', quote: '“some of the animals took fright and at once turned tail”', source: 'POLYBIUS 15.12' },
+        { kicker: 'THE LAST LINE', title: 'The cavalry returns', body: 'The infantry fight was long and close, and Hannibal’s veterans held. Then the Roman and Numidian horsemen came back from their pursuit and fell on Hannibal’s rear.', quote: '“arrived providentially at the proper moment”', source: 'POLYBIUS 15.14', after: 'Polybius gives Carthage’s loss as twenty thousand killed and nearly as many taken prisoner, against more than fifteen hundred Romans (15.14).' },
+        { kicker: 'WHY IT MATTERED', title: 'The end of the war', body: 'Carthage made peace on Rome’s terms. Hannibal had lost the war, but historians still argue whether anyone could have won it with the army he had left. The man who beat him had learned from Cannae.' },
+      ],
+      dispatches: {
+        start: { title: 'The elephants', quote: '“his elephants, of which he had over eighty”', source: 'POLYBIUS 15.11', note: 'In the game: against the open Roman lanes, elephants do less than half their usual damage. Panicked elephants trample both sides.' },
+        trampled: { title: 'The elephants panic', text: 'Wounded and terrified, elephants are turning back into your own ranks.' },
+        contact: { title: 'The lines meet', text: 'Mercenaries against hastati. Behind them, two more lines wait their turn.' },
+      },
+    },
+
+    pharsalus: {
+      teaser: 'Romans against Romans. Pompey has twice your men and far more horsemen. You have veterans, and an idea.', title: 'Pharsalus', short: 'PHARSALUS · 48 BC', year: '48 BC', date: 'August 48 BC', you: 'Caesar', against: 'Pompey',
+      sides: { carthage: 'Caesar', rome: 'Pompey' }, palette: { carthage: 'rome', rome: 'senate' },
+      chips: [['Outnumbered two to one', 'warm'], ['A stream guards the left', 'cool'], ['Their cavalry is massed', 'warm']],
+      scout: 'Pompey’s right rests on a stream. On his left, the open side, he has massed all his cavalry, archers and slingers. His legions have been ordered to stand and receive your charge.',
+      deployTip: 'Drag units anywhere in the blue zone. Your six-cohort fourth line waits hidden behind your cavalry.',
+      chapter: [
+        { dark: true, kicker: 'GREAT CAPTAINS · CAESAR', title: 'Romans against Romans', body: '49 BC. Gaius Julius Caesar, conqueror of Gaul, crosses the Rubicon with his army. Pompey the Great, Rome’s greatest living general, and most of the Senate flee to Greece to raise an army. A year and a half of war later, the two armies face each other on the plain near Pharsalus in Thessaly.', after: 'Pompey has the larger army, the Senate behind him, and far more cavalry. Caesar has veterans who have followed him through eight years in Gaul.' },
+        { kicker: 'THE SOURCES SAY', title: 'Two lines of battle', body: 'Caesar describes Pompey’s line: a stream with difficult banks protecting his right, and on his left his whole cavalry with all his archers and slingers. Caesar saw what that cavalry was for. He took single cohorts from his third line and formed a fourth line behind his own horse.', quote: '“a total of twenty-two thousand men”', source: 'CAESAR, CIVIL WAR 3.89 · his own army', cards: [['POMPEY', '“forty-five thousand men”', 'CAESAR, CIVIL WAR 3.88'], ['POMPEY’S ORDER', '“to await Caesar’s attack without moving from their position”', 'CAESAR, CIVIL WAR 3.92']] },
+        { kicker: 'WHAT TO WATCH FOR', title: 'Before you fight', body: 'Your fourth line is hidden behind your cavalry. Pompey’s horse will try to ride round your right. Infantry that strikes at the riders, as Caesar ordered, can break horsemen many times its number. Pompey’s legions will stand still at first. Your veterans hit harder and hold longer than his men.', question: { q: 'Pompey’s seven thousand horse will try to ride round your right. What did Caesar hide behind his own cavalry?', options: ['A screen of archers', 'Six cohorts as a fourth line, told to strike at the riders’ faces', 'Nothing: he trusted his cavalry'], answer: 1, why: 'Plutarch says Caesar told them not to throw their javelins but to thrust at the horsemen’s faces. In the game, your infantry shatters the morale of the cavalry it strikes.' } },
+      ],
+      debrief: [
+        { kicker: 'WHAT REALLY HAPPENED', title: 'The fourth line', body: 'Pompey’s cavalry drove Caesar’s horse back and began to ride round his flank. Caesar gave the signal, and the six cohorts charged.', quote: '“not one of them stood his ground”', source: 'CAESAR, CIVIL WAR 3.93', after: 'Plutarch says they aimed at the riders’ eyes and faces, as Caesar had told them (Caesar 45). The cohorts went on round Pompey’s left wing, and Caesar sent in his fresh third line.' },
+        { kicker: 'THE COST', title: 'Caesar’s count', body: 'Caesar’s own account gives his loss as no more than two hundred men from the ranks, but about thirty centurions. Of Pompey’s army, about fifteen thousand fell and more than twenty-four thousand surrendered (Civil War 3.99).', after: 'Historians treat Caesar’s numbers with caution: he was writing his own story.' },
+        { kicker: 'WHY IT MATTERED', title: 'The end of the Republic', body: 'Pompey fled to Egypt, where he was murdered. Caesar became master of the Roman world. Four years later he was named dictator for life. Weeks after that, he was dead.' },
+      ],
+      dispatches: {
+        start: { title: 'Pompey’s order', quote: '“to await Caesar’s attack without moving from their position”', source: 'CAESAR, CIVIL WAR 3.92', note: 'In the game: Pompey’s legions stand still at first. His cavalry will not.' },
+        ambush: { title: 'The fourth line', text: 'The hidden cohorts charge. Caesar has told them to strike at the riders’ faces.', source: 'after PLUTARCH, CAESAR 45' },
+        contact: { title: 'The lines meet', text: 'Caesar’s veterans close with Pompey’s waiting legions.' },
+      },
+    },
+  },
 
   dispatches: {
     start: { title: 'The wind', quote: '“The wind, called by the inhabitants the Vulturnus, was against the Romans, and blew great clouds of dust into their faces”', source: 'LIVY 22.46', note: 'In the game: units facing into the wind hit a little softer and tire faster.' },
@@ -53,7 +155,7 @@ export const CONTENT = {
     { title: 'Fall back', text: 'The Romans are coming. A unit pushed too hard breaks — but one that gives ground slowly keeps fighting, and pulls the enemy deeper into your trap.', goal: 'Select a unit of the center and tap Fall back.', done: (ev) => ev.order && ev.order.type === 'withdraw', live: true },
     { title: 'Morale and Hannibal', text: 'Men near Hannibal hold far longer. When a unit wavers, select it and press Rally to the Standard: Hannibal rides into their ranks, and even a rout can be stopped. While he is there, he is in danger.', goal: 'Use Rally to the Standard on any unit.', done: (ev) => ev.order && ev.order.type === 'rally', live: true },
     { title: 'Ground and formations', text: 'Height gives a charge downhill more force; more contour rings mean higher ground. The wind blinds whoever faces into it. How you arrange your army before the fight decides most battles.', goal: 'Open the Formations guide.', done: (ev) => ev.ui === 'formations' },
-    { title: 'Ambush and reserves', text: 'Behind the hill lies dead ground the Romans cannot see. In deployment, a unit placed there can be set to Ambush: it stays hidden until it moves or the enemy comes close. A force kept back is an answer to their surprise.', goal: 'You’re ready. Fight Cannae.', done: () => true, finish: true },
+    { title: 'Ambush and reserves', text: 'Behind the hill lies dead ground the Romans cannot see. In deployment, a unit placed there can be set to Ambush: it stays hidden until it moves or the enemy comes close. A force kept back is an answer to their surprise.', goal: 'You’re ready. Open Hannibal’s War.', done: () => true, finish: true },
   ],
 
   formations: {

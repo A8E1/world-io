@@ -2,15 +2,16 @@
 import E from '../engine.js';
 import Render from '../render.js';
 import { $, S, clock } from './state.js';
-import { go, resize } from './flow.js';
+import { go, resize, ensureTerrain } from './flow.js';
 import { toast } from './orders.js';
 
 export function openReplay(game) {
-  S.replay = { game, rb: E.simulate(game.setup, game.log, 0), playing: true, speed: 2 };
+  S.scn = game.scenario || 'cannae'; ensureTerrain();
+  S.replay = { game, rb: E.simulate(game.setup, game.log, 0, { scenario: S.scn }), playing: true, speed: 2 };
   Render.reset(); S.sel = []; go('replay'); renderTimeline(); setTimeout(resize, 0);
 }
 function seekReplay(tick) {
-  const R = S.replay; R.rb = E.simulate(R.game.setup, R.game.log, Math.max(0, Math.min(R.game.tick, tick)));
+  const R = S.replay; R.rb = E.simulate(R.game.setup, R.game.log, Math.max(0, Math.min(R.game.tick, tick)), { scenario: R.game.scenario || 'cannae' });
   Render.reset(); Render.update(R.rb.units, 0, true);
 }
 export function renderTimeline() {
@@ -20,7 +21,7 @@ export function renderTimeline() {
   const evs = (R.game.events || []).filter((e) => e.key === 'romanRout' || e.key === 'romanCavRout' || e.key === 'ourRout').map((e) => `<div style="position:absolute;left:${e.tick / T * 100}%;top:7px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:${e.key === 'ourRout' ? '#fff' : '#0F2D57'};border:2px solid ${e.key === 'ourRout' ? '#9A4A12' : '#0F2D57'}"></div>`).join('');
   $('timeline').innerHTML = `<div class="track" id="track"><div style="position:absolute;left:0;right:0;top:11px;height:4px;border-radius:2px;background:#DDD6C8"></div><div id="tfill" style="position:absolute;left:0;top:11px;height:4px;border-radius:2px;background:#1C1B19;width:0"></div>${marks}${evs}<div id="tknob" style="position:absolute;top:1px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#1C1B19;border:3px solid #FBF9F4;left:0"></div></div>
     <div style="display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap"><button class="sm dark" data-act="rPlay" id="rPlay" style="min-width:44px">❚❚</button><button class="sm" data-act="rSpeed" id="rSpeed">${R.speed}×</button><span class="muted" id="rTime"></span>
-    <span class="muted" style="flex:1;text-align:center"><span style="display:inline-block;width:2px;height:10px;background:#1F4E8C"></span> your orders · <span style="display:inline-block;width:8px;height:8px;border-radius:50%;border:2px solid #0F2D57"></span> Roman rout · <span style="display:inline-block;width:8px;height:8px;border-radius:50%;border:2px solid #9A4A12"></span> your rout</span>
+    <span class="muted" style="flex:1;text-align:center"><span style="display:inline-block;width:2px;height:10px;background:#1F4E8C"></span> your orders · <span style="display:inline-block;width:8px;height:8px;border-radius:50%;border:2px solid #0F2D57"></span> enemy rout · <span style="display:inline-block;width:8px;height:8px;border-radius:50%;border:2px solid #9A4A12"></span> your rout</span>
     <button class="sm on" data-act="takeCommand">Take command from here</button></div>`;
   const track = $('track');
   const seek = (ev) => { const r = track.getBoundingClientRect(); seekReplay(Math.round((ev.clientX - r.left) / r.width * T)); };

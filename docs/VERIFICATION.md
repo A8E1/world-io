@@ -11,8 +11,16 @@ Run everything with `npm run verify`. Each layer also runs on its own (see AGENT
 - **Replays drifted from the real battle** (Layer 2, property run seed 28). When the replay viewer advanced a few ticks per frame, or after seeking, an order that landed exactly on a step boundary was applied twice. Fixed in `ENGINE.advanceWithLog`; a test now replays in 1-, 2-, 3- and 7-tick steps.
 - **The phone tutorial hid your army** (Layer 3, phone only). The lesson card covered the left wing the lesson asked you to command. It now sits at the top and starts folded on short screens, and every scenario can check that no card covers your units.
 - **Romans missing at the start of battle** (found by hand before these layers existed; now `battle-start-shows-enemy`).
+- **The field never re-fitted after the phone turned** (`rotating-the-phone-refits-the-field`). Nothing listened for resize or rotation, so a game opened in portrait, or launched before iOS settled its safe areas, kept a canvas the wrong size. The game now re-fits on resize, rotation, Safari's toolbars and any change in the field's size.
+- **The battlefield ran under the home indicator** (`iphone-fit` on `iphone11`). With the unit panel closed, the bottom of the map sat behind the iPhone's home bar. Safe areas are now CSS variables (`--sat/--sar/--sab/--sal`, filled from `env()`); the field keeps the battle above `--sab`, and the harness sets the same variables to stand in for a real iPhone.
+- **The top bar overflowed on an iPhone SE**, and **a dispatch hid Mago's horsemen at the Trebia**: both caught by the fit and covered-units checks the first time they ran on those screens.
+- **A battle that was only winnable by luck** (Layer 2, `battles.test.js`). Pharsalus first won or lost depending on a 30-second change in when the third line went in. Each new battle's balance contract now requires its plan to win across four timings.
 
 ---
+
+## Devices
+
+Product scenarios run on a **phone** (844×390, touch) and a **Mac** (1280×800, mouse and keys). `iphone-fit` and the rotation check also run on four real iPhone shapes held sideways: **iPhone 11** home-screen app (896×414, notch insets 48, home indicator 21), **iPhone 15 Pro** (852×393, insets 59), **iPhone SE** (667×375) and **iPhone 11 in Safari** with its toolbars (896×340). On each, every screen is checked for anything you must see or touch sitting under the notch, under the home indicator, off screen, clipped by its container, or needing a scroll in the battle panel.
 
 ## Layer 0 — The codebase itself
 

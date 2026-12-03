@@ -56,7 +56,7 @@ async function runScenarios(names, { devices, browsers }) {
       for (const device of devices) {
         for (const name of wanted) {
           const sc = scenarios[name];
-          if (sc.devices && !sc.devices.includes(device)) continue;
+          if (!(sc.devices || ['phone', 'mac']).includes(device)) continue;
           const dir = join(OUT, `${browserName}-${device}`, name);
           const g = await openGame(browser, server.url, device, dir);
           const t0 = Date.now(); let error = null;
@@ -95,6 +95,7 @@ async function main() {
     return g.problems.length ? 1 : 0;
   }
   const devices = flag('device') ? [flag('device')] : Object.keys(DEVICES);
+  // (each scenario says which devices it runs on; most run on the phone and the Mac)
   const browsers = flag('browser') ? [flag('browser')] : ['chromium', 'webkit'];
   if (cmd === 'run') {
     const names = positional.length ? positional : Object.keys(scenarios);

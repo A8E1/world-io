@@ -7,14 +7,20 @@ Reach a screen by hand with `node verify/cli.mjs shot <screen>`. In a scenario o
 
 | Feature | Reach it | Checked by | Traps |
 |---|---|---|---|
-| Menu, prologue, briefing | `go('menu')`, press `begin-campaign`, `prologueNext` | `menu-to-deployment` | Quotes live in `src/content.js`; the briefing must not reveal the outcome. |
+| Menu, library, campaign map | `go('menu')`, press `begin-campaign` / `openCaptains`, `libPick` | `menu-to-deployment`, `iphone-fit` | Library code is `src/ui/library.js`; progress is `localStorage['worldio.progress']`. |
+| Chapters (before battle) with a commander's question | press `openChapter`, `chapterNext`, `answer`, `toDeploy` | `menu-to-deployment`, `cannae-briefing-for-returning-players` | Text and quotes in `CONTENT.battles[id].chapter`; a chapter must never tell how the battle ended. |
+| Gating: chapter → battle → debrief → next chapter | `fight`, end a battle, `endTab` 1, `debriefNext`, `finishDebrief` | `campaign-gating-and-debrief` | A returning Cannae player (has `worldio.last`) keeps Cannae open. Practice and tutorial battles bypass gating. |
+| Battles: Trebia, Trasimene, Cannae, Zama, Pharsalus | `deployBattle(id)` | `every-battle-plays`, `battles.test.js` | Each battle's ground and armies are `ENGINE.SCENARIOS[id]`; Cannae keeps `romanAI` so its golden replay stays exact. |
+| Elephants (Trebia, Zama) | in those battles | `battles.test.js` | Panicked elephants trample both sides; at Zama the Roman lanes halve their damage to infantry. |
 | Deployment, formations | `startDeploy('crescent')`, press `formation` | `formations-and-ambush` | The Roman allied horse (`acav`) is unscouted and must not be drawn before battle. |
 | Ambush in dead ground | drag a unit into `ENGINE.DEAD`, press `ambush` | `formations-and-ambush` | Moving out of dead ground clears `hidden`. |
 | Battle start | press `begin` | `battle-start-shows-enemy` | Sight must be computed at tick 0 (was a shipped bug). The opening dispatch must not cover your army. |
-| Drag to move / charge / cancel | real drag from a unit | `orders-by-drag` | Phone drags are touch events, Mac drags are mouse; empty-ground mouse drag is a box-select. |
+| Drag to move / charge / cancel | real drag from a unit; drag back onto it ("Release to cancel") or press Esc mid-drag | `orders-by-drag`, `mac-controls` | Orders are straight lines only; the engine still reads old `path` orders so saved replays play. |
 | Recall messenger | press `recall` (toast) or `R` | `orders-by-drag` | Recall is itself logged. |
 | Unit panel, Hold, Face, Fall back | tap a unit, press `hold` / `face` / `withdraw` | `unit-panel-and-rally`, `tutorial-all-lessons` | Panel re-renders every 150 ms; wait before reading it. |
-| Rally to the Standard | select a unit, press `rally` | `unit-panel-and-rally`, engine balance tests | 90 s recharge (`ENGINE.RALLY_COOLDOWN`). |
+| Rally to the Standard | select a unit, press `rally` | `unit-panel-and-rally`, engine balance tests | 90 s recharge (`ENGINE.RALLY_COOLDOWN`). The gold shockwave is drawn from the `rally` event, in battle time. |
+| Swarm movement (dust, trails, facing, lock-in ripple) | any march | screenshots in `every-battle-plays` | Presentation only (`src/render.js`); the engine never reads it. |
+| Fit on real iPhones | `iphone11`, `iphone15pro`, `iphoneSE`, `iphone11safari` devices | `iphone-fit`, `rotating-the-phone-refits-the-field` | Safe areas are CSS variables; the harness sets them because Chromium has no notch. |
 | Dispatches | appear on battle events; `closeDispatch`, `toggleDispatch` | `battle-start-shows-enemy` | — |
 | End report and history | battle ends → `end` screen; press `endTab` | `battle-to-end-and-replay` | History text only after the battle. |
 | Replay, seek, take command | press `watchReplay`; tap `#track`; press `takeCommand` | `battle-to-end-and-replay`, engine determinism tests | The viewer advances a few ticks per frame; orders on a frame boundary were once applied twice. |

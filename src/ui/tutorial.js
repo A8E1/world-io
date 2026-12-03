@@ -17,7 +17,7 @@ export function renderLesson() {
     <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end">
       ${L.done({ ui: 'formations' }) && !L.finish ? '<button class="sm" data-act="formations">Formations guide</button>' : ''}
       <button class="sm" data-act="skipTutorial">Leave tutorial</button>
-      <button class="sm dark" data-act="nextLesson" ${S.tutorial.done || L.finish ? '' : 'disabled'}>${L.finish ? 'Fight Cannae' : 'Next'}</button>
+      <button class="sm dark" data-act="nextLesson" ${S.tutorial.done || L.finish ? '' : 'disabled'}>${L.finish ? 'To the campaign' : 'Next'}</button>
     </div></div>`;
 }
 export function lessonEvent(ev) {
@@ -29,7 +29,7 @@ export function lessonEvent(ev) {
 // the enemy on and recharges Rally between lessons). They are never saved as replays.
 export function nextLesson() {
   const L = C.lessons[S.tutorial.i];
-  if (L.finish) { S.tutorial = null; S.prologueIdx = 0; go('brief'); return; }
+  if (L.finish) { S.tutorial = null; S.libShelf = 'campaign'; S.libSel = null; go('campaign'); return; }
   S.tutorial.i++; S.tutorial.done = false;
   const N = C.lessons[S.tutorial.i];
   if (N.live && S.b) { S.b.aiOff = false; S.paused = false; }

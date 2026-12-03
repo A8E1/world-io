@@ -1,12 +1,14 @@
 // The side panel: deployment advice, the big unit card, Rally to the Standard.
 import E from '../engine.js';
 import Render from '../render.js';
-import { $, S, FINE, esc, fmt, selUnits, own } from './state.js';
+import { $, S, FINE, esc, fmt, selUnits, own, ground, battleText } from './state.js';
 import { describe } from './orders.js';
 
 const moraleWord = (u) => u.state === 'routing' ? 'Routing' : u.morale > 70 ? 'Steady' : u.morale > 40 ? 'Shaken' : 'Wavering';
 const fatigueWord = (u) => u.fatigue < 30 ? 'Fresh' : u.fatigue < 65 ? 'Tired' : 'Exhausted';
-const TIP = { heavyInf: 'Holds the line · deadly on a flank', lineInf: 'Brave but brittle · keep Hannibal near', heavyCav: 'Breaks cavalry · weak against spear fronts', lightCav: 'Fast skirmishers · harass and pursue', general: 'Morale aura · sends the messengers' };
+const TIP = { heavyInf: 'Holds the line · deadly on a flank', lineInf: 'Brave but brittle · keep your general near', heavyCav: 'Breaks cavalry · weak against spear fronts', lightCav: 'Fast skirmishers · harass and pursue', elephant: 'Terrifying charge · panics and tramples both sides', general: 'Morale aura · sends the messengers' };
+/** How many men (or elephants) a unit has, as the player reads it. */
+const strengthText = (u, n) => u.type === 'elephant' ? `${Math.max(1, Math.round(u.beasts * n / u.maxMen))} elephants` : fmt(n) + ' men';
 function story(u, b) {
   if (u.state === 'routing') return "They're running. Rally them!";
   if (u.hidden) return 'Hidden in dead ground, waiting.';
@@ -14,7 +16,8 @@ function story(u, b) {
   if (dirs.includes('rear')) return 'Attacked from behind!';
   if (dirs.includes('flank')) return 'Attacked in the flank!';
   const h = E.general(b, E.P);
-  if (dirs.length && u.morale < 45) return h && h.state !== 'dead' && E.dist(h, u) < 95 ? 'Hannibal is among them. Bloodied, but holding.' : 'Giving ground step by step.';
+  if (dirs.length && u.morale < 45) return h && h.state !== 'dead' && E.dist(h, u) < 95 ? `${h.name} is among them. Bloodied, but holding.` : 'Giving ground step by step.';
+  if (u.fatigue > 30 && ground().water.length && E.inWater(u, ground())) return 'Wading the icy river.';
   if (dirs.length) return 'Locked in the fight, front to front.';
   if (u.fatigue > 65) return 'Exhausted. They need a rest.';
   if (u.moving) return 'On the march.';
@@ -26,45 +29,46 @@ function panelHTML() {
     const u = selUnits()[0];
     if (u && own(u)) {
       const fx = [];
-      if (E.onHill(u)) fx.push(['+', 'On high ground: +20% when charging downhill']);
-      if (E.inDeadGround(u)) fx.push(['+', 'Dead ground: can hide until it moves']);
+      if (E.onHill(u, ground())) fx.push(['+', 'On high ground: +20% when charging downhill']);
+      if (E.inDeadGround(u, ground())) fx.push(['+', 'Dead ground: can hide until it moves']);
       if (u.hidden) fx.push(['−', 'Your line is thinner while they wait']);
-      if (!fx.length) fx.push(['·', 'Drag it behind the hill to set an ambush']);
-      return `<div style="display:flex;gap:10px;align-items:center">${Render.iconSVG(u.type, u.side)}<div><h3>${esc(u.name)}</h3><div class="muted">${E.TYPES[u.type].label} · ${u.type === 'general' ? 'Commander' : fmt(u.men) + ' men'}</div></div></div>
-        ${u.type !== 'general' && E.inDeadGround(u) ? `<div style="display:grid;grid-template-columns:1fr 1fr;border:1px solid #D6CFC0;border-radius:8px;overflow:hidden;margin-top:10px"><button data-act="line" style="border:none;border-radius:0;${!u.hidden ? 'background:#1F4E8C;color:#fff;font-weight:600' : ''}">In the line</button><button data-act="ambush" style="border:none;border-radius:0;${u.hidden ? 'background:#1F4E8C;color:#fff;font-weight:600' : ''}">Ambush</button></div>` : ''}
+      if (!fx.length) fx.push(['·', ground().dead.length ? 'Drag it into dead ground to set an ambush' : 'Drag it anywhere in the blue zone']);
+      return `<div style="display:flex;gap:10px;align-items:center">${Render.iconSVG(u.type, u.side)}<div><h3>${esc(u.name)}</h3><div class="muted">${E.TYPES[u.type].label} · ${u.type === 'general' ? 'Commander' : strengthText(u, u.men)}</div></div></div>
+        ${u.type !== 'general' && E.inDeadGround(u, ground()) ? `<div style="display:grid;grid-template-columns:1fr 1fr;border:1px solid #D6CFC0;border-radius:8px;overflow:hidden;margin-top:10px"><button data-act="line" style="border:none;border-radius:0;${!u.hidden ? 'background:#1F4E8C;color:#fff;font-weight:600' : ''}">In the line</button><button data-act="ambush" style="border:none;border-radius:0;${u.hidden ? 'background:#1F4E8C;color:#fff;font-weight:600' : ''}">Ambush</button></div>` : ''}
         <div class="sec" style="font-size:11.5px;line-height:1.5">${fx.map(([s, t]) => `<div><b style="color:${s === '−' ? '#9A4A12' : '#1F4E8C'}">${s}</b> ${esc(t)}</div>`).join('')}</div>
         <div class="muted sec">${TIP[u.type]}</div>
         <div class="sec" style="display:flex;gap:6px"><button class="sm" data-act="deselect">Done</button></div>
-        <button class="dark" style="width:100%;margin-top:14px" data-act="begin">Begin battle</button>`;
+        <button class="dark begin" data-act="begin">Begin battle</button>`;
     }
+    const cannae = S.scn === 'cannae';
     return `<div class="kicker">SCOUT REPORT</div>
-      <div class="serif" style="font-size:12px;line-height:1.55;margin-top:6px;color:#3B3830">Deep legions in the center, weak horse by the river. Their right is <b>unscouted</b>.</div>
-      <div class="kicker sec">FORMATION</div>
+      <div class="serif" style="font-size:12px;line-height:1.55;margin-top:6px;color:#3B3830">${battleText().scout}</div>
+      ${cannae ? `<div class="kicker sec">FORMATION</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">${Object.entries(E.FORMATIONS).map(([k, f]) => `<button class="sm ${S.formation === k ? 'on' : ''}" data-act="formation" data-k="${k}">${esc(f.name)}</button>`).join('')}</div>
-      <button class="sm" style="width:100%;margin-top:6px" data-act="formations">Formations guide</button>
-      <div class="muted sec">Drag units anywhere in the blue zone. Behind the hill is dead ground for an ambush.</div>
-      <button class="dark" style="width:100%;margin-top:14px" data-act="begin">Begin battle</button>`;
+      <button class="sm" style="width:100%;margin-top:6px" data-act="formations">Formations guide</button>` : ''}
+      <div class="muted sec">${esc(battleText().deployTip)}</div>
+      <button class="dark begin" data-act="begin">Begin battle</button>`;
   }
   if (sc !== 'battle' || !b) return '';
   const us = selUnits();
   if (!us.length) {
-    return `<div class="kicker">NO UNIT SELECTED</div><div class="serif" style="font-size:12px;line-height:1.55;margin-top:6px;color:#3B3830">${FINE ? 'Click a unit to select it, or drag a box around several. Right-click to move or charge. Drag from a unit to draw a route.' : 'Tap a unit to look at it. Drag from it to command.'}</div>
-      ${FINE ? `<div class="kicker sec">KEYBOARD</div><div style="display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:12px;margin-top:6px"><b>Space</b><span>Pause</span><b>H</b><span>Hold</span><b>F</b><span>Face the cursor</span><b>B</b><span>Fall back</span><b>R</b><span>Recall last messenger</span><b>1–9</b><span>Select a unit</span><b>Esc</b><span>Deselect</span></div>` : ''}`;
+    return `<div class="kicker">NO UNIT SELECTED</div><div class="serif" style="font-size:12px;line-height:1.55;margin-top:6px;color:#3B3830">${FINE ? 'Click a unit to select it, or drag a box around several. Right-click to move or charge. Drag from a unit to send it; Esc while dragging cancels.' : 'Tap a unit to look at it. Drag from it to command.'}</div>
+      ${FINE ? `<div class="kicker sec">KEYBOARD</div><div style="display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:12px;margin-top:6px"><b>Space</b><span>Pause</span><b>H</b><span>Hold</span><b>F</b><span>Face the cursor</span><b>B</b><span>Fall back</span><b>R</b><span>Recall last messenger</span><b>1–9</b><span>Select a unit</span><b>Esc</b><span>Cancel a drag · deselect</span></div>` : ''}`;
   }
   if (us.length > 1) {
     return `<div class="kicker">SELECTION</div><h3 style="margin-top:4px">${us.length} units</h3>
-      ${us.map((u) => `<div class="sec"><div style="display:flex;justify-content:space-between;font-size:12px"><span>${esc(u.name)}</span><span class="muted">${u.type === 'general' ? '' : fmt(u.men) + ' · ' + moraleWord(u)}</span></div><div class="bar2"><div style="width:${Math.max(0, u.morale)}%;background:${u.side === E.P ? '#1F4E8C' : '#C2551F'}"></div></div></div>`).join('')}
+      ${us.map((u) => `<div class="sec"><div style="display:flex;justify-content:space-between;font-size:12px"><span>${esc(u.name)}</span><span class="muted">${u.type === 'general' ? '' : strengthText(u, u.men) + ' · ' + moraleWord(u)}</span></div><div class="bar2"><div style="width:${Math.max(0, u.morale)}%;background:${u.side === E.P ? '#1F4E8C' : '#C2551F'}"></div></div></div>`).join('')}
       <div class="btns"><button data-act="hold">Hold</button><button data-act="face" class="${S.mode === 'face' ? 'on' : ''}">Face…</button><button data-act="withdraw">Fall back</button></div>`;
   }
   const u = us[0];
   if (!own(u)) {
     return `<div style="display:flex;gap:10px;align-items:center">${Render.iconSVG(u.type, u.side)}<div><h3>${esc(u.name)}</h3><div class="muted">Enemy · ${E.TYPES[u.type].label}</div></div></div>
-      ${u.type === 'general' ? '' : `<div class="sec" style="font-size:12px">About ${fmt(Math.round(u.men / 500) * 500)} men · ${moraleWord(u)}</div>`}
+      ${u.type === 'general' ? '' : `<div class="sec" style="font-size:12px">About ${u.type === 'elephant' ? strengthText(u, u.men) : fmt(Math.round(u.men / 500) * 500) + ' men'} · ${moraleWord(u)}</div>`}
       <div class="status" style="background:#F6E3D8;color:#5C2408">${u.state === 'routing' ? 'They are breaking!' : (u.attackedFrom || []).length ? 'Engaged.' : 'Watching your lines.'}</div>`;
   }
   if (u.type === 'general') {
     const ready = b.tick >= b.rallyReadyTick, cd = Math.ceil((b.rallyReadyTick - b.tick) / 30);
-    return `<div style="display:flex;gap:10px;align-items:center">${Render.iconSVG('general', u.side)}<div><h3>Hannibal</h3><div class="muted">Commander</div></div></div>
+    return `<div style="display:flex;gap:10px;align-items:center">${Render.iconSVG('general', u.side)}<div><h3>${esc(u.name)}</h3><div class="muted">Commander</div></div></div>
       <div class="sec" style="font-size:12px">Safety ${Math.max(0, Math.round(u.hp))}% · ${u.hp < 75 ? 'in danger!' : 'well guarded'}</div>
       <div class="status" style="background:#E4ECF6;color:#0F2D57">Troops near him hold far longer. Orders travel by messenger from wherever he stands.</div>
       <div class="sec muted">Rally to the Standard: ${ready ? 'ready' : 'recharging · ' + cd + 's'}. Select a wavering unit to use it.</div>
@@ -77,7 +81,7 @@ function panelHTML() {
   const h = E.general(b, E.P), ready = b.tick >= b.rallyReadyTick, cd = Math.ceil((b.rallyReadyTick - b.tick) / 30);
   const canRally = h && h.state === 'ok';
   return `<div style="display:flex;gap:10px;align-items:center">${Render.iconSVG(u.type, u.side)}<div><h3>${esc(u.name)}</h3><div class="muted">${E.TYPES[u.type].label}</div></div></div>
-    <div class="sec"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:20px;font-weight:600;color:#0F2D57">${fmt(u.men)} <span style="font-size:11px;font-weight:400;color:#5E594F">of ${fmt(u.maxMen)}</span></span><span style="font-size:11px;color:#7A2E0C">${fmt(lost)} fallen</span></div>
+    <div class="sec"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:20px;font-weight:600;color:#0F2D57">${u.type === 'elephant' ? Math.max(1, Math.round(u.beasts * u.men / u.maxMen)) : fmt(u.men)} <span style="font-size:11px;font-weight:400;color:#5E594F">of ${u.type === 'elephant' ? u.beasts + ' elephants' : fmt(u.maxMen)}</span></span><span style="font-size:11px;color:#7A2E0C">${u.type === 'elephant' ? 'skittish' : fmt(lost) + ' fallen'}</span></div>
     <div class="bar2" style="background:#EBDCD2"><div style="width:${u.men / u.maxMen * 100}%;background:#4F7BB5"></div></div></div>
     <div class="sec" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div><div style="display:flex;justify-content:space-between;font-size:11px"><span class="muted">Morale</span><b style="color:${u.morale > 70 ? '#1F4E8C' : '#9A4A12'}">${moraleWord(u)}${arrow}</b></div><div class="bar2"><div style="width:${Math.max(0, u.morale)}%;background:${u.morale > 70 ? '#1F4E8C' : u.morale > 40 ? '#D98A3D' : '#C2551F'}"></div></div></div>
@@ -86,7 +90,7 @@ function panelHTML() {
     <div class="sec muted">${pend ? `Order: ${esc(describe(pend.order, b))} · arrives in ${((pend.at - b.tick) / 30).toFixed(1)}s <a href="#" data-act="recallUnit" data-id="${u.id}">Recall</a>` : 'Order: ' + esc(describe(u.order, b))}</div>
     ${u.state === 'ok' ? `<div class="btns"><button data-act="hold">Hold</button><button data-act="face" class="${S.mode === 'face' ? 'on' : ''}">Face…</button><button data-act="withdraw">Fall back</button></div>` : ''}
     ${canRally && u.state !== 'dead' ? `<div class="rally"><div style="font-family:Cinzel,serif;font-size:14px">Rally to the Standard</div>
-      <div style="font-size:11px;line-height:1.4;color:#CFC6B4;margin-top:3px">Hannibal rides into their ranks. Morale surges; a rout can be stopped. He's exposed while there.</div>
+      <div class="rtext" style="font-size:11px;line-height:1.4;color:#CFC6B4;margin-top:3px">${esc(h.name)} rides into their ranks. Morale surges; a rout can be stopped. He's exposed while there.</div>
       <button data-act="rally" ${ready ? '' : 'disabled'}>${ready ? 'Rally them' : 'Recharging · ' + cd + 's'}</button></div>` : ''}`;
 }
 export function updatePanel(force) {

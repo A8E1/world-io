@@ -1,8 +1,8 @@
 // Touch, mouse and keyboard on the field.
 import E from '../engine.js';
-import { S, cv, selUnits, own, byId, unitsNow, hit } from './state.js';
+import { S, cv, selUnits, own, byId, unitsNow, hit, nearHome, ground } from './state.js';
 import { toWorld, select } from './flow.js';
-import { order, moveGroup, recall } from './orders.js';
+import { order, moveGroup, recall, toast } from './orders.js';
 
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
 cv.addEventListener('pointerdown', (e) => {
@@ -30,15 +30,13 @@ cv.addEventListener('pointermove', (e) => {
   if (Math.hypot(e.clientX - dr.sx, e.clientY - dr.sy) > 10) dr.moved = true;
   if (!dr.moved) return;
   if (dr.kind === 'deploy') {
-    const u = byId(dr.id), Z = E.DEPLOY;
+    const u = byId(dr.id), Z = ground().deploy;
     u.x = Math.max(Z.x0 + 10, Math.min(Z.x1 - 10, p.x + dr.ox)); u.y = Math.max(Z.y0 + 10, Math.min(Z.y1 - 10, p.y + dr.oy));
-    if (u.hidden && !E.inDeadGround(u)) u.hidden = false;
+    if (u.hidden && !E.inDeadGround(u, ground())) u.hidden = false;
     if (!S.sel.includes(u.id)) select([u.id]);
     S.panelSig = '';
   } else if (dr.kind === 'command') {
-    const last = dr.pts[dr.pts.length - 1];
-    if (Math.hypot(p.x - last[0], p.y - last[1]) > 14) dr.pts.push([p.x, p.y]); else dr.pts[dr.pts.length - 1] = [p.x, p.y];
-    if (dr.pts.length === 1) dr.pts.push([p.x, p.y]);
+    dr.pts = [dr.pts[0], [p.x, p.y]]; // orders are straight lines: from the unit to your finger
   } else if (dr.kind === 'box') { dr.x1 = p.x; dr.y1 = p.y; }
 });
 cv.addEventListener('pointerup', (e) => {
@@ -48,10 +46,9 @@ cv.addEventListener('pointerup', (e) => {
   if (S.screen !== 'battle') return;
   if (dr.kind === 'command' && dr.moved) {
     const u = byId(dr.id); const end = dr.pts[dr.pts.length - 1];
-    if (E.distToRect(end[0], end[1], u) < 6) return; // dragged back: cancel
+    if (nearHome(u, end)) { toast('Order cancelled'); return; } // dragged back onto the unit: cancel
     const group = S.sel.includes(u.id) && S.sel.length > 1 ? S.sel.slice() : [u.id];
-    const simp = simplify(dr.pts);
-    moveGroup(group, { x: end[0], y: end[1] }, simp.length > 2 ? simp.slice(1) : null);
+    moveGroup(group, { x: end[0], y: end[1] }, null);
     select([]); return;
   }
   if (dr.kind === 'box' && dr.moved) {
@@ -62,12 +59,6 @@ cv.addEventListener('pointerup', (e) => {
   tap(p, e.shiftKey || e.metaKey);
 });
 cv.addEventListener('pointercancel', () => { S.drag = null; });
-function simplify(pts) {
-  const out = [pts[0]];
-  for (const q of pts) { const l = out[out.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) >= 24) out.push(q); }
-  const last = pts[pts.length - 1]; if (out[out.length - 1] !== last) out.push(last);
-  return out.slice(-12).map(([x, y]) => [Math.round(x), Math.round(y)]);
-}
 function tap(p, add) {
   if (S.mode === 'face' && S.sel.length) {
     order(selUnits().filter(own).map((u) => u.id), (u) => ({ type: 'face', a: Math.atan2(p.y - u.y, p.x - u.x) }));
@@ -82,7 +73,11 @@ document.addEventListener('keydown', (e) => {
   if (S.screen !== 'battle') return;
   const k = e.key.toLowerCase(), ids = selUnits().filter(own).map((u) => u.id);
   if (k === ' ') { e.preventDefault(); S.paused = !S.paused; S.topSig = ''; }
-  else if (k === 'escape') select([]);
+  else if (k === 'escape') {
+    // Esc while dragging cancels that order; Esc again deselects
+    if (S.drag && (S.drag.kind === 'command' || S.drag.kind === 'box')) { const was = S.drag.kind; S.drag = null; if (was === 'command') toast('Order cancelled'); }
+    else select([]);
+  }
   else if (k === 'h') order(ids, () => ({ type: 'hold' }));
   else if (k === 'b') order(ids.filter((id) => byId(id).type !== 'general'), () => ({ type: 'withdraw', left: 45 }));
   else if (k === 'f') order(ids, (u) => ({ type: 'face', a: Math.atan2(S.mouse.y - u.y, S.mouse.x - u.x) }));

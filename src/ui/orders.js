@@ -1,6 +1,6 @@
 // Sending orders: every order goes through ENGINE.issueOrder so it is logged for replays.
 import E from '../engine.js';
-import { $, S, esc, byId, own, hit } from './state.js';
+import { $, S, esc, byId, own, hit, ground } from './state.js';
 import { lessonEvent } from './tutorial.js';
 
 export function describe(o, b) {
@@ -29,7 +29,7 @@ export function moveGroup(ids, p, pathPts) {
   const cx = us.reduce((s, u) => s + u.x, 0) / us.length, cy = us.reduce((s, u) => s + u.y, 0) / us.length;
   order(us.map((u) => u.id), (u) => {
     const ox = us.length > 1 ? u.x - cx : 0, oy = us.length > 1 ? u.y - cy : 0;
-    const clampP = (x, y) => [Math.round(Math.max(E.RIVER_X + 8, Math.min(E.W - 8, x + ox))), Math.round(Math.max(8, Math.min(E.H - 8, y + oy)))];
+    const T = ground(), clampP = (x, y) => [Math.round(Math.max(T.riverX + 8, Math.min(E.W - 8, x + ox))), Math.round(Math.max(8, Math.min(T.maxY, y + oy)))];
     if (pathPts && pathPts.length > 1) return { type: 'path', pts: pathPts.map(([x, y]) => clampP(x, y)) };
     const [x, y] = clampP(p.x, p.y); return { type: 'move', x, y };
   });

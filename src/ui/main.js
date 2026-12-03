@@ -1,7 +1,7 @@
 // Entry point: the frame loop, battle events, and the verification hook.
 import E from '../engine.js';
 import Render from '../render.js';
-import { $, S, FINE, unitsNow, byId } from './state.js';
+import { $, S, FINE, unitsNow, byId, rallyWaves } from './state.js';
 import { go, resize } from './flow.js';
 import { toast } from './orders.js';
 import { showDispatch } from './dispatch.js';
@@ -11,9 +11,10 @@ import { updateTimeline } from './replay.js';
 import { draw } from './draw.js';
 import { installHook } from './hook.js';
 import './input.js';
+import { loadProgress, markFought } from './library.js';
 import './actions.js';
 
-const DISPATCH_KEYS = { contact: 'contact', rear: 'rear', romanRout: 'romanRout', ourRout: 'ourRout', rally: 'rally', danger: 'danger', ambush: 'ambush' };
+const DISPATCH_KEYS = { contact: 'contact', rear: 'rear', romanRout: 'romanRout', ourRout: 'ourRout', rally: 'rally', danger: 'danger', ambush: 'ambush', caught: 'caught', escaped: 'escaped', trampled: 'trampled' };
 function processEvents() {
   const b = S.b; if (!b || S.screen !== 'battle') return;
   while (S.evIdx < b.events.length) {
@@ -44,15 +45,16 @@ function frame(now) {
     updateTimeline();
   }
   const U = unitsNow();
-  if (U) Render.update(U, simDt, S.screen === 'deploy' || S.screen === 'menu' || S.screen === 'prologue' || S.screen === 'brief');
+  if (U) Render.update(U, simDt, S.screen === 'deploy', { rallies: rallyWaves() });
   if (S.screen === 'battle' && S.b && S.b.over && !endShown) {
     endShown = true;
     const b = S.b;
     if (!S.tutorial) { // tutorial battles change outside the order log, so they can't be replayed
-      S.lastGame = { setup: b.setup, log: b.log, tick: b.tick, over: b.over, final: E.fingerprint(b), events: b.events.map((e) => ({ tick: e.tick, key: e.key })) };
+      markFought(b.scenario, b.over.win);
+      S.lastGame = { scenario: b.scenario, setup: b.setup, log: b.log, tick: b.tick, over: b.over, final: E.fingerprint(b), events: b.events.map((e) => ({ tick: e.tick, key: e.key })) };
       try { localStorage.setItem('worldio.last', JSON.stringify(S.lastGame)); } catch (e) { /* storage unavailable */ }
     }
-    setTimeout(() => { if (S.screen === 'battle' && S.b === b) { S.endTab = 'yours'; go('end'); } }, 1400);
+    setTimeout(() => { if (S.screen === 'battle' && S.b === b) { S.endTab = 'yours'; S.debriefIdx = 0; go('end'); } }, 1400);
   }
   if (S.screen !== 'battle') endShown = false;
   processEvents();
@@ -65,6 +67,14 @@ function frame(now) {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.screen === 'battle') S.paused = true; });
 
+S.progress = loadProgress();
+// Re-fit the battlefield whenever the screen changes: rotating the phone, the home-screen app
+// settling its safe areas after launch, Safari's toolbars, or a Mac window being resized.
+const refit = () => resize();
+window.addEventListener('resize', refit);
+window.addEventListener('orientationchange', () => { refit(); setTimeout(refit, 300); });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', refit);
+if ('ResizeObserver' in window) new ResizeObserver(refit).observe($('field'));
 resize(); go('menu');
 requestAnimationFrame(frame);
 installHook();
