@@ -340,14 +340,14 @@ const SCENARIOS = {
 //   horseL/horseR wings of horse · footL/footR heavy foot at the ends of the line · centreL/centre/centreR
 //   the main line · screenL/screenR missile troops in front · flankR foot covering the right · general
 const FORMATIONS = {
-  line: { name: 'Straight line', pos: { horseL: [112, 262], footL: [250, 262], centreL: [345, 262], centre: [443, 262], centreR: [541, 262], footR: [636, 262], horseR: [720, 262], general: [443, 320], screenL: [345, 240], screenR: [541, 240], flankR: [790, 280] } },
-  crescent: { name: 'Crescent', pos: { horseL: [112, 262], footL: [270, 300], centreL: [352, 262], centre: [443, 248], centreR: [534, 262], footR: [616, 300], horseR: [720, 262], general: [443, 318], screenL: [352, 240], screenR: [534, 240], flankR: [790, 300] } },
-  oblique: { name: 'Oblique order', pos: { horseL: [112, 250], footL: [200, 250], centreL: [290, 262], footR: [380, 262], centre: [470, 290], centreR: [560, 318], horseR: [680, 340], general: [260, 320], screenL: [250, 240], screenR: [380, 240], flankR: [780, 360] } },
-  deep: { name: 'Three lines deep', pos: { horseL: [112, 262], centreL: [380, 250], centre: [470, 250], centreR: [560, 250], footL: [420, 300], footR: [520, 300], horseR: [720, 262], general: [470, 350], screenL: [380, 240], screenR: [560, 240], flankR: [470, 360] } },
-  anchored: { name: 'Anchored flank', pos: { horseL: [96, 252], footL: [176, 262], centreL: [262, 262], centre: [350, 262], centreR: [438, 262], footR: [524, 262], horseR: [640, 290], general: [350, 322], screenL: [262, 240], screenR: [438, 240], flankR: [730, 300] } },
-  reserve: { name: 'Hidden reserve', pos: { horseL: [112, 262], centreL: [330, 262], centre: [430, 262], centreR: [530, 262], footL: [250, 300], footR: [800, 290], horseR: [640, 262], general: [430, 322], screenL: [330, 240], screenR: [530, 240], flankR: [700, 300] } },
+  line: { name: 'Straight line', pos: { horseL: [112, 262], footL: [250, 262], centreL: [345, 262], centre: [443, 262], centreR: [541, 262], footR: [636, 262], horseR: [720, 262], general: [443, 320], screenL: [345, 238], screenR: [541, 238], flankR: [790, 280] } },
+  crescent: { name: 'Crescent', pos: { horseL: [112, 262], footL: [270, 300], centreL: [352, 262], centre: [443, 248], centreR: [534, 262], footR: [616, 300], horseR: [720, 262], general: [443, 318], screenL: [352, 238], screenR: [534, 238], flankR: [790, 300] } },
+  oblique: { name: 'Oblique order', pos: { horseL: [112, 250], footL: [200, 250], centreL: [290, 262], footR: [380, 262], centre: [470, 290], centreR: [560, 318], horseR: [680, 340], general: [260, 320], screenL: [290, 238], screenR: [470, 262], flankR: [780, 360] } },
+  deep: { name: 'Three lines deep', pos: { horseL: [112, 262], centreL: [380, 250], centre: [470, 250], centreR: [560, 250], footL: [420, 300], footR: [520, 300], horseR: [720, 262], general: [470, 350], screenL: [280, 250], screenR: [660, 250], flankR: [470, 360] } },
+  anchored: { name: 'Anchored flank', pos: { horseL: [96, 252], footL: [176, 262], centreL: [262, 262], centre: [350, 262], centreR: [438, 262], footR: [524, 262], horseR: [640, 290], general: [350, 322], screenL: [262, 238], screenR: [438, 238], flankR: [730, 300] } },
+  reserve: { name: 'Hidden reserve', pos: { horseL: [112, 262], centreL: [330, 262], centre: [430, 262], centreR: [530, 262], footL: [250, 300], footR: [800, 290], horseR: [640, 262], general: [430, 322], screenL: [330, 238], screenR: [530, 238], flankR: [700, 300] } },
   // Mythical General doctrine: the phalanx holds them in front while the horse waits to strike a flank
-  hammer: { name: 'Hammer and anvil', doctrineOnly: true, pos: { horseL: [110, 306], footL: [180, 300], centreL: [230, 272], centre: [350, 272], centreR: [470, 272], footR: [580, 272], flankR: [690, 280], horseR: [800, 306], general: [350, 344], screenL: [290, 244], screenR: [530, 244] } },
+  hammer: { name: 'Hammer and anvil', doctrineOnly: true, pos: { horseL: [110, 306], footL: [180, 300], centreL: [230, 272], centre: [350, 272], centreR: [470, 272], footR: [580, 272], flankR: [690, 280], horseR: [800, 306], general: [350, 344], screenL: [290, 240], screenR: [530, 240] } },
 };
 /** The presets History mode offers (Cannae's deployment and the formations guide). */
 const PRESETS = Object.keys(FORMATIONS).filter((k) => !FORMATIONS[k].doctrineOnly);

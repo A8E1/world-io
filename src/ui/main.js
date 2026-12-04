@@ -2,11 +2,13 @@
 import E from '../engine.js';
 import Render from '../render.js';
 import { $, S, FINE, unitsNow, byId, rallyWaves } from './state.js';
-import { go, resize, startDeploy } from './flow.js';
+import { go, resize } from './flow.js';
+import { prepare } from './prebattle.js';
 import C from '../content.js';
 import { toast } from './orders.js';
 import { showDispatch } from './dispatch.js';
 import { updatePanel } from './panel.js';
+import { updateLegend } from './legend.js';
 import { updateTop } from './topbar.js';
 import { updateTimeline } from './replay.js';
 import { draw } from './draw.js';
@@ -21,6 +23,7 @@ function processEvents() {
   while (S.evIdx < b.events.length) {
     const e = b.events[S.evIdx++];
     if (e.key === 'end' || e.kind === 'fx') continue;
+    if (e.key === 'ability') { if (e.side === E.P) toast(C.abilities[e.id].name, 'legend'); continue; }
     if (e.kind !== 'info' || e.key === 'contact') toast(e.text, e.kind);
     if (!S.tutorial && DISPATCH_KEYS[e.key]) showDispatch(DISPATCH_KEYS[e.key]);
   }
@@ -52,17 +55,20 @@ function frame(now) {
     const b = S.b;
     if (!S.tutorial) { // tutorial battles change outside the order log, so they can't be replayed
       markFought(b.scenario, b.over.win);
-      S.lastGame = { scenario: b.scenario, setup: b.setup, log: b.log, tick: b.tick, over: b.over, final: E.fingerprint(b), events: b.events.map((e) => ({ tick: e.tick, key: e.key })) };
+      S.lastGame = { scenario: b.scenario, opts: b.opts, setup: b.setup, log: b.log, tick: b.tick, over: b.over, final: E.fingerprint(b), events: b.events.filter((e) => e.kind !== 'fx').map((e) => ({ tick: e.tick, key: e.key })) };
       try { localStorage.setItem('worldio.last', JSON.stringify(S.lastGame)); } catch (e) { /* storage unavailable */ }
     }
     setTimeout(() => { if (S.screen === 'battle' && S.b === b) { S.endTab = 'yours'; S.debriefIdx = 0; go('end'); } }, 1400);
   }
   if (S.screen !== 'battle') endShown = false;
   processEvents();
-  if (now - panelT > 150) { panelT = now; updatePanel(); updateTop(); }
+  if (now - panelT > 150) { panelT = now; updatePanel(); updateTop(); updateLegend(); }
   const hint = $('hint');
-  const showHint = S.screen === 'battle' && !S.sel.length && !S.tutorial && !FINE;
-  hint.style.display = showHint ? '' : 'none'; if (showHint) hint.textContent = S.paused ? 'Paused · tap a unit to look · drag from it to command' : 'Tap a unit to look · drag from it to command';
+  const picking = S.screen === 'battle' && S.mode && S.mode.startsWith('ability:');
+  const showHint = picking || (S.screen === 'battle' && !S.sel.length && !S.tutorial && !FINE);
+  hint.style.display = showHint ? '' : 'none';
+  if (picking) hint.textContent = C.abilities[S.mode.slice(8)].pick + ' · ' + C.abilities[S.mode.slice(8)].name;
+  else if (showHint) hint.textContent = S.paused ? 'Paused · tap a unit to look · drag from it to command' : 'Tap a unit to look · drag from it to command';
   if (['battle', 'deploy', 'replay'].includes(S.screen)) draw();
   requestAnimationFrame(frame);
 }
@@ -77,8 +83,10 @@ window.addEventListener('orientationchange', () => { refit(); setTimeout(refit, 
 if (window.visualViewport) window.visualViewport.addEventListener('resize', refit);
 if ('ResizeObserver' in window) new ResizeObserver(refit).observe($('field'));
 resize();
-// a preview link opens a battle that has no place in the menu yet: ?play=chaeronea
+// a preview link opens a Mythical battle before its mode is on the menu: ?play=chaeronea
+const PREVIEW_YOU = { name: 'The prince', age: 18, year: '338 BC' };
 const preview = new URLSearchParams(location.search).get('play');
-if (preview && E.SCENARIOS[preview] && C.battles[preview]) startDeploy(null, preview); else go('menu');
+if (preview && E.SCENARIOS[preview] && C.battles[preview] && C.battles[preview].mythical) { prepare(preview, PREVIEW_YOU, { doctrines: ['hammer', 'oblique'], abilities: Object.keys(E.ABILITIES) }); go('prebattle'); }
+else go('menu');
 requestAnimationFrame(frame);
 installHook();

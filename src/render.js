@@ -408,6 +408,22 @@ export const Render = (function () {
     }
     ctx.restore(); ctx.globalAlpha = 1;
   }
+  /** Poseidon's Mist: a soft bank of fog over the circle it covers. */
+  function drawMist(ctx, m, t) {
+    const g = ctx.createRadialGradient(m.x, m.y, m.r * 0.2, m.x, m.y, m.r);
+    g.addColorStop(0, 'rgba(244,246,246,0.62)'); g.addColorStop(0.75, 'rgba(240,243,244,0.45)'); g.addColorStop(1, 'rgba(240,243,244,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 6.3); ctx.fill();
+    ctx.strokeStyle = 'rgba(160,176,184,0.5)'; ctx.lineWidth = 1;
+    for (let i = 0; i < 3; i++) { const y = m.y - m.r * 0.35 + i * m.r * 0.35, w = m.r * (0.9 - Math.abs(i - 1) * 0.25), s = Math.sin(t + i) * 6; ctx.beginPath(); ctx.moveTo(m.x - w + s, y); ctx.bezierCurveTo(m.x - w / 3 + s, y - 5, m.x + w / 3 + s, y + 5, m.x + w + s, y); ctx.stroke(); }
+  }
+  /** A unit under a legend: a gold outline (solid for the Shield of Athena, dashed while the Sandals of Hermes last). */
+  function drawBlessing(ctx, u, id) {
+    ctx.save(); ctx.translate(u.x, u.y); ctx.rotate(u.a + Math.PI / 2);
+    ctx.strokeStyle = '#D9A441'; ctx.lineWidth = id === 'shield' ? 2.6 : 1.8; if (id !== 'shield') ctx.setLineDash([5, 3]);
+    ctx.strokeRect(-u.w / 2 - 6, -u.d / 2 - 6, u.w + 12, u.d + 12);
+    if (id === 'sandals') { ctx.setLineDash([]); for (const s of [-0.3, 0, 0.3]) { ctx.beginPath(); ctx.moveTo(s * u.w, u.d / 2 + 9); ctx.lineTo(s * u.w, u.d / 2 + 17); ctx.stroke(); } }
+    ctx.restore(); ctx.setLineDash([]);
+  }
   /** The firing arc and reach of a selected missile unit, faint, so you can place it. */
   function drawFiringArc(ctx, u, range, arc) {
     ctx.save(); ctx.translate(u.x, u.y); ctx.rotate(u.a);
@@ -415,7 +431,7 @@ export const Render = (function () {
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, range, -arc, arc); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.restore(); ctx.setLineDash([]);
   }
-  return { buildTerrain, reset, update, drawSoldiers, drawDust, drawRallyWave, drawVolley, drawFiringArc, drawGeneral, drawGhostOutline, shapePath, iconSVG, colors, colorOf, setPalette, bodies, SHAPES: [...Object.keys(LAYOUT), 'star'] };
+  return { buildTerrain, reset, update, drawSoldiers, drawDust, drawRallyWave, drawVolley, drawFiringArc, drawMist, drawBlessing, drawGeneral, drawGhostOutline, shapePath, iconSVG, colors, colorOf, setPalette, bodies, SHAPES: [...Object.keys(LAYOUT), 'star'] };
 })();
 
 export default Render;

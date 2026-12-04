@@ -2,7 +2,7 @@
 import E from '../engine.js';
 import { S, cv, selUnits, own, byId, unitsNow, hit, nearHome, ground } from './state.js';
 import { toWorld, select } from './flow.js';
-import { order, moveGroup, recall, toast } from './orders.js';
+import { order, moveGroup, recall, toast, castAbility } from './orders.js';
 
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
 cv.addEventListener('pointerdown', (e) => {
@@ -60,6 +60,12 @@ cv.addEventListener('pointerup', (e) => {
 });
 cv.addEventListener('pointercancel', () => { S.drag = null; });
 function tap(p, add) {
+  if (S.mode && S.mode.startsWith('ability:')) { // a legend ability waiting for its unit or its place
+    const id = S.mode.slice(8), u = hit(p, E.P);
+    if (E.ABILITIES[id].target === 'area') castAbility({ id, x: Math.round(p.x), y: Math.round(p.y) });
+    else if (u) castAbility({ id, target: u.id }); else S.mode = null;
+    select([]); return;
+  }
   if (S.mode === 'face' && S.sel.length) {
     order(selUnits().filter(own).map((u) => u.id), (u) => ({ type: 'face', a: Math.atan2(p.y - u.y, p.x - u.x) }));
     S.mode = null; S.panelSig = ''; return;

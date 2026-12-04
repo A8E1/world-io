@@ -54,7 +54,7 @@ button:disabled{opacity:.4;cursor:default}
 .rally button{width:100%;margin-top:8px;background:#C9A27A;border:none;color:#1C1B19;font-weight:600}
 #toasts{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-end;z-index:5;max-width:60%}
 .toast{padding:7px 12px;border-radius:8px;background:#1C1B19;color:#FBF9F4;font-size:12px;transition:opacity .4s;display:flex;gap:10px;align-items:center}
-.toast.good{background:#0F2D57}.toast.bad{background:#7A2E0C}
+.toast.good{background:#0F2D57}.toast.bad{background:#7A2E0C}.toast.legend{background:#1C1B19;color:#F3E3C8;border:1px solid #D9A441;font-family:Cinzel,serif;letter-spacing:.04em}
 .toast button{min-height:28px;padding:0 10px;font-size:12px;background:#FBF9F4;color:#0F2D57;border:none;font-weight:600}
 #dispatch{position:absolute;left:10px;top:10px;width:min(340px,48%);z-index:4}
 #dispatch.low{top:auto;bottom:calc(44px + var(--sab))}#dispatch.right{left:auto;right:10px}
@@ -112,6 +112,33 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
 .opt{text-align:left;padding:8px 12px;line-height:1.35;min-height:44px;height:auto}
 .opt.right{border:2px solid #2E6B3A;background:#E6F0E6}.opt.wrong{border:2px solid #9A4A12;background:#F6E3D8}
 .chap{max-width:760px}
+/* legend abilities in battle */
+#legend{position:absolute;left:10px;bottom:calc(10px + var(--sab));display:flex;gap:8px;z-index:4}
+.lgb{display:flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 10px 0 9px;border-radius:22px;background:#1C1B19;color:#E8C47A;border:2px solid #D9A441;font-size:11px}
+.lgb .lgn{color:#F3E3C8;font-weight:600}.lgb .lgs{color:#CFC6B4;font-variant-numeric:tabular-nums}
+.lgb.live{background:#D9A441;color:#1C1B19}.lgb.live .lgs,.lgb.live .lgn{color:#1C1B19}
+.lgb.on{box-shadow:0 0 0 3px rgba(217,164,65,.45)}
+.lgb:disabled{opacity:.45}
+#panel .btns .lgu{border:2px solid #D9A441;background:#1C1B19;color:#F3E3C8;font-weight:600;font-size:11px}
+@media (max-height:360px){#panel .lgrow{display:none}} /* Safari with its bars: the corner buttons still cast them */
+/* before a Mythical battle (M6) */
+.pre{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;max-width:1000px;margin:0 auto;padding:18px 28px calc(18px + var(--sab))}
+.pleft,.pright{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ptitle{font-family:Cinzel,serif;font-size:24px;line-height:1}
+.psmall{font-size:11.5px;line-height:1.55;color:#3B3830}
+.pcard{padding:8px 10px;border-radius:9px;background:#FBF9F4}
+.pstakes{padding:8px 10px;border-radius:9px;background:#1C1B19;color:#F3EFE6}.pstakes .kicker{color:#D9A441}
+.ptext{font-size:11.5px;line-height:1.45;margin-top:2px}
+.pdocs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pdoc,.pab{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:7px 9px;height:auto;min-height:56px;border-radius:9px;border:1px solid #CFC6B4;background:#EFE7D3;color:#1C1B19}
+.pdoc .nm,.pab .nm{font-size:12.5px;font-weight:600}.pdoc .nt,.pab .nt{font-size:10.5px;line-height:1.35;color:#55524A}.pab .ct{font-size:10px;line-height:1.3;color:#7A4E14}
+.pdoc.on{border:2px solid #1F4E8C;background:#FBF9F4}
+.pab.on{border:2px solid #D9A441;background:#1C1B19;color:#F3E3C8}.pab.on .nt{color:#CFC6B4}.pab.on .ct{color:#E8C47A}
+.pdoc:disabled,.pab:disabled{opacity:.5}
+.pfoot{display:flex;align-items:center;gap:12px;margin-top:4px;position:sticky;bottom:0;padding:6px 0 calc(6px + var(--sab));background:linear-gradient(rgba(226,215,181,0),#E2D7B5 30%)}.pfoot button{min-height:44px;border-radius:22px;padding:0 20px;background:#1F4E8C}
+@media (max-width:720px){.pre{grid-template-columns:200px minmax(0,1fr);gap:12px;padding:12px 14px 0}.pab .ct{display:none}}
+@media (max-height:460px){.pre{padding-top:12px;padding-bottom:0}.ptitle{font-size:21px}.pab,.pdoc{padding:6px 8px;min-height:48px}.pab .nt,.pdoc .nt{font-size:10px}.pab .ct{font-size:9.5px}}
 #rotate{display:none;position:fixed;inset:0;z-index:50;background:#F3EFE6;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:15px}
 @media (orientation:portrait) and (max-width:700px){#rotate{display:flex}}
 </style>
@@ -121,7 +148,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
 <div id="app">
   <div id="top" class="bar"></div>
   <div id="main">
-    <div id="field"><canvas id="cv"></canvas><div id="dispatch"></div><div id="toasts"></div><div id="hint"></div><div id="lesson"></div><div id="timeline" style="display:none"></div></div>
+    <div id="field"><canvas id="cv"></canvas><div id="dispatch"></div><div id="toasts"></div><div id="hint"></div><div id="legend"></div><div id="lesson"></div><div id="timeline" style="display:none"></div></div>
     <aside id="panel"></aside>
   </div>
 </div>
@@ -520,14 +547,14 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     chaeronea: { id: "chaeronea", T: CHAERONEA_T, setup: chaeroneaSetup, player: "you", enemy: "chares" }
   };
   var FORMATIONS = {
-    line: { name: "Straight line", pos: { horseL: [112, 262], footL: [250, 262], centreL: [345, 262], centre: [443, 262], centreR: [541, 262], footR: [636, 262], horseR: [720, 262], general: [443, 320], screenL: [345, 240], screenR: [541, 240], flankR: [790, 280] } },
-    crescent: { name: "Crescent", pos: { horseL: [112, 262], footL: [270, 300], centreL: [352, 262], centre: [443, 248], centreR: [534, 262], footR: [616, 300], horseR: [720, 262], general: [443, 318], screenL: [352, 240], screenR: [534, 240], flankR: [790, 300] } },
-    oblique: { name: "Oblique order", pos: { horseL: [112, 250], footL: [200, 250], centreL: [290, 262], footR: [380, 262], centre: [470, 290], centreR: [560, 318], horseR: [680, 340], general: [260, 320], screenL: [250, 240], screenR: [380, 240], flankR: [780, 360] } },
-    deep: { name: "Three lines deep", pos: { horseL: [112, 262], centreL: [380, 250], centre: [470, 250], centreR: [560, 250], footL: [420, 300], footR: [520, 300], horseR: [720, 262], general: [470, 350], screenL: [380, 240], screenR: [560, 240], flankR: [470, 360] } },
-    anchored: { name: "Anchored flank", pos: { horseL: [96, 252], footL: [176, 262], centreL: [262, 262], centre: [350, 262], centreR: [438, 262], footR: [524, 262], horseR: [640, 290], general: [350, 322], screenL: [262, 240], screenR: [438, 240], flankR: [730, 300] } },
-    reserve: { name: "Hidden reserve", pos: { horseL: [112, 262], centreL: [330, 262], centre: [430, 262], centreR: [530, 262], footL: [250, 300], footR: [800, 290], horseR: [640, 262], general: [430, 322], screenL: [330, 240], screenR: [530, 240], flankR: [700, 300] } },
+    line: { name: "Straight line", pos: { horseL: [112, 262], footL: [250, 262], centreL: [345, 262], centre: [443, 262], centreR: [541, 262], footR: [636, 262], horseR: [720, 262], general: [443, 320], screenL: [345, 238], screenR: [541, 238], flankR: [790, 280] } },
+    crescent: { name: "Crescent", pos: { horseL: [112, 262], footL: [270, 300], centreL: [352, 262], centre: [443, 248], centreR: [534, 262], footR: [616, 300], horseR: [720, 262], general: [443, 318], screenL: [352, 238], screenR: [534, 238], flankR: [790, 300] } },
+    oblique: { name: "Oblique order", pos: { horseL: [112, 250], footL: [200, 250], centreL: [290, 262], footR: [380, 262], centre: [470, 290], centreR: [560, 318], horseR: [680, 340], general: [260, 320], screenL: [290, 238], screenR: [470, 262], flankR: [780, 360] } },
+    deep: { name: "Three lines deep", pos: { horseL: [112, 262], centreL: [380, 250], centre: [470, 250], centreR: [560, 250], footL: [420, 300], footR: [520, 300], horseR: [720, 262], general: [470, 350], screenL: [280, 250], screenR: [660, 250], flankR: [470, 360] } },
+    anchored: { name: "Anchored flank", pos: { horseL: [96, 252], footL: [176, 262], centreL: [262, 262], centre: [350, 262], centreR: [438, 262], footR: [524, 262], horseR: [640, 290], general: [350, 322], screenL: [262, 238], screenR: [438, 238], flankR: [730, 300] } },
+    reserve: { name: "Hidden reserve", pos: { horseL: [112, 262], centreL: [330, 262], centre: [430, 262], centreR: [530, 262], footL: [250, 300], footR: [800, 290], horseR: [640, 262], general: [430, 322], screenL: [330, 238], screenR: [530, 238], flankR: [700, 300] } },
     // Mythical General doctrine: the phalanx holds them in front while the horse waits to strike a flank
-    hammer: { name: "Hammer and anvil", doctrineOnly: true, pos: { horseL: [110, 306], footL: [180, 300], centreL: [230, 272], centre: [350, 272], centreR: [470, 272], footR: [580, 272], flankR: [690, 280], horseR: [800, 306], general: [350, 344], screenL: [290, 244], screenR: [530, 244] } }
+    hammer: { name: "Hammer and anvil", doctrineOnly: true, pos: { horseL: [110, 306], footL: [180, 300], centreL: [230, 272], centre: [350, 272], centreR: [470, 272], footR: [580, 272], flankR: [690, 280], horseR: [800, 306], general: [350, 344], screenL: [290, 240], screenR: [530, 240] } }
   };
   var PRESETS = Object.keys(FORMATIONS).filter((k) => !FORMATIONS[k].doctrineOnly);
   function applyFormation(units, key) {
@@ -2324,6 +2351,45 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       ctx2.restore();
       ctx2.globalAlpha = 1;
     }
+    function drawMist(ctx2, m, t) {
+      const g = ctx2.createRadialGradient(m.x, m.y, m.r * 0.2, m.x, m.y, m.r);
+      g.addColorStop(0, "rgba(244,246,246,0.62)");
+      g.addColorStop(0.75, "rgba(240,243,244,0.45)");
+      g.addColorStop(1, "rgba(240,243,244,0)");
+      ctx2.fillStyle = g;
+      ctx2.beginPath();
+      ctx2.arc(m.x, m.y, m.r, 0, 6.3);
+      ctx2.fill();
+      ctx2.strokeStyle = "rgba(160,176,184,0.5)";
+      ctx2.lineWidth = 1;
+      for (let i = 0; i < 3; i++) {
+        const y = m.y - m.r * 0.35 + i * m.r * 0.35, w = m.r * (0.9 - Math.abs(i - 1) * 0.25), s = Math.sin(t + i) * 6;
+        ctx2.beginPath();
+        ctx2.moveTo(m.x - w + s, y);
+        ctx2.bezierCurveTo(m.x - w / 3 + s, y - 5, m.x + w / 3 + s, y + 5, m.x + w + s, y);
+        ctx2.stroke();
+      }
+    }
+    function drawBlessing(ctx2, u, id) {
+      ctx2.save();
+      ctx2.translate(u.x, u.y);
+      ctx2.rotate(u.a + Math.PI / 2);
+      ctx2.strokeStyle = "#D9A441";
+      ctx2.lineWidth = id === "shield" ? 2.6 : 1.8;
+      if (id !== "shield") ctx2.setLineDash([5, 3]);
+      ctx2.strokeRect(-u.w / 2 - 6, -u.d / 2 - 6, u.w + 12, u.d + 12);
+      if (id === "sandals") {
+        ctx2.setLineDash([]);
+        for (const s of [-0.3, 0, 0.3]) {
+          ctx2.beginPath();
+          ctx2.moveTo(s * u.w, u.d / 2 + 9);
+          ctx2.lineTo(s * u.w, u.d / 2 + 17);
+          ctx2.stroke();
+        }
+      }
+      ctx2.restore();
+      ctx2.setLineDash([]);
+    }
     function drawFiringArc(ctx2, u, range, arc) {
       ctx2.save();
       ctx2.translate(u.x, u.y);
@@ -2341,7 +2407,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       ctx2.restore();
       ctx2.setLineDash([]);
     }
-    return { buildTerrain, reset, update, drawSoldiers, drawDust, drawRallyWave, drawVolley, drawFiringArc, drawGeneral, drawGhostOutline, shapePath, iconSVG, colors, colorOf, setPalette, bodies, SHAPES: [...Object.keys(LAYOUT), "star"] };
+    return { buildTerrain, reset, update, drawSoldiers, drawDust, drawRallyWave, drawVolley, drawFiringArc, drawMist, drawBlessing, drawGeneral, drawGhostOutline, shapePath, iconSVG, colors, colorOf, setPalette, bodies, SHAPES: [...Object.keys(LAYOUT), "star"] };
   })();
   var render_default = Render;
 
@@ -2352,6 +2418,21 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     // Plutarch (Loeb, B. Perrin). Debriefs are shown only after the battle has been fought.
     campaign: ["trebia", "trasimene", "cannae", "zama"],
     captains: ["pharsalus"],
+    // ===== Mythical General: legend abilities and doctrines =====
+    // What each does and what it costs; the numbers live in ENGINE.ABILITIES and ENGINE.FORMATIONS.
+    abilities: {
+      wings: { name: "Wings of Hermes", does: "Your orders arrive at once, for 30 seconds.", cost: "Once a battle: keep it for the moment every second counts." },
+      eye: { name: "Eye of Zeus", does: "See every enemy, hidden ones too, and where each is heading, for 20 seconds.", cost: "Once: a trap laid after it closes stays hidden." },
+      sandals: { name: "Sandals of Hermes", does: "One unit marches 60% faster for 20 seconds.", cost: "Then it is exhausted.", pick: "Tap one of your units" },
+      shield: { name: "Shield of Athena", does: "One infantry unit cannot break and takes half the damage in front, for 40 seconds.", cost: "It cannot move, and its flanks are as open as ever.", pick: "Tap one of your infantry" },
+      mist: { name: "Poseidon’s Mist", does: "Fog where you choose, for 60 seconds: your units inside are hidden from the enemy.", cost: "Missiles fall short in it, yours too, and an enemy who comes close sees through it.", pick: "Tap where the mist should fall" },
+      oracle: { name: "Oracle’s Foresight", does: "Undo the last ten seconds of the battle.", cost: "Once. It cannot bring back a fallen general." }
+    },
+    doctrines: {
+      hammer: { note: "Phalanx holds; horse strikes the flank" },
+      oblique: { note: "Refuse one wing, mass on the other" },
+      crescent: { note: "Centre forward, wings back to close in", unlock: "Unlock: win outnumbered 2 to 1" }
+    },
     // Great captains not built yet, shown so the shelf has a direction (setup only, never outcomes)
     comingSoon: [
       { name: "Gaugamela", year: "331 BC", you: "Alexander", note: "Pike phalanx and scythed chariots" },
@@ -2511,6 +2592,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         sides: { carthage: "Macedon", rome: "The Greeks" },
         palette: null,
         mythical: true,
+        go: "To the plain",
+        setting: "Athens and Thebes stand together across the plain, the Cephisus on one side and the town’s heights on the other.",
+        inHistory: { text: "Philip gave his eighteen-year-old son one wing, with his most experienced generals beside him, and led the other himself.", source: "DIODORUS 16.86" },
+        stakes: { win: "Greece follows Macedon", lose: "wounded, a year lost from your life" },
         chips: [["The Cephisus on your left", "cool"], ["Pikes against hoplites", "earth"], ["Slingers on the heights", "warm"]],
         scout: "The Thebans hold the river end of the Greek line, the <b>Sacred Band</b> at its very edge. The Athenians stand under the town’s heights, with slingers above them. Javelinmen screen the Greek centre.",
         deployTip: "Drag units anywhere in the blue zone. The grove by the river hides horsemen. Missile troops shoot only when they stand still, with a clear line.",
@@ -2621,6 +2706,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     quitAsk: false,
     fKey: null,
     fReturn: null,
+    myth: null,
+    pre: null,
     scn: "cannae",
     progress: null,
     libSel: null,
@@ -2849,6 +2936,54 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     saveProgress();
   }
 
+  // src/ui/prebattle.js
+  function offer(unlocked) {
+    return {
+      doctrines: Object.keys(content_default.doctrines).map((id) => ({ id, locked: !unlocked.doctrines.includes(id) })),
+      abilities: Object.keys(engine_default.ABILITIES).map((id) => ({ id, locked: !unlocked.abilities.includes(id) }))
+    };
+  }
+  function prepare(scn, you, unlocked, stakes) {
+    const o = offer(unlocked), first = o.doctrines.find((d) => !d.locked);
+    S.pre = { scn, you, offer: o, stakes: stakes || content_default.battles[scn].stakes, doctrine: first ? first.id : "line", picks: [] };
+  }
+  function pickDoctrine(id) {
+    const d = S.pre.offer.doctrines.find((x) => x.id === id);
+    if (d && !d.locked) S.pre.doctrine = id;
+  }
+  function toggleAbility(id) {
+    const a = S.pre.offer.abilities.find((x) => x.id === id);
+    if (!a || a.locked) return;
+    const p = S.pre.picks;
+    S.pre.picks = p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-2);
+  }
+  function prebattleHTML() {
+    const P2 = S.pre, B2 = content_default.battles[P2.scn], yr = P2.you;
+    const docs = P2.offer.doctrines.map((d) => {
+      const on = d.id === P2.doctrine, t = content_default.doctrines[d.id];
+      return `<button class="pdoc ${on ? "on" : ""}" data-act="preDoctrine" data-k="${d.id}" ${d.locked ? "disabled" : ""} aria-pressed="${on}"><span class="nm">${esc(engine_default.FORMATIONS[d.id].name)}</span><span class="nt">${esc(d.locked ? t.unlock : t.note)}</span></button>`;
+    }).join("");
+    const abil = P2.offer.abilities.map((a) => {
+      const on = P2.picks.includes(a.id), t = content_default.abilities[a.id];
+      return `<button class="pab ${on ? "on" : ""}" data-act="preAbility" data-k="${a.id}" ${a.locked ? "disabled" : ""} aria-pressed="${on}"><span class="nm">${esc(t.name)}</span><span class="nt">${esc(a.locked ? "Not yet earned" : t.does)}</span>${a.locked ? "" : `<span class="ct">${esc(t.cost)}</span>`}</button>`;
+    }).join("");
+    return `<div class="pre">
+    <div class="pleft">
+      <div class="kicker">${esc(yr.name.toUpperCase())} · AGE ${yr.age} · ${esc(yr.year)}</div>
+      <div class="ptitle">${esc(B2.title)}</div>
+      <div class="serif psmall">${esc(B2.setting)}</div>
+      <div class="pcard"><div class="kicker">IN HISTORY</div><div class="ptext">${esc(B2.inHistory.text)}</div><div class="src">${esc(B2.inHistory.source)}</div></div>
+      <div class="pstakes"><div class="kicker">STAKES</div><div class="ptext">Win: ${esc(P2.stakes.win)} · Lose: ${esc(P2.stakes.lose)}</div></div>
+    </div>
+    <div class="pright">
+      <div class="kicker">DOCTRINE · HOW YOUR ARMY DEPLOYS</div>
+      <div class="pdocs">${docs}</div>
+      <div class="kicker">LEGEND ABILITIES · CHOOSE TWO</div>
+      <div class="pabs">${abil}</div>
+      <div class="pfoot"><button class="dark" data-act="preGo" ${P2.picks.length === 2 ? "" : "disabled"}>${esc(B2.go)}</button><span class="muted">${P2.picks.length} of 2 abilities chosen</span></div>
+    </div></div>`;
+  }
+
   // src/ui/screens.js
   function renderScreen() {
     const el = $("screen"), sc = S.screen;
@@ -2885,6 +3020,9 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       h = endHTML();
     } else if (sc === "formations") {
       h = formationsHTML();
+    } else if (sc === "prebattle") {
+      h = prebattleHTML();
+      cls = "light lib";
     }
     el.className = "screen show " + cls;
     el.innerHTML = h;
@@ -3152,8 +3290,9 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     S.panelSig = "";
   }
   function freshUnits(formation) {
-    const u = engine_default.SCENARIOS[S.scn].setup();
-    if (formation && S.scn === "cannae") engine_default.applyFormation(u, formation);
+    const u = engine_default.SCENARIOS[S.scn].setup(S.myth || void 0);
+    if (S.myth) engine_default.applyFormation(u, S.myth.doctrine);
+    else if (formation && S.scn === "cannae") engine_default.applyFormation(u, formation);
     render_default.reset();
     return u;
   }
@@ -3169,16 +3308,17 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     $("lesson").innerHTML = "";
     $("toasts").innerHTML = "";
     S.lastOrder = null;
-    if (["menu", "campaign", "captains", "chapter", "debrief", "end", "formations"].includes(screen)) renderScreen();
+    if (["menu", "campaign", "captains", "chapter", "debrief", "end", "formations", "prebattle"].includes(screen)) renderScreen();
     setPanelOpen();
     renderTop();
     if (screen === "battle" && S.tutorial) renderLesson();
   }
-  function startDeploy(formation, scn) {
+  function startDeploy(formation, scn, myth) {
     if (scn) S.scn = scn;
     ensureTerrain();
     S.tutorial = null;
     S.b = null;
+    S.myth = myth || null;
     S.formation = formation || S.formation || "line";
     S.units = freshUnits(S.formation);
     S.sel = [];
@@ -3186,7 +3326,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     go("deploy");
   }
   function startBattle() {
-    S.b = engine_default.newBattle(S.units, { scenario: S.scn, aiOff: !!(S.tutorial && !content_default.lessons[S.tutorial.i].live) });
+    S.b = engine_default.newBattle(S.units, { scenario: S.scn, aiOff: !!(S.tutorial && !content_default.lessons[S.tutorial.i].live), ...S.myth ? { name: S.myth.name, legend: S.myth.legend } : {} });
     S.units = S.b.units;
     S.sel = [];
     S.paused = !S.tutorial;
@@ -3198,6 +3338,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   }
   function startTutorial() {
     S.scn = "cannae";
+    S.myth = null;
     ensureTerrain();
     S.tutorial = { i: 0, done: false };
     S.units = freshUnits("crescent");
@@ -3265,6 +3406,25 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     }
     if (any) toast("Messenger recalled", "info");
   }
+  function castAbility(o) {
+    const b = S.b;
+    S.mode = null;
+    S.panelSig = "";
+    if (!b || S.screen !== "battle") return false;
+    if (!engine_default.issueOrder(b, scenario().player, { type: "ability", ...o })) {
+      const p = content_default.abilities[o.id].pick;
+      if (p) toast(p, "info");
+      return false;
+    }
+    if (engine_default.ABILITIES[o.id].rewind) {
+      S.units = b.units;
+      S.evIdx = Math.max(0, b.events.length - 1);
+      S.lastOrder = null;
+      render_default.reset();
+      S.sel = [];
+    }
+    return true;
+  }
   function toast(text, kind) {
     const el = document.createElement("div");
     el.className = "toast " + (kind || "");
@@ -3329,6 +3489,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       ${cannae ? `<div class="kicker sec">FORMATION</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">${engine_default.PRESETS.map((k) => `<button class="sm ${S.formation === k ? "on" : ""}" data-act="formation" data-k="${k}">${esc(engine_default.FORMATIONS[k].name)}</button>`).join("")}</div>
       <button class="sm" style="width:100%;margin-top:6px" data-act="formations">Formations guide</button>` : ""}
+      ${S.myth ? `<div class="kicker sec">DOCTRINE</div><div style="font-size:12.5px;font-weight:600;margin-top:3px">${esc(engine_default.FORMATIONS[S.myth.doctrine].name)}</div>
+      <div class="kicker sec">LEGEND</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${S.myth.legend.map((id) => `<span class="pill" style="background:#1C1B19;color:#E8C47A">${esc(content_default.abilities[id].name)}</span>`).join("")}</div>` : ""}
       <div class="muted sec">${esc(battleText().deployTip)}</div>
       <button class="dark begin" data-act="begin">Begin battle</button>`;
     }
@@ -3355,6 +3517,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       <div class="sec" style="font-size:12px">Safety ${Math.max(0, Math.round(u.hp))}% · ${u.hp < 75 ? "in danger!" : "well guarded"}</div>
       <div class="status" style="background:#E4ECF6;color:#0F2D57">Troops near him hold far longer. Orders travel by messenger from wherever he stands.</div>
       <div class="sec muted">Rally to the Standard: ${ready2 ? "ready" : "recharging · " + cd2 + "s"}. Select a wavering unit to use it.</div>
+      ${b.legend ? `<div class="sec muted">Legend: ${b.legend.ids.map((id) => esc(content_default.abilities[id].name) + " · " + (b.effects.some((e) => e.id === id) ? "at work" : b.legend.used[id] ? "spent" : "ready")).join("; ")}</div>` : ""}
       <div class="sec muted">${esc(describe(u.order, b, u))}</div>`;
     }
     const lost = u.maxMen - u.men, trend = u.moraleHist.length ? u.morale - u.moraleHist[0] : 0;
@@ -3369,13 +3532,21 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     <div class="sec" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div><div style="display:flex;justify-content:space-between;font-size:11px"><span class="muted">Morale</span><b style="color:${u.morale > 70 ? "#1F4E8C" : "#9A4A12"}">${moraleWord(u)}${arrow}</b></div><div class="bar2"><div style="width:${Math.max(0, u.morale)}%;background:${u.morale > 70 ? "#1F4E8C" : u.morale > 40 ? "#D98A3D" : "#C2551F"}"></div></div></div>
       <div><div style="display:flex;justify-content:space-between;font-size:11px"><span class="muted">Fatigue</span><b>${fatigueWord(u)}</b></div><div class="bar2"><div style="width:${u.fatigue}%;background:#8A8273"></div></div></div></div>
-    ${engine_default.TYPES[u.type].ranged ? ammoHTML(u) : ""}
+    ${engine_default.TYPES[u.type].ranged ? ammoHTML(u) : ""}${b.effects.length ? effectsHTML(u, b) : ""}
     <div class="status" style="background:${eng ? "#F6E3D8" : "#EFE9DC"};color:${eng ? "#5C2408" : "#3B3830"}">${eng ? "<b>Engaged " + (u.attackedFrom || []).join(" & ") + ".</b> " : ""}${esc(story(u, b))}</div>
     <div class="sec muted">${pend ? `Order: ${esc(describe(pend.order, b, u))} · arrives in ${((pend.at - b.tick) / 30).toFixed(1)}s <a href="#" data-act="recallUnit" data-id="${u.id}">Recall</a>` : "Order: " + esc(describe(u.order, b, u))}</div>
-    ${u.state === "ok" ? `<div class="btns"><button data-act="hold">Hold</button><button data-act="face" class="${S.mode === "face" ? "on" : ""}">Face…</button><button data-act="withdraw">Fall back</button></div>` : ""}
+    ${u.state === "ok" ? `<div class="btns"><button data-act="hold">Hold</button><button data-act="face" class="${S.mode === "face" ? "on" : ""}">Face…</button><button data-act="withdraw">Fall back</button></div>${b.legend ? unitLegendHTML(u, b) : ""}` : ""}
     ${canRally && u.state !== "dead" ? `<div class="rally"><div style="font-family:Cinzel,serif;font-size:14px">Rally to the Standard</div>
       <div class="rtext" style="font-size:11px;line-height:1.4;color:#CFC6B4;margin-top:3px">${esc(h.name)} rides into their ranks. Morale surges; a rout can be stopped. He's exposed while there.</div>
       <button data-act="rally" ${ready ? "" : "disabled"}>${ready ? "Rally them" : "Recharging · " + cd + "s"}</button></div>` : ""}`;
+  }
+  function effectsHTML(u, b) {
+    const on = b.effects.filter((e) => e.side === u.side && !engine_default.ABILITIES[e.id].mods.reveal && (e.unit ? e.unit === u.id : !e.r || Math.hypot(u.x - e.x, u.y - e.y) < e.r));
+    return on.length ? `<div class="sec" style="display:flex;gap:6px;flex-wrap:wrap">${on.map((e) => `<span class="pill" style="background:#1C1B19;color:#E8C47A">${esc(content_default.abilities[e.id].name)} · ${Math.ceil((e.until - b.tick) / 30)}s</span>`).join("")}</div>` : "";
+  }
+  function unitLegendHTML(u, b) {
+    const ids = b.legend.ids.filter((id) => !b.legend.used[id] && (engine_default.ABILITIES[id].target === "own" || engine_default.ABILITIES[id].target === "ownInf" && engine_default.isInf(u)));
+    return ids.length ? `<div class="btns lgrow" style="grid-template-columns:repeat(${ids.length},minmax(0,1fr))">${ids.map((id) => `<button class="lgu" data-act="ability" data-k="${id}">${esc(content_default.abilities[id].name)}</button>`).join("")}</div>` : "";
   }
   function ammoHTML(u) {
     const RG = engine_default.TYPES[u.type].ranged;
@@ -3389,11 +3560,44 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     }
   }
 
+  // src/ui/legend.js
+  var ICON = {
+    wings: '<path d="M12 15c-3-6-7-7-10-6 2 1 3 3 4 5M12 15c3-6 7-7 10-6-2 1-3 3-4 5M12 15v4"/>',
+    eye: '<path d="M2 12c3-5 7-7 10-7s7 2 10 7c-3 5-7 7-10 7s-7-2-10-7z"/><circle cx="12" cy="12" r="3"/>',
+    sandals: '<path d="M4 18h12l4-3-6-1-3-6H8z"/><path d="M14 9l4-4M16 11l5-3"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>',
+    mist: '<path d="M3 9c3-2 5 2 8 0s5 2 8 0M3 14c3-2 5 2 8 0s5 2 8 0M5 19c3-2 5 2 8 0s4 1 6 0"/>',
+    oracle: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l-3 2M5 5l2 2"/>'
+  };
+  var sig = "";
+  function updateLegend() {
+    const el = $("legend"), b = S.b;
+    if (S.screen !== "battle" || !b || !b.legend) {
+      if (sig) {
+        el.innerHTML = "";
+        sig = "";
+      }
+      return;
+    }
+    const h = b.legend.ids.map((id) => {
+      const live = b.effects.find((e) => e.id === id && e.side === engine_default.P), used = !!b.legend.used[id], picking = S.mode === "ability:" + id;
+      const state = live ? Math.ceil((live.until - b.tick) / 30) + "s" : used ? "spent" : "ready";
+      const name = content_default.abilities[id].name;
+      return `<button class="lgb ${live ? "live" : ""} ${picking ? "on" : ""}" data-act="ability" data-k="${id}" ${used && !live ? "disabled" : ""} aria-label="${esc(name)}, ${state}">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[id]}</svg>
+      ${FINE ? `<span class="lgn">${esc(name)}</span>` : ""}<span class="lgs">${state}</span></button>`;
+    }).join("");
+    if (h !== sig) {
+      el.innerHTML = h;
+      sig = h;
+    }
+  }
+
   // src/ui/replay.js
   function openReplay(game) {
     S.scn = game.scenario || "cannae";
     ensureTerrain();
-    S.replay = { game, rb: engine_default.simulate(game.setup, game.log, 0, { scenario: S.scn }), playing: true, speed: 2 };
+    S.replay = { game, rb: engine_default.simulate(game.setup, game.log, 0, game.opts || { scenario: S.scn }), playing: true, speed: 2 };
     render_default.reset();
     S.sel = [];
     go("replay");
@@ -3402,7 +3606,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   }
   function seekReplay(tick) {
     const R2 = S.replay;
-    R2.rb = engine_default.simulate(R2.game.setup, R2.game.log, Math.max(0, Math.min(R2.game.tick, tick)), { scenario: R2.game.scenario || "cannae" });
+    R2.rb = engine_default.simulate(R2.game.setup, R2.game.log, Math.max(0, Math.min(R2.game.tick, tick)), R2.game.opts || { scenario: R2.game.scenario || "cannae" });
     render_default.reset();
     render_default.update(R2.rb.units, 0, true);
   }
@@ -3593,9 +3797,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     for (const u of U) {
       if (u.type === "general") continue;
       if (!canSee(u)) continue;
-      render_default.drawSoldiers(ctx, u, { ghost: u.hidden && u.side === engine_default.P });
+      const hid = u.side === engine_default.P && (u.hidden || b && b.effects.length && engine_default.concealed(b, u));
+      render_default.drawSoldiers(ctx, u, { ghost: hid });
       if (u.state !== "dead") drawn.add(u.id);
-      if (u.hidden && u.state !== "dead") label("hidden", u.x, u.y - u.d / 2 - 6, "#0F2D57", true);
+      if (hid && u.state !== "dead") label("hidden", u.x, u.y - u.d / 2 - 6, "#0F2D57", true);
     }
     if (b) {
       const t = performance.now() / 120;
@@ -3620,6 +3825,24 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       drawn.add(u.id);
     }
     for (const r of rallyWaves()) render_default.drawRallyWave(ctx, r);
+    if (b) for (const e of b.effects) {
+      if (engine_default.ABILITIES[e.id].mods.mist) render_default.drawMist(ctx, e, b.t * 0.8);
+      else if (e.unit) {
+        const u = byId(e.unit);
+        if (u && u.state !== "dead") render_default.drawBlessing(ctx, u, e.id);
+      } else if (engine_default.ABILITIES[e.id].mods.reveal && e.side === engine_default.P) for (const u of U) {
+        const pts = u.side === engine_default.R && u.state === "ok" ? orderTarget(b, u, u.order) : null;
+        if (!pts) continue;
+        ctx.strokeStyle = "rgba(122,46,12,0.7)";
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        ctx.moveTo(u.x, u.y);
+        for (const [x, y] of pts) ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
     for (const v of volleysInFlight()) if (canSee(byId(v.from)) || canSee(byId(v.to))) render_default.drawVolley(ctx, v);
     if (S.scn === "trasimene") mist(b);
     for (const u of U) {
@@ -3957,8 +4180,29 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         openReplay(S.lastGame);
         break;
       case "playAgain":
-        startDeploy(S.scn === "cannae" ? S.formation : null);
+        if (content_default.battles[S.scn].mythical && S.pre) go("prebattle");
+        else startDeploy(S.scn === "cannae" ? S.formation : null);
         break;
+      case "preDoctrine":
+        pickDoctrine(el.dataset.k);
+        renderScreen();
+        break;
+      case "preAbility":
+        toggleAbility(el.dataset.k);
+        renderScreen();
+        break;
+      case "preGo":
+        if (S.pre.picks.length === 2) startDeploy(null, S.pre.scn, { name: S.pre.you.name, legend: S.pre.picks.slice(), doctrine: S.pre.doctrine });
+        break;
+      case "ability": {
+        const id = el.dataset.k, A = engine_default.ABILITIES[id];
+        if (A.target === "none") castAbility({ id });
+        else if (A.target === "area" || !selUnits().filter(own).length) {
+          S.mode = S.mode === "ability:" + id ? null : "ability:" + id;
+          S.panelSig = "";
+        } else castAbility({ id, target: selUnits().filter(own)[0].id });
+        break;
+      }
       case "closeReplay":
         S.replay = null;
         go("menu");
@@ -4039,6 +4283,9 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
           events: b ? b.events.map((e) => e.key || e.text) : [],
           replay: S.replay ? { tick: S.replay.rb.tick, total: S.replay.game.tick, playing: S.replay.playing } : null,
           hasLastGame: !!S.lastGame,
+          legend: b && b.legend ? { ids: b.legend.ids.slice(), used: Object.keys(b.legend.used) } : null,
+          effects: b ? b.effects.map((e) => ({ id: e.id, unit: e.unit, left: e.until - b.tick })) : [],
+          pre: S.pre ? { scn: S.pre.scn, doctrine: S.pre.doctrine, picks: S.pre.picks.slice() } : null,
           panel: document.getElementById("panel").innerText,
           top: document.getElementById("top").innerText
         };
@@ -4057,7 +4304,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       replayMatches() {
         const b = S.b;
         if (!b) return null;
-        return engine_default.fingerprint(engine_default.simulate(b.setup, b.log, b.tick, { scenario: b.scenario })) === engine_default.fingerprint(b);
+        return engine_default.fingerprint(engine_default.simulate(b.setup, b.log, b.tick, b.opts)) === engine_default.fingerprint(b);
       },
       /** Advance the live battle by n ticks right now (pause first so the frame loop doesn't also step). */
       advance(n) {
@@ -4183,6 +4430,14 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     S.drag = null;
   });
   function tap(p, add) {
+    if (S.mode && S.mode.startsWith("ability:")) {
+      const id = S.mode.slice(8), u2 = hit(p, engine_default.P);
+      if (engine_default.ABILITIES[id].target === "area") castAbility({ id, x: Math.round(p.x), y: Math.round(p.y) });
+      else if (u2) castAbility({ id, target: u2.id });
+      else S.mode = null;
+      select([]);
+      return;
+    }
     if (S.mode === "face" && S.sel.length) {
       order(selUnits().filter(own).map((u2) => u2.id), (u2) => ({ type: "face", a: Math.atan2(p.y - u2.y, p.x - u2.x) }));
       S.mode = null;
@@ -4229,6 +4484,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     while (S.evIdx < b.events.length) {
       const e = b.events[S.evIdx++];
       if (e.key === "end" || e.kind === "fx") continue;
+      if (e.key === "ability") {
+        if (e.side === engine_default.P) toast(content_default.abilities[e.id].name, "legend");
+        continue;
+      }
       if (e.kind !== "info" || e.key === "contact") toast(e.text, e.kind);
       if (!S.tutorial && DISPATCH_KEYS[e.key]) showDispatch(DISPATCH_KEYS[e.key]);
     }
@@ -4280,7 +4539,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       const b = S.b;
       if (!S.tutorial) {
         markFought(b.scenario, b.over.win);
-        S.lastGame = { scenario: b.scenario, setup: b.setup, log: b.log, tick: b.tick, over: b.over, final: engine_default.fingerprint(b), events: b.events.map((e) => ({ tick: e.tick, key: e.key })) };
+        S.lastGame = { scenario: b.scenario, opts: b.opts, setup: b.setup, log: b.log, tick: b.tick, over: b.over, final: engine_default.fingerprint(b), events: b.events.filter((e) => e.kind !== "fx").map((e) => ({ tick: e.tick, key: e.key })) };
         try {
           localStorage.setItem("worldio.last", JSON.stringify(S.lastGame));
         } catch (e) {
@@ -4300,11 +4559,14 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       panelT = now;
       updatePanel();
       updateTop();
+      updateLegend();
     }
     const hint = $("hint");
-    const showHint = S.screen === "battle" && !S.sel.length && !S.tutorial && !FINE;
+    const picking = S.screen === "battle" && S.mode && S.mode.startsWith("ability:");
+    const showHint = picking || S.screen === "battle" && !S.sel.length && !S.tutorial && !FINE;
     hint.style.display = showHint ? "" : "none";
-    if (showHint) hint.textContent = S.paused ? "Paused · tap a unit to look · drag from it to command" : "Tap a unit to look · drag from it to command";
+    if (picking) hint.textContent = content_default.abilities[S.mode.slice(8)].pick + " · " + content_default.abilities[S.mode.slice(8)].name;
+    else if (showHint) hint.textContent = S.paused ? "Paused · tap a unit to look · drag from it to command" : "Tap a unit to look · drag from it to command";
     if (["battle", "deploy", "replay"].includes(S.screen)) draw();
     requestAnimationFrame(frame);
   }
@@ -4321,9 +4583,12 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   if (window.visualViewport) window.visualViewport.addEventListener("resize", refit);
   if ("ResizeObserver" in window) new ResizeObserver(refit).observe($("field"));
   resize();
+  var PREVIEW_YOU = { name: "The prince", age: 18, year: "338 BC" };
   var preview = new URLSearchParams(location.search).get("play");
-  if (preview && engine_default.SCENARIOS[preview] && content_default.battles[preview]) startDeploy(null, preview);
-  else go("menu");
+  if (preview && engine_default.SCENARIOS[preview] && content_default.battles[preview] && content_default.battles[preview].mythical) {
+    prepare(preview, PREVIEW_YOU, { doctrines: ["hammer", "oblique"], abilities: Object.keys(engine_default.ABILITIES) });
+    go("prebattle");
+  } else go("menu");
   requestAnimationFrame(frame);
   installHook();
 })();

@@ -80,8 +80,9 @@ export function draw() {
   for (const u of U) {
     if (u.type === 'general') continue;
     if (!canSee(u)) continue;
-    Render.drawSoldiers(ctx, u, { ghost: u.hidden && u.side === E.P }); if (u.state !== 'dead') drawn.add(u.id);
-    if (u.hidden && u.state !== 'dead') label('hidden', u.x, u.y - u.d / 2 - 6, '#0F2D57', true);
+    const hid = u.side === E.P && (u.hidden || (b && b.effects.length && E.concealed(b, u)));
+    Render.drawSoldiers(ctx, u, { ghost: hid }); if (u.state !== 'dead') drawn.add(u.id);
+    if (hid && u.state !== 'dead') label('hidden', u.x, u.y - u.d / 2 - 6, '#0F2D57', true);
   }
   // clashes
   if (b) {
@@ -97,6 +98,16 @@ export function draw() {
   }
   for (const u of U) if (u.type === 'general' && u.state !== 'dead' && canSee(u)) { Render.drawGeneral(ctx, u, { glow: !!(b && u.order && u.order.type === 'rally') }); drawn.add(u.id); }
   for (const r of rallyWaves()) Render.drawRallyWave(ctx, r);
+  // legend abilities at work: mist over its circle, gold around a blessed unit, the enemy's intentions under the Eye of Zeus
+  if (b) for (const e of b.effects) {
+    if (E.ABILITIES[e.id].mods.mist) Render.drawMist(ctx, e, b.t * 0.8);
+    else if (e.unit) { const u = byId(e.unit); if (u && u.state !== 'dead') Render.drawBlessing(ctx, u, e.id); }
+    else if (E.ABILITIES[e.id].mods.reveal && e.side === E.P) for (const u of U) {
+      const pts = u.side === E.R && u.state === 'ok' ? orderTarget(b, u, u.order) : null; if (!pts) continue;
+      ctx.strokeStyle = 'rgba(122,46,12,0.7)'; ctx.lineWidth = 1.4; ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(u.x, u.y); for (const [x, y] of pts) ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
   for (const v of volleysInFlight()) if (canSee(byId(v.from)) || canSee(byId(v.to))) Render.drawVolley(ctx, v);
   if (S.scn === 'trasimene') mist(b);
   // selection + labels

@@ -1,6 +1,8 @@
 // Sending orders: every order goes through ENGINE.issueOrder so it is logged for replays.
 import E from '../engine.js';
-import { $, S, esc, byId, own, hit, ground } from './state.js';
+import C from '../content.js';
+import Render from '../render.js';
+import { $, S, esc, byId, own, hit, ground, scenario } from './state.js';
 import { lessonEvent } from './tutorial.js';
 
 /** An order in words. Missile troops with something left to throw "shoot at" rather than charge. */
@@ -50,6 +52,15 @@ export function recall() {
   let any = false;
   for (const id of last.ids) { const u = byId(id); if (u && u.pending.length && E.issueOrder(S.b, id, { type: 'recall' })) any = true; }
   if (any) toast('Messenger recalled', 'info');
+}
+/** Casts a legend ability: an order from your general, logged like any other. After Oracle's
+ *  Foresight the battle has been rebuilt ten seconds back, so the screen follows it. */
+export function castAbility(o) {
+  const b = S.b; S.mode = null; S.panelSig = '';
+  if (!b || S.screen !== 'battle') return false;
+  if (!E.issueOrder(b, scenario().player, { type: 'ability', ...o })) { const p = C.abilities[o.id].pick; if (p) toast(p, 'info'); return false; }
+  if (E.ABILITIES[o.id].rewind) { S.units = b.units; S.evIdx = Math.max(0, b.events.length - 1); S.lastOrder = null; Render.reset(); S.sel = []; }
+  return true;
 }
 export function toast(text, kind) {
   const el = document.createElement('div'); el.className = 'toast ' + (kind || ''); el.textContent = text;

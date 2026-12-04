@@ -11,6 +11,8 @@ import { renderScreen } from './screens.js';
 import { lessonEvent, nextLesson, renderLesson } from './tutorial.js';
 import { openReplay, takeCommand } from './replay.js';
 import { markRead, finishDebrief, canFight } from './library.js';
+import { pickDoctrine, toggleAbility } from './prebattle.js';
+import { castAbility } from './orders.js';
 
 export function act(a, el) {
   const ids = selUnits().filter(own).map((u) => u.id);
@@ -66,7 +68,17 @@ export function act(a, el) {
     case 'endTab': S.endTab = el.dataset.k; S.debriefIdx = 0; renderScreen(); break;
     case 'watchReplay': openReplay(S.lastGame); break;
     case 'replayLast': openReplay(S.lastGame); break;
-    case 'playAgain': startDeploy(S.scn === 'cannae' ? S.formation : null); break;
+    case 'playAgain': if (C.battles[S.scn].mythical && S.pre) go('prebattle'); else startDeploy(S.scn === 'cannae' ? S.formation : null); break;
+    case 'preDoctrine': pickDoctrine(el.dataset.k); renderScreen(); break;
+    case 'preAbility': toggleAbility(el.dataset.k); renderScreen(); break;
+    case 'preGo': if (S.pre.picks.length === 2) startDeploy(null, S.pre.scn, { name: S.pre.you.name, legend: S.pre.picks.slice(), doctrine: S.pre.doctrine }); break;
+    case 'ability': { // fire at once, or pick a unit or a place for it first
+      const id = el.dataset.k, A = E.ABILITIES[id];
+      if (A.target === 'none') castAbility({ id });
+      else if (A.target === 'area' || !selUnits().filter(own).length) { S.mode = S.mode === 'ability:' + id ? null : 'ability:' + id; S.panelSig = ''; }
+      else castAbility({ id, target: selUnits().filter(own)[0].id });
+      break;
+    }
     case 'closeReplay': S.replay = null; go('menu'); break;
     case 'rPlay': S.replay.playing = !S.replay.playing; break;
     case 'rSpeed': S.replay.speed = S.replay.speed === 1 ? 2 : S.replay.speed === 2 ? 4 : 1; $('rSpeed').textContent = S.replay.speed + '×'; break;

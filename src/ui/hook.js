@@ -32,6 +32,9 @@ export function installHook() {
         events: b ? b.events.map((e) => e.key || e.text) : [],
         replay: S.replay ? { tick: S.replay.rb.tick, total: S.replay.game.tick, playing: S.replay.playing } : null,
         hasLastGame: !!S.lastGame,
+        legend: b && b.legend ? { ids: b.legend.ids.slice(), used: Object.keys(b.legend.used) } : null,
+        effects: b ? b.effects.map((e) => ({ id: e.id, unit: e.unit, left: e.until - b.tick })) : [],
+        pre: S.pre ? { scn: S.pre.scn, doctrine: S.pre.doctrine, picks: S.pre.picks.slice() } : null,
         panel: document.getElementById('panel').innerText, top: document.getElementById('top').innerText,
       };
     },
@@ -48,7 +51,7 @@ export function installHook() {
     /** True when re-simulating the live battle from its setup and order log lands on the same state. */
     replayMatches() {
       const b = S.b; if (!b) return null;
-      return E.fingerprint(E.simulate(b.setup, b.log, b.tick, { scenario: b.scenario })) === E.fingerprint(b);
+      return E.fingerprint(E.simulate(b.setup, b.log, b.tick, b.opts)) === E.fingerprint(b);
     },
     /** Advance the live battle by n ticks right now (pause first so the frame loop doesn't also step). */
     advance(n) {

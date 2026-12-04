@@ -36,7 +36,12 @@ export function setPanelOpen() {
 }
 export function select(ids) { S.sel = ids; S.mode = null; setPanelOpen(); S.panelSig = ''; }
 
-function freshUnits(formation) { const u = E.SCENARIOS[S.scn].setup(); if (formation && S.scn === 'cannae') E.applyFormation(u, formation); Render.reset(); return u; }
+/** The armies at the start of a deployment: a Mythical battle deploys by your doctrine, Cannae by its preset. */
+function freshUnits(formation) {
+  const u = E.SCENARIOS[S.scn].setup(S.myth || undefined);
+  if (S.myth) E.applyFormation(u, S.myth.doctrine); else if (formation && S.scn === 'cannae') E.applyFormation(u, formation);
+  Render.reset(); return u;
+}
 
 export function go(screen) {
   S.prev = S.screen; S.screen = screen; S.topSig = ''; S.panelSig = '';
@@ -44,25 +49,26 @@ export function go(screen) {
   $('timeline').style.display = screen === 'replay' ? '' : 'none';
   // toasts and the last messenger belong to the screen that raised them
   $('dispatch').innerHTML = ''; $('lesson').innerHTML = ''; $('toasts').innerHTML = ''; S.lastOrder = null;
-  if (['menu', 'campaign', 'captains', 'chapter', 'debrief', 'end', 'formations'].includes(screen)) renderScreen();
+  if (['menu', 'campaign', 'captains', 'chapter', 'debrief', 'end', 'formations', 'prebattle'].includes(screen)) renderScreen();
   setPanelOpen(); renderTop();
   if (screen === 'battle' && S.tutorial) renderLesson();
 }
-/** Deploys the current battle (or `scn`). The formation presets exist only for Cannae. */
-export function startDeploy(formation, scn) {
+/** Deploys the current battle (or `scn`). The formation presets exist only for Cannae. A Mythical
+ *  battle passes `myth`: your general's name, your legend abilities and your doctrine. */
+export function startDeploy(formation, scn, myth) {
   if (scn) S.scn = scn;
   ensureTerrain();
-  S.tutorial = null; S.b = null; S.formation = formation || S.formation || 'line';
+  S.tutorial = null; S.b = null; S.myth = myth || null; S.formation = formation || S.formation || 'line';
   S.units = freshUnits(S.formation); S.sel = []; S.dSeen = new Set(); go('deploy');
 }
 export function startBattle() {
-  S.b = E.newBattle(S.units, { scenario: S.scn, aiOff: !!(S.tutorial && !C.lessons[S.tutorial.i].live) });
+  S.b = E.newBattle(S.units, { scenario: S.scn, aiOff: !!(S.tutorial && !C.lessons[S.tutorial.i].live), ...(S.myth ? { name: S.myth.name, legend: S.myth.legend } : {}) });
   S.units = S.b.units; S.sel = []; S.paused = !S.tutorial; S.speed = 1; S.evIdx = 0; S.dSeen = new Set();
   go('battle');
   if (!S.tutorial) showDispatch('start');
 }
 export function startTutorial() {
-  S.scn = 'cannae'; ensureTerrain();
+  S.scn = 'cannae'; S.myth = null; ensureTerrain();
   S.tutorial = { i: 0, done: false }; S.units = freshUnits('crescent');
   startBattle(); S.paused = false;
 }

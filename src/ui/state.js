@@ -17,7 +17,7 @@ export const S = {
   tutorial: null, hideDispatch: false, dispatch: null, dSeen: new Set(), formation: 'line',
   replay: null, lastGame: null, endTab: 'yours', drag: null, mouse: { x: 0, y: 0 },
   lastOrder: null, panelSig: '', topSig: '', quitAsk: false, fKey: null, fReturn: null,
-  scn: 'cannae', progress: null, libSel: null, libShelf: 'campaign', chapterIdx: 0, chapterAnswer: null, debriefIdx: 0, practice: false, justOpened: null,
+  myth: null, pre: null, scn: 'cannae', progress: null, libSel: null, libShelf: 'campaign', chapterIdx: 0, chapterAnswer: null, debriefIdx: 0, practice: false, justOpened: null,
 };
 try { const g = localStorage.getItem('worldio.last'); if (g) S.lastGame = JSON.parse(g); } catch (e) { /* storage unavailable */ }
 

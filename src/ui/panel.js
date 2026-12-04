@@ -1,6 +1,7 @@
 // The side panel: deployment advice, the big unit card, Rally to the Standard.
 import E from '../engine.js';
 import Render from '../render.js';
+import C from '../content.js';
 import { $, S, FINE, esc, fmt, selUnits, own, ground, battleText } from './state.js';
 import { describe } from './orders.js';
 
@@ -56,6 +57,8 @@ function panelHTML() {
       ${cannae ? `<div class="kicker sec">FORMATION</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">${E.PRESETS.map((k) => `<button class="sm ${S.formation === k ? 'on' : ''}" data-act="formation" data-k="${k}">${esc(E.FORMATIONS[k].name)}</button>`).join('')}</div>
       <button class="sm" style="width:100%;margin-top:6px" data-act="formations">Formations guide</button>` : ''}
+      ${S.myth ? `<div class="kicker sec">DOCTRINE</div><div style="font-size:12.5px;font-weight:600;margin-top:3px">${esc(E.FORMATIONS[S.myth.doctrine].name)}</div>
+      <div class="kicker sec">LEGEND</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${S.myth.legend.map((id) => `<span class="pill" style="background:#1C1B19;color:#E8C47A">${esc(C.abilities[id].name)}</span>`).join('')}</div>` : ''}
       <div class="muted sec">${esc(battleText().deployTip)}</div>
       <button class="dark begin" data-act="begin">Begin battle</button>`;
   }
@@ -82,6 +85,7 @@ function panelHTML() {
       <div class="sec" style="font-size:12px">Safety ${Math.max(0, Math.round(u.hp))}% · ${u.hp < 75 ? 'in danger!' : 'well guarded'}</div>
       <div class="status" style="background:#E4ECF6;color:#0F2D57">Troops near him hold far longer. Orders travel by messenger from wherever he stands.</div>
       <div class="sec muted">Rally to the Standard: ${ready ? 'ready' : 'recharging · ' + cd + 's'}. Select a wavering unit to use it.</div>
+      ${b.legend ? `<div class="sec muted">Legend: ${b.legend.ids.map((id) => esc(C.abilities[id].name) + ' · ' + (b.effects.some((e) => e.id === id) ? 'at work' : b.legend.used[id] ? 'spent' : 'ready')).join('; ')}</div>` : ''}
       <div class="sec muted">${esc(describe(u.order, b, u))}</div>`;
   }
   const lost = u.maxMen - u.men, trend = u.moraleHist.length ? u.morale - u.moraleHist[0] : 0;
@@ -96,13 +100,23 @@ function panelHTML() {
     <div class="sec" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div><div style="display:flex;justify-content:space-between;font-size:11px"><span class="muted">Morale</span><b style="color:${u.morale > 70 ? '#1F4E8C' : '#9A4A12'}">${moraleWord(u)}${arrow}</b></div><div class="bar2"><div style="width:${Math.max(0, u.morale)}%;background:${u.morale > 70 ? '#1F4E8C' : u.morale > 40 ? '#D98A3D' : '#C2551F'}"></div></div></div>
       <div><div style="display:flex;justify-content:space-between;font-size:11px"><span class="muted">Fatigue</span><b>${fatigueWord(u)}</b></div><div class="bar2"><div style="width:${u.fatigue}%;background:#8A8273"></div></div></div></div>
-    ${E.TYPES[u.type].ranged ? ammoHTML(u) : ''}
+    ${E.TYPES[u.type].ranged ? ammoHTML(u) : ''}${b.effects.length ? effectsHTML(u, b) : ''}
     <div class="status" style="background:${eng ? '#F6E3D8' : '#EFE9DC'};color:${eng ? '#5C2408' : '#3B3830'}">${eng ? '<b>Engaged ' + (u.attackedFrom || []).join(' & ') + '.</b> ' : ''}${esc(story(u, b))}</div>
     <div class="sec muted">${pend ? `Order: ${esc(describe(pend.order, b, u))} · arrives in ${((pend.at - b.tick) / 30).toFixed(1)}s <a href="#" data-act="recallUnit" data-id="${u.id}">Recall</a>` : 'Order: ' + esc(describe(u.order, b, u))}</div>
-    ${u.state === 'ok' ? `<div class="btns"><button data-act="hold">Hold</button><button data-act="face" class="${S.mode === 'face' ? 'on' : ''}">Face…</button><button data-act="withdraw">Fall back</button></div>` : ''}
+    ${u.state === 'ok' ? `<div class="btns"><button data-act="hold">Hold</button><button data-act="face" class="${S.mode === 'face' ? 'on' : ''}">Face…</button><button data-act="withdraw">Fall back</button></div>${b.legend ? unitLegendHTML(u, b) : ''}` : ''}
     ${canRally && u.state !== 'dead' ? `<div class="rally"><div style="font-family:Cinzel,serif;font-size:14px">Rally to the Standard</div>
       <div class="rtext" style="font-size:11px;line-height:1.4;color:#CFC6B4;margin-top:3px">${esc(h.name)} rides into their ranks. Morale surges; a rout can be stopped. He's exposed while there.</div>
       <button data-act="rally" ${ready ? '' : 'disabled'}>${ready ? 'Rally them' : 'Recharging · ' + cd + 's'}</button></div>` : ''}`;
+}
+/** Legend effects acting on this unit now, with the seconds they have left. */
+function effectsHTML(u, b) {
+  const on = b.effects.filter((e) => e.side === u.side && !E.ABILITIES[e.id].mods.reveal && (e.unit ? e.unit === u.id : !e.r || Math.hypot(u.x - e.x, u.y - e.y) < e.r));
+  return on.length ? `<div class="sec" style="display:flex;gap:6px;flex-wrap:wrap">${on.map((e) => `<span class="pill" style="background:#1C1B19;color:#E8C47A">${esc(C.abilities[e.id].name)} · ${Math.ceil((e.until - b.tick) / 30)}s</span>`).join('')}</div>` : '';
+}
+/** Equipped abilities that act on one unit and could act on this one. */
+function unitLegendHTML(u, b) {
+  const ids = b.legend.ids.filter((id) => !b.legend.used[id] && (E.ABILITIES[id].target === 'own' || (E.ABILITIES[id].target === 'ownInf' && E.isInf(u))));
+  return ids.length ? `<div class="btns lgrow" style="grid-template-columns:repeat(${ids.length},minmax(0,1fr))">${ids.map((id) => `<button class="lgu" data-act="ability" data-k="${id}">${esc(C.abilities[id].name)}</button>`).join('')}</div>` : '';
 }
 /** Volleys left, as a bar of the same family as morale and fatigue. */
 function ammoHTML(u) {

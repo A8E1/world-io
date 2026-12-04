@@ -41,3 +41,14 @@ test('every battle uses known troop types and kinds of ground', () => {
     if (sc.setup().some((u) => E.TYPES[u.type].ranged)) assert.ok(sc.T.missiles, `${id} has missile troops, so its ground must say so`);
   }
 });
+
+test('a formation never stacks two of your units on each other (Cannae and Chaeronea)', () => {
+  for (const id of ['cannae', 'chaeronea']) for (const key of Object.keys(E.FORMATIONS)) {
+    const U = E.SCENARIOS[id].setup().filter((u) => u.side === E.P && u.type !== 'general');
+    E.applyFormation(U, key);
+    for (let i = 0; i < U.length; i++) for (let j = i + 1; j < U.length; j++) {
+      const a = U[i], c = U[j];
+      assert.ok(Math.abs(a.x - c.x) >= (a.w + c.w) / 2 || Math.abs(a.y - c.y) >= (a.d + c.d) / 2, `${id} ${key}: ${a.id} overlaps ${c.id}`);
+    }
+  }
+});

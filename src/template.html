@@ -54,7 +54,7 @@ button:disabled{opacity:.4;cursor:default}
 .rally button{width:100%;margin-top:8px;background:#C9A27A;border:none;color:#1C1B19;font-weight:600}
 #toasts{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-end;z-index:5;max-width:60%}
 .toast{padding:7px 12px;border-radius:8px;background:#1C1B19;color:#FBF9F4;font-size:12px;transition:opacity .4s;display:flex;gap:10px;align-items:center}
-.toast.good{background:#0F2D57}.toast.bad{background:#7A2E0C}
+.toast.good{background:#0F2D57}.toast.bad{background:#7A2E0C}.toast.legend{background:#1C1B19;color:#F3E3C8;border:1px solid #D9A441;font-family:Cinzel,serif;letter-spacing:.04em}
 .toast button{min-height:28px;padding:0 10px;font-size:12px;background:#FBF9F4;color:#0F2D57;border:none;font-weight:600}
 #dispatch{position:absolute;left:10px;top:10px;width:min(340px,48%);z-index:4}
 #dispatch.low{top:auto;bottom:calc(44px + var(--sab))}#dispatch.right{left:auto;right:10px}
@@ -112,6 +112,33 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
 .opt{text-align:left;padding:8px 12px;line-height:1.35;min-height:44px;height:auto}
 .opt.right{border:2px solid #2E6B3A;background:#E6F0E6}.opt.wrong{border:2px solid #9A4A12;background:#F6E3D8}
 .chap{max-width:760px}
+/* legend abilities in battle */
+#legend{position:absolute;left:10px;bottom:calc(10px + var(--sab));display:flex;gap:8px;z-index:4}
+.lgb{display:flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 10px 0 9px;border-radius:22px;background:#1C1B19;color:#E8C47A;border:2px solid #D9A441;font-size:11px}
+.lgb .lgn{color:#F3E3C8;font-weight:600}.lgb .lgs{color:#CFC6B4;font-variant-numeric:tabular-nums}
+.lgb.live{background:#D9A441;color:#1C1B19}.lgb.live .lgs,.lgb.live .lgn{color:#1C1B19}
+.lgb.on{box-shadow:0 0 0 3px rgba(217,164,65,.45)}
+.lgb:disabled{opacity:.45}
+#panel .btns .lgu{border:2px solid #D9A441;background:#1C1B19;color:#F3E3C8;font-weight:600;font-size:11px}
+@media (max-height:360px){#panel .lgrow{display:none}} /* Safari with its bars: the corner buttons still cast them */
+/* before a Mythical battle (M6) */
+.pre{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;max-width:1000px;margin:0 auto;padding:18px 28px calc(18px + var(--sab))}
+.pleft,.pright{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ptitle{font-family:Cinzel,serif;font-size:24px;line-height:1}
+.psmall{font-size:11.5px;line-height:1.55;color:#3B3830}
+.pcard{padding:8px 10px;border-radius:9px;background:#FBF9F4}
+.pstakes{padding:8px 10px;border-radius:9px;background:#1C1B19;color:#F3EFE6}.pstakes .kicker{color:#D9A441}
+.ptext{font-size:11.5px;line-height:1.45;margin-top:2px}
+.pdocs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pdoc,.pab{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:7px 9px;height:auto;min-height:56px;border-radius:9px;border:1px solid #CFC6B4;background:#EFE7D3;color:#1C1B19}
+.pdoc .nm,.pab .nm{font-size:12.5px;font-weight:600}.pdoc .nt,.pab .nt{font-size:10.5px;line-height:1.35;color:#55524A}.pab .ct{font-size:10px;line-height:1.3;color:#7A4E14}
+.pdoc.on{border:2px solid #1F4E8C;background:#FBF9F4}
+.pab.on{border:2px solid #D9A441;background:#1C1B19;color:#F3E3C8}.pab.on .nt{color:#CFC6B4}.pab.on .ct{color:#E8C47A}
+.pdoc:disabled,.pab:disabled{opacity:.5}
+.pfoot{display:flex;align-items:center;gap:12px;margin-top:4px;position:sticky;bottom:0;padding:6px 0 calc(6px + var(--sab));background:linear-gradient(rgba(226,215,181,0),#E2D7B5 30%)}.pfoot button{min-height:44px;border-radius:22px;padding:0 20px;background:#1F4E8C}
+@media (max-width:720px){.pre{grid-template-columns:200px minmax(0,1fr);gap:12px;padding:12px 14px 0}.pab .ct{display:none}}
+@media (max-height:460px){.pre{padding-top:12px;padding-bottom:0}.ptitle{font-size:21px}.pab,.pdoc{padding:6px 8px;min-height:48px}.pab .nt,.pdoc .nt{font-size:10px}.pab .ct{font-size:9.5px}}
 #rotate{display:none;position:fixed;inset:0;z-index:50;background:#F3EFE6;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:15px}
 @media (orientation:portrait) and (max-width:700px){#rotate{display:flex}}
 </style>
@@ -121,7 +148,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
 <div id="app">
   <div id="top" class="bar"></div>
   <div id="main">
-    <div id="field"><canvas id="cv"></canvas><div id="dispatch"></div><div id="toasts"></div><div id="hint"></div><div id="lesson"></div><div id="timeline" style="display:none"></div></div>
+    <div id="field"><canvas id="cv"></canvas><div id="dispatch"></div><div id="toasts"></div><div id="hint"></div><div id="legend"></div><div id="lesson"></div><div id="timeline" style="display:none"></div></div>
     <aside id="panel"></aside>
   </div>
 </div>

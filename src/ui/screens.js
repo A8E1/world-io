@@ -4,6 +4,7 @@ import C from '../content.js';
 import Render from '../render.js';
 import { $, S, FINE, esc, fmt, clock } from './state.js';
 import { campaignHTML, captainsHTML, chapterHTML, debriefHTML } from './library.js';
+import { prebattleHTML } from './prebattle.js';
 
 export function renderScreen() {
   const el = $('screen'), sc = S.screen;
@@ -36,6 +37,8 @@ export function renderScreen() {
     h = endHTML();
   } else if (sc === 'formations') {
     h = formationsHTML();
+  } else if (sc === 'prebattle') {
+    h = prebattleHTML(); cls = 'light lib';
   }
   el.className = 'screen show ' + cls; el.innerHTML = h;
 }

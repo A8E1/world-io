@@ -6,6 +6,7 @@ import { expect, ROOT } from './harness.mjs';
 import { join } from 'node:path';
 
 const golden = JSON.parse(readFileSync(join(ROOT, 'test/fixtures/golden.json'), 'utf8'));
+const ABILITY_IDS = Object.keys(E.ABILITIES);
 const battlesGolden = JSON.parse(readFileSync(join(ROOT, 'test/fixtures/battles.json'), 'utf8'));
 
 /** Starts a paused battle from deployment with the given formation. */
@@ -177,6 +178,15 @@ export const scenarios = {
       await g.press('watchReplay'); await g.waitFor((st) => st.screen === 'replay', 'the replay'); await check('replay');
       await g.call('go', 'menu'); await g.press('tutorial'); await check('tutorial');
       await g.call('go', 'formations'); await check('formations');
+      // a Mythical battle: the pre-battle choices, the legend buttons, and a unit card with its ability buttons
+      await g.page.goto(new URL('?play=chaeronea', g.page.url()).href); await g.page.waitForFunction(() => !!window.__worldio);
+      await g.waitFor((st) => st.screen === 'prebattle', 'the pre-battle screen'); await check('prebattle');
+      const goBox = await g.page.locator('[data-act="preGo"]').boundingBox();
+      if (goBox.y + goBox.height > g.page.viewportSize().height - g.safe.bottom + 0.5) problems.push('prebattle: the march button is below the screen');
+      await g.press('preAbility', ABILITY_IDS.indexOf('sandals')); await g.press('preAbility', ABILITY_IDS.indexOf('shield')); await g.press('preGo');
+      await g.waitFor((st) => st.screen === 'deploy', 'deployment'); await check('chaeronea-legend-deploy');
+      await g.press('begin'); await g.waitFor((st) => st.screen === 'battle', 'battle'); await g.press('closeDispatch'); await check('chaeronea-legend-battle');
+      await g.tapAt(await g.screenOf('phalanxC')); await g.page.waitForTimeout(250); await check('chaeronea-legend-unit-panel');
       expect(problems.length === 0, problems.join('\n'));
     },
   },
@@ -307,10 +317,12 @@ export const scenarios = {
 
   'chaeronea-preview-plays': {
     devices: ['phone', 'mac', 'iphone11'],
-    about: 'The ?play=chaeronea preview deploys Chaeronea (not on the menu); missile troops show ammunition and their arc, both sides shoot, the battle replays exactly, and the debrief is sourced.',
+    about: 'The ?play=chaeronea preview (not on the menu) leads through the pre-battle screen to Chaeronea; missile troops show ammunition and their arc, both sides shoot, the battle replays exactly, and the debrief is sourced.',
     async run(g) {
       await g.page.goto(new URL('?play=chaeronea', g.page.url()).href);
       await g.page.waitForFunction(() => !!window.__worldio);
+      await g.waitFor((st) => st.screen === 'prebattle', 'the pre-battle screen');
+      await g.press('preAbility', 0); await g.press('preAbility', 1); await g.press('preGo');
       await g.waitFor((st) => st.screen === 'deploy' && st.scenario === 'chaeronea', 'the Chaeronea deployment');
       await g.page.waitForTimeout(250); // the panel re-renders every 150 ms
       let s = await g.state();
@@ -341,6 +353,8 @@ export const scenarios = {
       expect(!/Chaeronea/i.test(menu), 'Chaeronea is not on the menu yet');
       await g.page.goto(new URL('?play=chaeronea', g.page.url()).href);
       await g.page.waitForFunction(() => !!window.__worldio);
+      await g.waitFor((st) => st.screen === 'prebattle', 'the pre-battle screen again');
+      await g.press('preAbility', 0); await g.press('preAbility', 1); await g.press('preGo');
       await g.waitFor((st) => st.screen === 'deploy', 'the deployment again');
       await g.press('begin'); await g.waitFor((st) => st.screen === 'battle', 'battle');
       await g.call('advance', 60000); // left alone, your army is ground down in about 25 minutes
@@ -349,6 +363,64 @@ export const scenarios = {
       const text = await g.page.locator('#screen').innerText();
       expect(/PLUTARCH, ALEXANDER 9\.2/.test(text), 'the debrief credits the legend to Plutarch');
       await g.shot('debrief');
+    },
+  },
+
+  'prebattle-and-abilities': {
+    devices: ['phone', 'mac', 'iphone11'],
+    about: 'Before Chaeronea: a doctrine and exactly two legend abilities; the army deploys by the doctrine; in battle the abilities fire from their buttons and from the unit card, Oracle rewinds, and the live battle still equals its replay.',
+    async run(g) {
+      const open = async () => { await g.page.goto(new URL('?play=chaeronea', g.page.url()).href); await g.page.waitForFunction(() => !!window.__worldio); return g.waitFor((st) => st.screen === 'prebattle', 'the pre-battle screen'); };
+      const pick = (id) => g.press('preAbility', ABILITY_IDS.indexOf(id));
+      let s = await open();
+      expect(s.pre.doctrine === 'hammer', `Hammer and anvil is chosen first (${s.pre.doctrine})`);
+      expect(await g.page.locator('[data-act="preDoctrine"][data-k="crescent"]').isDisabled(), 'the Crescent is locked until it is earned');
+      expect(await g.page.locator('[data-act="preGo"]').isDisabled(), 'you cannot march before choosing two abilities');
+      await pick('wings'); await pick('eye'); await pick('sandals');
+      s = await g.state();
+      expect(JSON.stringify(s.pre.picks) === '["eye","sandals"]', `a third choice lets go of the first (${s.pre.picks})`);
+      await g.press('preDoctrine', 1);
+      expect((await g.state()).pre.doctrine === 'oblique', 'the Oblique order is chosen');
+      await g.shot('prebattle');
+      expect((await g.fitProblems('pre-battle')).length === 0, (await g.fitProblems('pre-battle')).join('\n'));
+      await g.press('preGo');
+      await g.waitFor((st) => st.screen === 'deploy', 'the deployment');
+      const comp = await g.unit('companions');
+      expect(comp.x === E.FORMATIONS.oblique.pos.horseL[0] && comp.y === E.FORMATIONS.oblique.pos.horseL[1], `the army deploys by the doctrine (Companions at ${comp.x},${comp.y})`);
+      await g.page.waitForTimeout(200);
+      expect(/Oblique order/.test((await g.state()).panel) && /Sandals of Hermes/.test((await g.state()).panel), 'the deployment panel names the doctrine and the legend');
+      await g.press('begin'); await g.waitFor((st) => st.screen === 'battle', 'the battle'); await g.press('closeDispatch');
+      expect((await g.page.locator('[data-act="ability"]').count()) === 2, 'two ability buttons on the field');
+      expect((await g.coveredUnits()).length === 0, `the ability buttons hide none of your units: ${await g.coveredUnits()}`);
+      await g.press('ability', 0); // Eye of Zeus: at once
+      s = await g.state();
+      expect(s.effects.some((e) => e.id === 'eye') && s.lastLogged.type === 'ability', 'the Eye of Zeus is cast as a logged order');
+      await g.tapAt(await g.screenOf('phalanxC')); await g.page.waitForTimeout(250);
+      await g.page.locator('#panel [data-act="ability"][data-k="sandals"]').click();
+      s = await g.state();
+      expect(s.effects.some((e) => e.id === 'sandals' && e.unit === 'phalanxC'), 'Sandals of Hermes from the unit card');
+      await g.call('advance', 60); await g.tapAt(await g.screenOf('phalanxC')); await g.page.waitForTimeout(250);
+      expect(/Sandals of Hermes · \d+s/.test((await g.state()).panel), 'the unit card shows the effect and its time left');
+      await g.shot('abilities-at-work');
+      expect(await g.call('replayMatches'), 'the live battle equals the replay of its log');
+      // a second battle: Poseidon's Mist on a place, then Oracle's Foresight
+      s = await open(); await pick('mist'); await pick('oracle'); await g.press('preGo');
+      await g.waitFor((st) => st.screen === 'deploy', 'deployment'); await g.press('begin');
+      await g.waitFor((st) => st.screen === 'battle', 'battle'); await g.press('closeDispatch');
+      await g.press('ability', 0);
+      expect((await g.state()).mode === 'ability:mist', 'the mist waits for a place');
+      const c = await g.unit('companions');
+      await g.tapAt(await g.worldToScreen(c.x, c.y));
+      s = await g.state();
+      expect(s.effects.some((e) => e.id === 'mist') && (await g.unit('companions')).hidden === false, 'the mist has fallen');
+      await g.call('advance', 600);
+      const t0 = (await g.state()).tick;
+      await g.press('ability', 1);
+      s = await g.state();
+      expect(s.tick === t0 - 300 && s.legend.used.includes('oracle'), `Oracle's Foresight turned the battle back ten seconds (${t0} → ${s.tick})`);
+      await g.call('advance', 120);
+      expect(await g.call('replayMatches'), 'after a rewind, the live battle still equals its replay');
+      await g.shot('after-the-oracle');
     },
   },
 

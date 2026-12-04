@@ -9,6 +9,21 @@ export const CONTENT = {
   // Plutarch (Loeb, B. Perrin). Debriefs are shown only after the battle has been fought.
   campaign: ['trebia', 'trasimene', 'cannae', 'zama'],
   captains: ['pharsalus'],
+  // ===== Mythical General: legend abilities and doctrines =====
+  // What each does and what it costs; the numbers live in ENGINE.ABILITIES and ENGINE.FORMATIONS.
+  abilities: {
+    wings: { name: 'Wings of Hermes', does: 'Your orders arrive at once, for 30 seconds.', cost: 'Once a battle: keep it for the moment every second counts.' },
+    eye: { name: 'Eye of Zeus', does: 'See every enemy, hidden ones too, and where each is heading, for 20 seconds.', cost: 'Once: a trap laid after it closes stays hidden.' },
+    sandals: { name: 'Sandals of Hermes', does: 'One unit marches 60% faster for 20 seconds.', cost: 'Then it is exhausted.', pick: 'Tap one of your units' },
+    shield: { name: 'Shield of Athena', does: 'One infantry unit cannot break and takes half the damage in front, for 40 seconds.', cost: 'It cannot move, and its flanks are as open as ever.', pick: 'Tap one of your infantry' },
+    mist: { name: 'Poseidon’s Mist', does: 'Fog where you choose, for 60 seconds: your units inside are hidden from the enemy.', cost: 'Missiles fall short in it, yours too, and an enemy who comes close sees through it.', pick: 'Tap where the mist should fall' },
+    oracle: { name: 'Oracle’s Foresight', does: 'Undo the last ten seconds of the battle.', cost: 'Once. It cannot bring back a fallen general.' },
+  },
+  doctrines: {
+    hammer: { note: 'Phalanx holds; horse strikes the flank' },
+    oblique: { note: 'Refuse one wing, mass on the other' },
+    crescent: { note: 'Centre forward, wings back to close in', unlock: 'Unlock: win outnumbered 2 to 1' },
+  },
   // Great captains not built yet, shown so the shelf has a direction (setup only, never outcomes)
   comingSoon: [
     { name: 'Gaugamela', year: '331 BC', you: 'Alexander', note: 'Pike phalanx and scythed chariots' },
@@ -128,7 +143,10 @@ export const CONTENT = {
     // Mythical General mode, Macedon (not in the library): reached from a life, or ?play=chaeronea
     chaeronea: {
       teaser: 'Athens and Thebes have joined against your father. You are eighteen, and the left wing is yours.', title: 'Chaeronea', short: 'CHAERONEA · 338 BC', year: '338 BC', date: 'August 338 BC', you: 'Philip’s son', against: 'Athens & Thebes',
-      sides: { carthage: 'Macedon', rome: 'The Greeks' }, palette: null, mythical: true,
+      sides: { carthage: 'Macedon', rome: 'The Greeks' }, palette: null, mythical: true, go: 'To the plain',
+      setting: 'Athens and Thebes stand together across the plain, the Cephisus on one side and the town’s heights on the other.',
+      inHistory: { text: 'Philip gave his eighteen-year-old son one wing, with his most experienced generals beside him, and led the other himself.', source: 'DIODORUS 16.86' },
+      stakes: { win: 'Greece follows Macedon', lose: 'wounded, a year lost from your life' },
       chips: [['The Cephisus on your left', 'cool'], ['Pikes against hoplites', 'earth'], ['Slingers on the heights', 'warm']],
       scout: 'The Thebans hold the river end of the Greek line, the <b>Sacred Band</b> at its very edge. The Athenians stand under the town’s heights, with slingers above them. Javelinmen screen the Greek centre.',
       deployTip: 'Drag units anywhere in the blue zone. The grove by the river hides horsemen. Missile troops shoot only when they stand still, with a clear line.',
