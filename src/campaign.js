@@ -93,7 +93,7 @@ export const BATTLES = {
   tyre: { built: true, legend: 40, growth: 0.06, opens: ['gaugamela', 'carthage'], loseCities: [], routes: MARCH },
   gaugamela: { built: true, legend: 60, growth: 0.1, opens: ['persianGate', 'arabia'], loseCities: ['tyre', 'memphis'], routes: MARCH },
   persianGate: { built: true, legend: 40, growth: 0.06, opens: ['jaxartes'], loseCities: ['babylon'], routes: MARCH },
-  jaxartes: { built: false, legend: 40, growth: 0.06, opens: ['hydaspes'], loseCities: ['persepolis'], routes: MARCH },
+  jaxartes: { built: true, legend: 40, growth: 0.06, opens: ['hydaspes'], loseCities: ['persepolis'], routes: MARCH },
   hydaspes: { built: false, legend: 60, growth: 0.08, opens: [], loseCities: ['maracanda'], routes: MARCH },
   rome: { built: false, whatIf: true, legend: 60, growth: 0.1, opens: ['carthage'], loseCities: ['thebes'], routes: MARCH },
   carthage: { built: false, whatIf: true, legend: 60, growth: 0.08, opens: [], loseCities: [], routes: MARCH },

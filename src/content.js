@@ -358,6 +358,38 @@ export const CONTENT = {
       },
     },
 
+    // The Scythians on the Jaxartes: Arrian 4.4 (Mythical General mode; the lancers are invented)
+    jaxartes: {
+      teaser: 'Scythian horsemen on the far bank, at the edge of the empire.', title: 'The Jaxartes', short: 'JAXARTES · 329 BC', year: '329 BC', date: 'Summer 329 BC', you: 'the king of Macedon', against: 'the Scythians',
+      sides: { carthage: 'Macedon', rome: 'Scythians' }, palette: { rome: 'senate' }, mythical: true, go: 'Onto the steppe',
+      setting: 'Open steppe, the river behind you, and horse archers who ride away from anything that charges them. The lancers waiting with their chief are invented for the game.',
+      inHistory: { text: 'The Scythians gathered on the far bank. Alexander had skins made ready to cross on, and his engines shot at the horsemen riding along the bank.', source: 'ARRIAN 4.4' },
+      stakes: { win: 'Sogdiana is yours', lose: 'wounded, a year lost from your life' },
+      chips: [['Horse archers', 'warm'], ['The river behind you', 'cool'], ['Open steppe', 'earth']],
+      unscoutedInLife: ['lancersW', 'lancersE'],
+      scout: 'Horse archers spread across the steppe, with lancers and their chief behind them. They will not stand to be charged, and they have arrows to spare.',
+      grounds: {
+        steady: 'They have gathered on the steppe to meet you.',
+        early: 'A forced march: you are across before most of them have come up. Your men are tired.',
+      },
+      deployTip: 'Horse archers ride away from anything that charges them, and shoot at men your archers do not cover. A volley checks them for a few moments: keep your horsemen close to your archers.',
+      chapter: [],
+      debrief: [
+        { kicker: 'WHAT REALLY HAPPENED', title: 'Riding in circles', body: 'Alexander sent a few squadrons out first. The Scythians rode round them in circles, shooting, and got away with ease. Then he mixed his archers, the Agrianians and other light troops among his horse, and charged.', quote: '“no longer able as before to wheel their cavalry force round in circles”', source: 'ARRIAN 4.4', after: 'Caught at last, the Scythians fled.' },
+        { kicker: 'THE COST', title: 'Bad water', body: 'About a thousand Scythians fell, Satraces, one of their chiefs, among them, and a hundred and fifty were taken. Alexander had drunk bad water and fell ill.', source: 'after ARRIAN 4.4' },
+        { kicker: 'WHY IT MATTERED', title: 'The edge of the world', body: 'The Jaxartes was the empire’s northern frontier. Alexander had founded a city on its bank, and the steppe peoples beyond it now knew what his army could do (Arrian 4.1–4).' },
+      ],
+      dispatches: {
+        start: { title: 'Round in circles', quote: '“riding round them in circles, wounded them”', source: 'ARRIAN 4.4 · the first squadrons across', note: 'In the game: horse archers ride away from anything that charges them, and pick on men your archers do not cover. A volley checks them for a few moments; then your horsemen can catch them.' },
+        contact: { title: 'Light troops among the horse', quote: '“Alexander mixed the archers, the Agrianians, and other light troops”', source: 'ARRIAN 4.4 · with the cavalry' },
+        rear: { title: 'Behind them', text: 'Your horsemen are behind the Scythians. Men who cannot wheel away cannot fight back either.' },
+        romanRout: { title: 'Caught', text: 'Horsemen caught by your cavalry turn and ride for the open steppe.' },
+        ourRout: { title: 'Your men are giving way', text: 'The arrows are telling. Ride to the wavering unit and Rally to the Standard, or bring the archers to cover them.' },
+        rally: { title: 'The king among them', text: 'You ride among them under the arrows. They see you, and they hold.' },
+        danger: { title: 'In the press', text: 'You are in the fighting. If you fall, the army falls with you. Pull back.' },
+      },
+    },
+
     // The fall of Tyre: Arrian 2.16–24 (Mythical General mode; the assault by land is invented)
     tyre: {
       teaser: 'The island city would not let you in. Now its wall is breached.', title: 'Tyre', short: 'TYRE · 332 BC', year: '332 BC', date: 'Summer 332 BC', you: 'the king of Macedon', against: 'Tyre',

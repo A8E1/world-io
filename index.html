@@ -293,7 +293,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     javelins: { label: "Javelin skirmishers", cls: "light", shape: "ring", tone: "light", speed: 14, turn: 2.6, atk: 0.55, resist: 1.3, guard: 2, missile: 0.6, ranged: { range: 42, arc: 0.9, reload: 150, ammo: 5, shot: 2.2, what: "javelins" }, skirmish: 26, tip: "A few javelins thrown close · then away before the spears arrive" },
     // Persia and the rest of the known world
     chariots: { label: "Scythed chariots", cls: "beast", shape: "chevron", tone: "beast", speed: 34, turn: 1.2, atk: 2.2, resist: 2.2, missile: 1.8, tramples: "Runaway chariots", fear: { cav: 1.3, other: 1.3 }, lanes: true, tip: "One terrible charge · javelins kill the drivers, open ranks let them through" },
-    horseArchers: { label: "Horse archers", cls: "cav", shape: "chevron", tone: "light", speed: 36, turn: 3, atk: 0.6, resist: 0.9, missile: 1, ranged: { range: 80, arc: 1.2, reload: 120, ammo: 16, shot: 1, what: "arrows" }, skirmish: 40, tip: "Shoot and ride away · only faster horsemen, or a trap, can catch them" },
+    horseArchers: { label: "Horse archers", cls: "cav", shape: "chevron", tone: "light", speed: 36, turn: 3, atk: 0.6, resist: 1.3, missile: 0.6, ranged: { range: 80, arc: 1.2, reload: 120, ammo: 16, shot: 0.7, what: "arrows" }, skirmish: 40, checked: 8, tip: "Shoot and ride away · arrows and javelins check them, and then horsemen can catch them" },
     camels: { label: "Camel riders", cls: "cav", shape: "triangle", tone: "beast", speed: 26, turn: 2.2, atk: 0.95, resist: 0.9, missile: 1, fear: { cav: 1.8, other: 1 }, tip: "Horses will not face them · slow, and no match for formed foot" },
     persianHorse: { label: "Persian horse", cls: "cav", shape: "triangle", tone: "light", speed: 32, turn: 2.8, atk: 1.05, resist: 0.9, missile: 1.1, tip: "Darts and curved swords · strong from above, outmatched by lances at close quarters" }
   };
@@ -412,7 +412,9 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     riverX: RIVER_X,
     routeMinX: 0,
     routeMaxX: W - 6,
+    minY: 8,
     maxY: H - 8,
+    breaks: 0.22,
     lakeY: 0,
     exitX: 0,
     escapeX: 0,
@@ -786,6 +788,51 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   function gaugamelaSetup(o) {
     return mythSetup(GAUGAMELA_ARMIES, o);
   }
+  var JAXARTES_RIVER = { kind: "stream", x0: -50, x1: W + 50, y0: 386, y1: 440 };
+  var jaxartesGround = (o) => ground(Object.assign({
+    id: "jaxartes",
+    missiles: true,
+    areas: [JAXARTES_RIVER],
+    deploy: { x0: 120, x1: 780, y0: 250, y1: 380 },
+    sight: [250, 270],
+    reveal: 60,
+    minY: -70,
+    // the steppe goes on: their horsemen can ride away over the skyline, where you cannot follow, and come back
+    breaks: 0.55,
+    // nomads do not fight to the last: when the day goes against them, they ride away
+    ai: { rear: [0, -1], holdCav: true, patience: 1e9, wary: true, refill: true },
+    enemyBroke: "The Scythians ride away"
+  }, o));
+  var JAXARTES_T = jaxartesGround({});
+  var JAXARTES_ARMIES = {
+    you: [
+      // Arrian 4.4: the Companions, mercenary horse, archers, Agrianians and the light troops under Balacrus
+      { id: "mercs", role: "horseL", type: "thessalians", name: "Mercenary horse", men: 1200, w: 42, d: 16 },
+      { id: "agrianians", role: "screenL", type: "javelins", name: "Agrianians", men: 1e3, w: 50, d: 10 },
+      { id: "phalanxL", role: "centreL", type: "phalanx", name: "Phalanx (left)", men: 4e3, w: 60, d: 22 },
+      { id: "phalanxR", role: "centreR", type: "phalanx", name: "Phalanx (right)", men: 4e3, w: 60, d: 22 },
+      { id: "archers", role: "screenR", type: "archers", name: "Archers", men: 1e3, w: 46, d: 10 },
+      { id: "archers2", role: "reserve1", type: "archers", name: "Archers under Balacrus", men: 1e3, w: 46, d: 10 },
+      { id: "companionsL", role: "footR", type: "companions", name: "Companions (left)", men: 1200, w: 40, d: 16 },
+      { id: "companionsR", role: "horseR", type: "companions", name: "Companions (right)", men: 1200, w: 40, d: 16 }
+    ],
+    at: { horseL: [200, 320], screenL: [330, 268], centreL: [360, 316], centre: [450, 316], centreR: [540, 316], screenR: [570, 268], footR: [640, 330], flankR: [700, 330], horseR: [720, 330], footL: [260, 340], reserve1: [400, 360], reserve2: [500, 360] },
+    general: [450, 360],
+    enemy: [
+      { id: "archersW", type: "horseArchers", name: "Scythian horse archers (west)", men: 1400, x: 160, y: 140, w: 40, d: 14 },
+      { id: "archersNW", type: "horseArchers", name: "Scythian horse archers", men: 1400, x: 320, y: 110, w: 40, d: 14 },
+      { id: "archersN", type: "horseArchers", name: "Scythian horse archers (centre)", men: 1400, x: 470, y: 100, w: 40, d: 14 },
+      { id: "archersNE", type: "horseArchers", name: "Scythian horse archers (east)", men: 1400, x: 620, y: 110, w: 40, d: 14 },
+      { id: "archersE", type: "horseArchers", name: "Scythian horse archers (far east)", men: 1400, x: 760, y: 140, w: 40, d: 14 },
+      { id: "lancersW", type: "heavyCav", name: "Scythian lancers", men: 1500, x: 300, y: 60, w: 44, d: 16 },
+      { id: "lancersE", type: "heavyCav", name: "Scythian lancers (east)", men: 1500, x: 620, y: 60, w: 44, d: 16 },
+      { id: "satraces", type: "general", name: "Satraces", men: 1, x: 460, y: -50, w: 18, d: 18 }
+    ],
+    shift: { early: -50 }
+  };
+  function jaxartesSetup(o) {
+    return mythSetup(JAXARTES_ARMIES, o);
+  }
   var TYRE_WALL = { kind: "wall", x0: -50, x1: W + 50, y0: 148, y1: 190 };
   var tyreGround = (o) => ground(Object.assign({
     id: "tyre",
@@ -878,6 +925,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     granicus: { id: "granicus", T: GRANICUS_T, grounds: GRANICUS_GROUNDS, setup: granicusSetup, player: "you", enemy: "satraps" },
     issus: { id: "issus", T: ISSUS_T, grounds: { early: issusGround({ areas: [ISSUS_RIVER, { kind: "rough", x0: 800, x1: 900, y0: 150, y1: 420 }] }) }, setup: issusSetup, player: "you", enemy: "darius" },
     gaugamela: { id: "gaugamela", T: GAUGAMELA_T, grounds: { early: GAUGAMELA_T }, setup: gaugamelaSetup, player: "you", enemy: "darius" },
+    jaxartes: { id: "jaxartes", T: JAXARTES_T, grounds: { early: JAXARTES_T }, setup: jaxartesSetup, player: "you", enemy: "satraces" },
     tyre: { id: "tyre", T: TYRE_T, grounds: { early: tyreGround({ areas: [TYRE_BREACH, { kind: "breach", x0: 640, x1: 704, y0: 146, y1: 192 }, TYRE_WALL] }) }, setup: tyreSetup, player: "you", enemy: "azemilcus" },
     persianGate: { id: "persianGate", T: GATE_T, grounds: { early: gateGround({ areas: [...PASS_PATH, { kind: "wall", x0: 300, x1: 370, y0: 150, y1: 190 }, { kind: "wall", x0: 530, x1: 600, y0: 150, y1: 190 }, ...PASS_MOUNTAINS] }) }, setup: gateSetup, player: "you", enemy: "ariobarzanes" }
   };
@@ -1496,7 +1544,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       const cs = contacts.get(u).filter((x) => x.type !== "general" && x.state === "ok");
       const fatMul = 1 - 0.35 * u.fatigue / 100;
       let moved = 0;
-      const flee = T.skirmish && u.state === "ok" && !(u.ammo <= 0 && u.order && u.order.type === "charge") ? skirmishThreat(u, U, cs) : null;
+      const checked = T.checked && u.underFire !== void 0 && b.tick - u.underFire < T.checked * 30;
+      const flee = T.skirmish && u.state === "ok" && !checked && !(u.ammo <= 0 && u.order && u.order.type === "charge") ? skirmishThreat(u, U, cs) : null;
       if (T.skirmish) u.evading = !!flee;
       if (b.effects.length && mod(b, u, "immobile") !== null) {
       } else if (u.state === "routing") {
@@ -1651,7 +1700,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     if (h.state === "dead") b.over = { win: false, reason: `${h.name} has fallen.` };
     else if (cst < 0.28) b.over = { win: false, reason: "Your army has broken." };
     else if (CUR.escapeShare && (b.stats.escaped || 0) > CUR.escapeShare * b.stats.roman0) b.over = { win: false, reason: "Most of the Roman army slipped out of the trap." };
-    else if (rs < 0.22) b.over = { win: true, reason: b.stats.firstRear !== null ? "Encirclement" : CUR.enemyBroke };
+    else if (rs < CUR.breaks) b.over = { win: true, reason: b.stats.firstRear !== null ? "Encirclement" : CUR.enemyBroke };
     if (b.over) say(b, b.over.win ? "Victory!" : "Defeat.", b.over.win ? "good" : "bad", "end");
   }
   function doRally(b, g, target) {
@@ -1703,7 +1752,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     const put = (x, y) => {
       u.x = Math.min(u.state === "routing" ? CUR.routeMaxX : W - 6, Math.max(u.state === "routing" ? CUR.routeMinX : CUR.riverX + 6, x));
       u.y = Math.min(H + 40, Math.max(-40, y));
-      if (u.state !== "routing") u.y = Math.min(CUR.maxY, Math.max(8, u.y));
+      if (u.state !== "routing") u.y = Math.min(CUR.maxY, Math.max(u.side === R ? CUR.minY : 8, u.y));
     };
     put(ox + dx, oy + dy);
     if (CUR.blocks && blocked(u.x, u.y) && !blocked(ox, oy)) {
@@ -1805,18 +1854,26 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       }
       if (TYPES[u.type].ranged) {
         if (u.ammo > 0) {
+          const cover = A.wary ? foes.filter((s) => TYPES[s.type].ranged && s.ammo > 0) : [];
+          const covered = (f) => cover.some((s) => s !== f && dist(s, f) < TYPES[s.type].ranged.range);
+          const others = (f) => A.wary ? U.filter((o) => o !== u && o.side === R && o.order && o.order.type === "charge" && o.order.target === f.id).length * 100 : 0;
           let tgt = null, ts = 1e9;
           for (const f of foes) {
-            const s2 = dist(u, f) - (isCav(f) ? 60 : 0);
+            if (covered(f)) continue;
+            const s2 = dist(u, f) - (isCav(f) ? 60 : 0) + others(f);
             if (s2 < ts) {
               ts = s2;
               tgt = f;
             }
           }
           if (tgt) u.order = { type: "charge", target: tgt.id };
-        } else if (!u.order) {
+          else if (u.order && u.order.type === "charge") u.order = null;
+        } else {
           const g = general(b, R);
-          if (g && alive(g)) u.order = { type: "move", x: Math.round(g.x), y: Math.round(g.y) };
+          if (g && alive(g)) {
+            if (A.refill && dist(u, g) < 90) u.ammo = TYPES[u.type].ranged.ammo;
+            else if (!u.order || A.refill && u.order.type === "charge") u.order = { type: "move", x: Math.round(g.x), y: Math.round(g.y) };
+          }
         }
         continue;
       }
@@ -1950,6 +2007,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         granicus: { base: "#E2DAB4", patches: ["rgba(196,206,150,0.7)", "rgba(222,212,168,0.7)"], grass: "rgba(96,110,62,0.5)", trees: "#7F9468" },
         issus: { base: "#E3D9B2", patches: ["rgba(200,204,150,0.7)", "rgba(226,210,164,0.7)"], grass: "rgba(100,112,66,0.5)", trees: "#7E9266" },
         gaugamela: { base: "#E8D9AE", patches: ["rgba(222,200,150,0.7)", "rgba(214,204,160,0.5)"], grass: "rgba(130,120,74,0.4)", trees: "#A09A6A" },
+        jaxartes: { base: "#E7DDB6", patches: ["rgba(214,206,150,0.6)", "rgba(226,214,170,0.6)"], grass: "rgba(120,118,70,0.5)", trees: "#94A070" },
         tyre: { base: "#E6DABA", patches: ["rgba(214,200,160,0.7)", "rgba(200,204,170,0.5)"], grass: "rgba(110,112,80,0.35)", trees: "#8A9670" },
         persianGate: { base: "#DCD6C2", patches: ["rgba(196,196,176,0.7)", "rgba(214,206,180,0.6)"], grass: "rgba(100,104,84,0.4)", trees: "#6F7F62", snow: true }
       }[id];
@@ -2392,6 +2450,15 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         label2("A M A N U S", 846, 412, "#6E5634", 0);
         trees(760, 60, 5, 12);
         trees(860, 120, 6, 14);
+      }
+      if (id === "jaxartes") {
+        streamAcross("JAXARTES", false);
+        const sky = g.createLinearGradient(0, 0, 0, 40);
+        sky.addColorStop(0, "rgba(196,186,140,0.5)");
+        sky.addColorStop(1, "rgba(196,186,140,0)");
+        g.fillStyle = sky;
+        g.fillRect(0, 0, engine_default.W, 40);
+        label2("S T E P P E", 410, 22, "#6E5634", 0);
       }
       if (id === "tyre") {
         for (let i = 0; i < 70; i++) {
@@ -3473,6 +3540,46 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
           fled: { title: "The Great King flees", text: "His chariot turns away from the fighting. Men who see it go lose heart all along the line." }
         }
       },
+      // The Scythians on the Jaxartes: Arrian 4.4 (Mythical General mode; the lancers are invented)
+      jaxartes: {
+        teaser: "Scythian horsemen on the far bank, at the edge of the empire.",
+        title: "The Jaxartes",
+        short: "JAXARTES · 329 BC",
+        year: "329 BC",
+        date: "Summer 329 BC",
+        you: "the king of Macedon",
+        against: "the Scythians",
+        sides: { carthage: "Macedon", rome: "Scythians" },
+        palette: { rome: "senate" },
+        mythical: true,
+        go: "Onto the steppe",
+        setting: "Open steppe, the river behind you, and horse archers who ride away from anything that charges them. The lancers waiting with their chief are invented for the game.",
+        inHistory: { text: "The Scythians gathered on the far bank. Alexander had skins made ready to cross on, and his engines shot at the horsemen riding along the bank.", source: "ARRIAN 4.4" },
+        stakes: { win: "Sogdiana is yours", lose: "wounded, a year lost from your life" },
+        chips: [["Horse archers", "warm"], ["The river behind you", "cool"], ["Open steppe", "earth"]],
+        unscoutedInLife: ["lancersW", "lancersE"],
+        scout: "Horse archers spread across the steppe, with lancers and their chief behind them. They will not stand to be charged, and they have arrows to spare.",
+        grounds: {
+          steady: "They have gathered on the steppe to meet you.",
+          early: "A forced march: you are across before most of them have come up. Your men are tired."
+        },
+        deployTip: "Horse archers ride away from anything that charges them, and shoot at men your archers do not cover. A volley checks them for a few moments: keep your horsemen close to your archers.",
+        chapter: [],
+        debrief: [
+          { kicker: "WHAT REALLY HAPPENED", title: "Riding in circles", body: "Alexander sent a few squadrons out first. The Scythians rode round them in circles, shooting, and got away with ease. Then he mixed his archers, the Agrianians and other light troops among his horse, and charged.", quote: "“no longer able as before to wheel their cavalry force round in circles”", source: "ARRIAN 4.4", after: "Caught at last, the Scythians fled." },
+          { kicker: "THE COST", title: "Bad water", body: "About a thousand Scythians fell, Satraces, one of their chiefs, among them, and a hundred and fifty were taken. Alexander had drunk bad water and fell ill.", source: "after ARRIAN 4.4" },
+          { kicker: "WHY IT MATTERED", title: "The edge of the world", body: "The Jaxartes was the empire’s northern frontier. Alexander had founded a city on its bank, and the steppe peoples beyond it now knew what his army could do (Arrian 4.1–4)." }
+        ],
+        dispatches: {
+          start: { title: "Round in circles", quote: "“riding round them in circles, wounded them”", source: "ARRIAN 4.4 · the first squadrons across", note: "In the game: horse archers ride away from anything that charges them, and pick on men your archers do not cover. A volley checks them for a few moments; then your horsemen can catch them." },
+          contact: { title: "Light troops among the horse", quote: "“Alexander mixed the archers, the Agrianians, and other light troops”", source: "ARRIAN 4.4 · with the cavalry" },
+          rear: { title: "Behind them", text: "Your horsemen are behind the Scythians. Men who cannot wheel away cannot fight back either." },
+          romanRout: { title: "Caught", text: "Horsemen caught by your cavalry turn and ride for the open steppe." },
+          ourRout: { title: "Your men are giving way", text: "The arrows are telling. Ride to the wavering unit and Rally to the Standard, or bring the archers to cover them." },
+          rally: { title: "The king among them", text: "You ride among them under the arrows. They see you, and they hold." },
+          danger: { title: "In the press", text: "You are in the fighting. If you fall, the army falls with you. Pull back." }
+        }
+      },
       // The fall of Tyre: Arrian 2.16–24 (Mythical General mode; the assault by land is invented)
       tyre: {
         teaser: "The island city would not let you in. Now its wall is breached.",
@@ -4011,7 +4118,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     tyre: { built: true, legend: 40, growth: 0.06, opens: ["gaugamela", "carthage"], loseCities: [], routes: MARCH },
     gaugamela: { built: true, legend: 60, growth: 0.1, opens: ["persianGate", "arabia"], loseCities: ["tyre", "memphis"], routes: MARCH },
     persianGate: { built: true, legend: 40, growth: 0.06, opens: ["jaxartes"], loseCities: ["babylon"], routes: MARCH },
-    jaxartes: { built: false, legend: 40, growth: 0.06, opens: ["hydaspes"], loseCities: ["persepolis"], routes: MARCH },
+    jaxartes: { built: true, legend: 40, growth: 0.06, opens: ["hydaspes"], loseCities: ["persepolis"], routes: MARCH },
     hydaspes: { built: false, legend: 60, growth: 0.08, opens: [], loseCities: ["maracanda"], routes: MARCH },
     rome: { built: false, whatIf: true, legend: 60, growth: 0.1, opens: ["carthage"], loseCities: ["thebes"], routes: MARCH },
     carthage: { built: false, whatIf: true, legend: 60, growth: 0.08, opens: [], loseCities: [], routes: MARCH },
@@ -4707,6 +4814,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         const ch = U.filter((u) => u.side === engine_default.R && u.type === "chariots");
         return [["The chariots stopped", ch.every((u) => u.state !== "ok") ? "A" : "B"], ["Darius driven from the field", ev("fled") ? "A" : "C"], flank, risk];
       }
+      case "jaxartes": {
+        const ha = U.filter((u) => u.side === engine_default.R && u.type === "horseArchers"), caught = ha.filter((u) => u.state !== "ok").length;
+        return [["Horse archers caught", caught >= 3 ? "A" : caught ? "B" : "C"], cost, risk];
+      }
       case "tyre": {
         const sl = U.filter((u) => u.side === engine_default.R && engine_default.TYPES[u.type].ranged), quiet = sl.filter((u) => u.state !== "ok" || u.ammo <= 0).length;
         return [["The rampart cleared", quiet === sl.length ? "A" : quiet ? "B" : "C"], flank, cost, risk];
@@ -4736,6 +4847,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     chaeronea: (win) => win ? "The phalanx held them, and the horse found the gap." : "Let the pikes hold the front; send the horse where the hoplites cannot turn.",
     issus: (win) => win ? "The river did not stop you, and the Great King did not wait to be taken." : "Cross where there are no stockades, hold the horse by the sea, and strike at the king.",
     gaugamela: (win) => win ? "The chariots spent themselves, and a gap opened where the Great King stood." : "Meet the chariots with javelins, keep your flanks, and wait for their line to open.",
+    jaxartes: (win) => win ? "Your archers held them, and your horsemen caught them." : "Horsemen alone cannot catch them. Keep the archers with the horse, and charge whatever their volleys check.",
     tyre: (win) => win ? "The rampart was cleared, and your best men went in first." : "Clear the rampart with missiles, send your best men into the breach, and feed the rest in behind them.",
     persianGate: (win) => win ? "They were watching the wall when you came down behind it." : "The wall will not fall from the front alone. Find another way, and strike from both sides at once.",
     granicus: (win) => win ? "You got across, and the horse on the bank could not hold you." : "Find firm footing, soften the bank with arrows, and strike where the phalanx has them pinned."

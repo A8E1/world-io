@@ -178,6 +178,31 @@ export const plans = {
       if (u.y > 150) E.issueOrder(b, id, { type: 'path', pts: [[450, 214], [450, 120]] }); else charge(b, id, nearest(b, u, (e) => !shooter(e)) || nearest(b, u));
     }
   },
+  /** The Jaxartes (Arrian 4.4): the mercenary horse rides out alone as bait; `wait` seconds later the archers go
+   *  after the nearest horse archers, with the Companions riding beside them. Horse archers checked by a volley cannot
+   *  wheel away, and the Companions ride down whichever is checked close by, then come back to the archers. */
+  jaxartes: (b, o) => {
+    const s = b._s || (b._s = {}), mine = (id) => f(b, id), ha = (e) => e.type === 'horseArchers' && e.y > 40;
+    const checked = (e) => E.TYPES[e.type].checked && e.underFire !== undefined && b.tick - e.underFire < 90;
+    if (!s.go) { s.go = 1; E.issueOrder(b, 'mercs', { type: 'move', x: 450, y: 190 }); }
+    if (b.t < (o.wait || 0) || b.tick % 15) return;
+    const a = mine('archers');
+    for (const id of ['archers', 'archers2', 'agrianians']) {
+      const u = mine(id); if (!ok(u) || u.pending.length || u.ammo <= 0) continue;
+      const t = nearest(b, u, ha); if (t && (!u.order || u.order.target !== t.id)) charge(b, id, t);
+    }
+    const bows = ['archers', 'archers2'].map(mine).filter((x) => ok(x) && x.ammo > 0);
+    const covered = (p) => bows.some((x) => E.dist(x, p) < 110); // the Companions stay where the archers cover them
+    for (const [id, side] of /** @type {[string, number][]} */ ([['companionsL', -1], ['companionsR', 1]])) {
+      const u = mine(id); if (!ok(u) || u.pending.length || u.engagedTime) continue;
+      const tg = u.order && u.order.type === 'charge' ? b.byId[u.order.target] : null;
+      if (tg && ok(tg) && tg.y > 30 && covered(u) && (checked(tg) || E.dist(tg, u) < 50)) continue;
+      const t = nearest(b, u, (e) => ha(e) && checked(e) && covered(e) && E.dist(e, u) < 140);
+      if (t) { charge(b, id, t); continue; }
+      const post = ok(a) ? { x: a.x + side * 45, y: a.y + 10 } : { x: 450 + side * 45, y: 260 };
+      if (E.dist(u, post) > 25) E.issueOrder(b, id, { type: 'move', x: post.x, y: post.y });
+    }
+  },
   /** The Granicus with missiles only. */
   granicusShootOnly: (b) => {
     for (const id of ['archers', 'thracians']) { const u = f(b, id); if (idle(u) && u.ammo > 0) { const t = nearest(b, u); if (t) charge(b, id, t); } }

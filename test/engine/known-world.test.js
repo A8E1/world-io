@@ -1,13 +1,13 @@
 // The Mythical battles of the known world beyond the Granicus: each one's grounds (the forced march, 'early',
 // finds the enemy unformed), each with a balance contract, and the rules each brings: the Great King who flees,
-// chariots, walls nobody climbs and the paths round them. Goldens and the main contract are in battles.test.js.
+// chariots, walls nobody climbs and the paths round them, horse archers. Goldens and the main contract are in battles.test.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import E from '../../src/engine.js';
 import * as K from '../../src/campaign.js';
 import { plans, playBattle, outcome } from './battle-plans.js';
 
-const PLANS = { issus: ['hammer', 6], gaugamela: ['wait', 35], tyre: ['hammer', 10], persianGate: ['signal', 10] };
+const PLANS = { issus: ['hammer', 6], gaugamela: ['wait', 35], tyre: ['hammer', 10], persianGate: ['signal', 10], jaxartes: ['wait', 10] };
 
 for (const [id, [k, v]] of Object.entries(PLANS)) {
   test(`${id}: built, on the map, and every route leads to ground the engine has`, () => {
@@ -68,4 +68,31 @@ test('the Persian Gate: the wall holds against a frontal attack; the path round 
   assert.equal(outcome(b).win, true);
   assert.ok(b.units.some((u) => u.side === E.R && u.rearHits > 0), 'the Persians were struck from behind');
   assert.ok(b.events.some((e) => e.key === 'fled'), 'Ariobarzanes fled');
+});
+
+test('horse archers ride away from horsemen, but a volley checks them and then the horsemen catch them', () => {
+  const run = (withArchers) => {
+    const U = E.SCENARIOS.jaxartes.setup().filter((u) => ['companionsL', 'archers', 'you', 'archersN', 'satraces'].includes(u.id));
+    const b = E.newBattle(U, { scenario: 'jaxartes' });
+    Object.assign(b.byId.archersN, { x: 450, y: 150, a: Math.PI / 2 });
+    Object.assign(b.byId.archers, { x: 450, y: 240, a: -Math.PI / 2 }, withArchers ? {} : { state: 'dead' });
+    Object.assign(b.byId.companionsL, { x: 380, y: 230, a: -Math.PI / 2 });
+    Object.assign(b.byId.satraces, { x: 450, y: -40 });
+    E.issueOrder(b, 'companionsL', { type: 'charge', target: 'archersN' });
+    for (let i = 0; i < 30 * 60; i++) E.step(b);
+    return b.byId.archersN;
+  };
+  assert.notEqual(run(true).state, 'ok', 'checked by the archers, they were caught and broken');
+  const free = run(false);
+  assert.equal(free.state, 'ok', 'without archers, they got away');
+  assert.ok(free.y < 8, 'over the skyline, where your horsemen cannot follow');
+});
+
+test('the Jaxartes: doing nothing never wins, a charge without archers costs dearly, and the Scythians ride away when beaten', () => {
+  assert.notEqual(outcome(playBattle('jaxartes', plans.passive)).win, true);
+  const h = playBattle('jaxartes', plans.headOn);
+  assert.ok(h.over?.win !== true || E.strength(h, E.P) < 0.5, 'head on, a win (if any) costs half the army');
+  const b = playBattle('jaxartes', plans.jaxartes, { wait: 10, rally: true });
+  assert.equal(outcome(b).win, true);
+  assert.ok(E.strength(b, E.R) > 0.22, 'they rode away before they were destroyed');
 });

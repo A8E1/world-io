@@ -44,6 +44,7 @@ export const Render = (function () {
       granicus: { base: '#E2DAB4', patches: ['rgba(196,206,150,0.7)', 'rgba(222,212,168,0.7)'], grass: 'rgba(96,110,62,0.5)', trees: '#7F9468' },
       issus: { base: '#E3D9B2', patches: ['rgba(200,204,150,0.7)', 'rgba(226,210,164,0.7)'], grass: 'rgba(100,112,66,0.5)', trees: '#7E9266' },
       gaugamela: { base: '#E8D9AE', patches: ['rgba(222,200,150,0.7)', 'rgba(214,204,160,0.5)'], grass: 'rgba(130,120,74,0.4)', trees: '#A09A6A' },
+      jaxartes: { base: '#E7DDB6', patches: ['rgba(214,206,150,0.6)', 'rgba(226,214,170,0.6)'], grass: 'rgba(120,118,70,0.5)', trees: '#94A070' },
       tyre: { base: '#E6DABA', patches: ['rgba(214,200,160,0.7)', 'rgba(200,204,170,0.5)'], grass: 'rgba(110,112,80,0.35)', trees: '#8A9670' },
       persianGate: { base: '#DCD6C2', patches: ['rgba(196,196,176,0.7)', 'rgba(214,206,180,0.6)'], grass: 'rgba(100,104,84,0.4)', trees: '#6F7F62', snow: true },
     }[id];
@@ -220,6 +221,13 @@ export const Render = (function () {
       label('G U L F   O F   I S S U S', 22, 330, '#3D5A6C', -1.5708);
       label('A M A N U S', 846, 412, '#6E5634', 0);
       trees(760, 60, 5, 12); trees(860, 120, 6, 14);
+    }
+    if (id === 'jaxartes') {
+      // the river behind you and the open steppe beyond, its far edge a skyline the Scythians ride over
+      streamAcross('JAXARTES', false);
+      const sky = g.createLinearGradient(0, 0, 0, 40); sky.addColorStop(0, 'rgba(196,186,140,0.5)'); sky.addColorStop(1, 'rgba(196,186,140,0)');
+      g.fillStyle = sky; g.fillRect(0, 0, E.W, 40);
+      label('S T E P P E', 410, 22, '#6E5634', 0);
     }
     if (id === 'tyre') {
       // the island city behind its wall: roofs packed up to the rampart (the plan of the streets is invented)

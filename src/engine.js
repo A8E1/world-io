@@ -61,6 +61,7 @@ function mulberry32(seed) {
 //   missile                    damage taken from arrows, stones and javelins coming at its front
 //   ranged                     optional: range, arc (half-angle), reload (ticks), ammo (volleys), shot (power)
 //   skirmish                   optional: falls back from formed enemies that come this close
+//   checked                    optional: seconds a volley stops a skirmisher wheeling away (horse archers, Arrian 4.4)
 //   tramples / fear / lanes    beasts (on a ground with `beasts`): routing, they trample both sides (the text says who);
 //                              morale they cost horsemen and others as they strike; open ranks of foot let them through
 const TYPES = {
@@ -82,7 +83,7 @@ const TYPES = {
   javelins: { label: 'Javelin skirmishers', cls: 'light', shape: 'ring', tone: 'light', speed: 14, turn: 2.6, atk: 0.55, resist: 1.3, guard: 2, missile: 0.6, ranged: { range: 42, arc: 0.9, reload: 150, ammo: 5, shot: 2.2, what: 'javelins' }, skirmish: 26, tip: 'A few javelins thrown close · then away before the spears arrive' },
   // Persia and the rest of the known world
   chariots: { label: 'Scythed chariots', cls: 'beast', shape: 'chevron', tone: 'beast', speed: 34, turn: 1.2, atk: 2.2, resist: 2.2, missile: 1.8, tramples: 'Runaway chariots', fear: { cav: 1.3, other: 1.3 }, lanes: true, tip: 'One terrible charge · javelins kill the drivers, open ranks let them through' },
-  horseArchers: { label: 'Horse archers', cls: 'cav', shape: 'chevron', tone: 'light', speed: 36, turn: 3.0, atk: 0.6, resist: 0.9, missile: 1.0, ranged: { range: 80, arc: 1.2, reload: 120, ammo: 16, shot: 1.0, what: 'arrows' }, skirmish: 40, tip: 'Shoot and ride away · only faster horsemen, or a trap, can catch them' },
+  horseArchers: { label: 'Horse archers', cls: 'cav', shape: 'chevron', tone: 'light', speed: 36, turn: 3.0, atk: 0.6, resist: 1.3, missile: 0.6, ranged: { range: 80, arc: 1.2, reload: 120, ammo: 16, shot: 0.7, what: 'arrows' }, skirmish: 40, checked: 8, tip: 'Shoot and ride away · arrows and javelins check them, and then horsemen can catch them' },
   camels: { label: 'Camel riders', cls: 'cav', shape: 'triangle', tone: 'beast', speed: 26, turn: 2.2, atk: 0.95, resist: 0.9, missile: 1.0, fear: { cav: 1.8, other: 1 }, tip: 'Horses will not face them · slow, and no match for formed foot' },
   persianHorse: { label: 'Persian horse', cls: 'cav', shape: 'triangle', tone: 'light', speed: 32, turn: 2.8, atk: 1.05, resist: 0.9, missile: 1.1, tip: 'Darts and curved swords · strong from above, outmatched by lances at close quarters' },
 };
@@ -175,7 +176,7 @@ function cannaeSetup() {
 // Each battle has its own ground. `CUR` is the ground of the battle being stepped right now: step()
 // and newBattle() set it first, so everything inside a tick reads the right map.
 const CANNAE_T = {
-  id: 'cannae', riverX: RIVER_X, routeMinX: 0, routeMaxX: W - 6, maxY: H - 8, lakeY: 0, exitX: 0, escapeX: 0, escapeShare: 0, veterans: null, faces: 0,
+  id: 'cannae', riverX: RIVER_X, routeMinX: 0, routeMaxX: W - 6, minY: 8, maxY: H - 8, breaks: 0.22, lakeY: 0, exitX: 0, escapeX: 0, escapeShare: 0, veterans: null, faces: 0,
   hills: [HILL], dead: [DEAD], areas: [], deploy: DEPLOY, wind: WIND, sight: [190, 210], reveal: 70,
   flee: null, ai: null, beasts: false, lanes: false, enemyBroke: 'The Roman army has broken', mists: [], missiles: false,
 };
@@ -511,6 +512,48 @@ const GAUGAMELA_ARMIES = {
 /** @param {BattleOpts} [o] */
 function gaugamelaSetup(o) { return mythSetup(GAUGAMELA_ARMIES, o); }
 
+// The Jaxartes, 329 BC (Mythical General mode). You have crossed the river on skins under the cover of your
+// engines; the Scythians ride round you in circles, shooting, and get away with ease (Arrian 4.4). The river is
+// behind you. After a forced march ('early') you are across before most of them have gathered. Their lancers
+// are invented for the game (Herodotus 1.215 gives the Massagetae lances as well as bows).
+const JAXARTES_RIVER = { kind: 'stream', x0: -50, x1: W + 50, y0: 386, y1: 440 };
+const jaxartesGround = (o) => ground(Object.assign({
+  id: 'jaxartes', missiles: true, areas: [JAXARTES_RIVER],
+  deploy: { x0: 120, x1: 780, y0: 250, y1: 380 }, sight: [250, 270], reveal: 60,
+  minY: -70, // the steppe goes on: their horsemen can ride away over the skyline, where you cannot follow, and come back
+  breaks: 0.55, // nomads do not fight to the last: when the day goes against them, they ride away
+  ai: { rear: [0, -1], holdCav: true, patience: 1e9, wary: true, refill: true },
+  enemyBroke: 'The Scythians ride away',
+}, o));
+const JAXARTES_T = jaxartesGround({});
+const JAXARTES_ARMIES = {
+  you: [ // Arrian 4.4: the Companions, mercenary horse, archers, Agrianians and the light troops under Balacrus
+    { id: 'mercs', role: 'horseL', type: 'thessalians', name: 'Mercenary horse', men: 1200, w: 42, d: 16 },
+    { id: 'agrianians', role: 'screenL', type: 'javelins', name: 'Agrianians', men: 1000, w: 50, d: 10 },
+    { id: 'phalanxL', role: 'centreL', type: 'phalanx', name: 'Phalanx (left)', men: 4000, w: 60, d: 22 },
+    { id: 'phalanxR', role: 'centreR', type: 'phalanx', name: 'Phalanx (right)', men: 4000, w: 60, d: 22 },
+    { id: 'archers', role: 'screenR', type: 'archers', name: 'Archers', men: 1000, w: 46, d: 10 },
+    { id: 'archers2', role: 'reserve1', type: 'archers', name: 'Archers under Balacrus', men: 1000, w: 46, d: 10 },
+    { id: 'companionsL', role: 'footR', type: 'companions', name: 'Companions (left)', men: 1200, w: 40, d: 16 },
+    { id: 'companionsR', role: 'horseR', type: 'companions', name: 'Companions (right)', men: 1200, w: 40, d: 16 },
+  ],
+  at: { horseL: [200, 320], screenL: [330, 268], centreL: [360, 316], centre: [450, 316], centreR: [540, 316], screenR: [570, 268], footR: [640, 330], flankR: [700, 330], horseR: [720, 330], footL: [260, 340], reserve1: [400, 360], reserve2: [500, 360] },
+  general: [450, 360],
+  enemy: [
+    { id: 'archersW', type: 'horseArchers', name: 'Scythian horse archers (west)', men: 1400, x: 160, y: 140, w: 40, d: 14 },
+    { id: 'archersNW', type: 'horseArchers', name: 'Scythian horse archers', men: 1400, x: 320, y: 110, w: 40, d: 14 },
+    { id: 'archersN', type: 'horseArchers', name: 'Scythian horse archers (centre)', men: 1400, x: 470, y: 100, w: 40, d: 14 },
+    { id: 'archersNE', type: 'horseArchers', name: 'Scythian horse archers (east)', men: 1400, x: 620, y: 110, w: 40, d: 14 },
+    { id: 'archersE', type: 'horseArchers', name: 'Scythian horse archers (far east)', men: 1400, x: 760, y: 140, w: 40, d: 14 },
+    { id: 'lancersW', type: 'heavyCav', name: 'Scythian lancers', men: 1500, x: 300, y: 60, w: 44, d: 16 },
+    { id: 'lancersE', type: 'heavyCav', name: 'Scythian lancers (east)', men: 1500, x: 620, y: 60, w: 44, d: 16 },
+    { id: 'satraces', type: 'general', name: 'Satraces', men: 1, x: 460, y: -50, w: 18, d: 18 },
+  ],
+  shift: { early: -50 },
+};
+/** @param {BattleOpts} [o] */
+function jaxartesSetup(o) { return mythSetup(JAXARTES_ARMIES, o); }
+
 // Tyre, summer 332 BC (Mythical General mode). After seven months (Diodorus) the wall of the island city is breached; the
 // Tyrians hold the gap and line the rampart with slingers (Arrian 2.23–24 tells the assault from the ships; here
 // you go in by land, across the mole). After a forced march ('early') the engines have opened a second breach.
@@ -600,6 +643,7 @@ const SCENARIOS = {
   granicus: { id: 'granicus', T: GRANICUS_T, grounds: GRANICUS_GROUNDS, setup: granicusSetup, player: 'you', enemy: 'satraps' },
   issus: { id: 'issus', T: ISSUS_T, grounds: { early: issusGround({ areas: [ISSUS_RIVER, { kind: 'rough', x0: 800, x1: 900, y0: 150, y1: 420 }] }) }, setup: issusSetup, player: 'you', enemy: 'darius' },
   gaugamela: { id: 'gaugamela', T: GAUGAMELA_T, grounds: { early: GAUGAMELA_T }, setup: gaugamelaSetup, player: 'you', enemy: 'darius' },
+  jaxartes: { id: 'jaxartes', T: JAXARTES_T, grounds: { early: JAXARTES_T }, setup: jaxartesSetup, player: 'you', enemy: 'satraces' },
   tyre: { id: 'tyre', T: TYRE_T, grounds: { early: tyreGround({ areas: [TYRE_BREACH, { kind: 'breach', x0: 640, x1: 704, y0: 146, y1: 192 }, TYRE_WALL] }) }, setup: tyreSetup, player: 'you', enemy: 'azemilcus' },
   persianGate: { id: 'persianGate', T: GATE_T, grounds: { early: gateGround({ areas: [...PASS_PATH, { kind: 'wall', x0: 300, x1: 370, y0: 150, y1: 190 }, { kind: 'wall', x0: 530, x1: 600, y0: 150, y1: 190 }, ...PASS_MOUNTAINS] }) }, setup: gateSetup, player: 'you', enemy: 'ariobarzanes' },
 };
@@ -1090,7 +1134,8 @@ function step(b) {
     let moved = 0;
     // skirmishers fall back from formed troops toward their own army, still facing the enemy, and slip
     // away even once caught (only horsemen are quick enough to hold them); not when ordered in empty-handed
-    const flee = T.skirmish && u.state === 'ok' && !(u.ammo <= 0 && u.order && u.order.type === 'charge') ? skirmishThreat(u, U, cs) : null;
+    const checked = T.checked && u.underFire !== undefined && b.tick - u.underFire < T.checked * 30; // shot at, they cannot wheel away
+    const flee = T.skirmish && u.state === 'ok' && !checked && !(u.ammo <= 0 && u.order && u.order.type === 'charge') ? skirmishThreat(u, U, cs) : null;
     if (T.skirmish) u.evading = !!flee;
     if (b.effects.length && mod(b, u, 'immobile') !== null) { /* stands where it is */ } else if (u.state === 'routing') {
       let fx = 0, fy = 0;
@@ -1183,7 +1228,7 @@ function step(b) {
   if (h.state === 'dead') b.over = { win: false, reason: `${h.name} has fallen.` };
   else if (cst < 0.28) b.over = { win: false, reason: 'Your army has broken.' };
   else if (CUR.escapeShare && (b.stats.escaped || 0) > CUR.escapeShare * b.stats.roman0) b.over = { win: false, reason: 'Most of the Roman army slipped out of the trap.' };
-  else if (rs < 0.22) b.over = { win: true, reason: b.stats.firstRear !== null ? 'Encirclement' : CUR.enemyBroke };
+  else if (rs < CUR.breaks) b.over = { win: true, reason: b.stats.firstRear !== null ? 'Encirclement' : CUR.enemyBroke };
   if (b.over) say(b, b.over.win ? 'Victory!' : 'Defeat.', b.over.win ? 'good' : 'bad', 'end');
 }
 
@@ -1220,7 +1265,7 @@ function slide(u, dx, dy) {
   const put = (x, y) => {
     u.x = Math.min(u.state === 'routing' ? CUR.routeMaxX : W - 6, Math.max(u.state === 'routing' ? CUR.routeMinX : CUR.riverX + 6, x));
     u.y = Math.min(H + 40, Math.max(-40, y));
-    if (u.state !== 'routing') u.y = Math.min(CUR.maxY, Math.max(8, u.y));
+    if (u.state !== 'routing') u.y = Math.min(CUR.maxY, Math.max(u.side === R ? CUR.minY : 8, u.y));
   };
   put(ox + dx, oy + dy);
   // walls and mountainsides stop a unit, which slides along them where it can
@@ -1275,6 +1320,8 @@ function trample(b, U, dmg, mor, dt) {
 // `holdInf` keeps the infantry standing to receive a charge, `holdCav` the horsemen too; with
 // `standFast` they keep their ground even when the enemy comes close, and fight where they stand.
 // `flees`: the commander leaves the field when enemies come this close, and his army loses heart.
+// `wary`: missile troops shoot only at men the enemy's own missile troops do not cover. `refill`: empty-handed, they
+// fill their quivers again at their commander's side (the steppe peoples' spare horses and arrows).
 function enemyAI(b) {
   const A = CUR.ai, U = b.units;
   const foes = U.filter((u) => u.side === P && fighting(u) && u.type !== 'general' && !concealed(b, u));
@@ -1304,10 +1351,15 @@ function enemyAI(b) {
     if (A.march && (!b.flags.alarm || confused)) { u.order = { type: 'move', x: A.march.x, y: A.march.y + (u.y - A.march.y) * 0.5 }; continue; }
     if (TYPES[u.type].ranged) { // missile troops close to range (horsemen first) and shoot; empty-handed, they go back behind the line
       if (u.ammo > 0) {
+        // wary ones shoot only at men no enemy archers or javelinmen cover, and spread out over them
+        const cover = A.wary ? foes.filter((s) => TYPES[s.type].ranged && s.ammo > 0) : [];
+        const covered = (f) => cover.some((s) => s !== f && dist(s, f) < TYPES[s.type].ranged.range);
+        const others = (f) => (A.wary ? U.filter((o) => o !== u && o.side === R && o.order && o.order.type === 'charge' && o.order.target === f.id).length * 100 : 0);
         let tgt = null, ts = 1e9;
-        for (const f of foes) { const s2 = dist(u, f) - (isCav(f) ? 60 : 0); if (s2 < ts) { ts = s2; tgt = f; } }
+        for (const f of foes) { if (covered(f)) continue; const s2 = dist(u, f) - (isCav(f) ? 60 : 0) + others(f); if (s2 < ts) { ts = s2; tgt = f; } }
         if (tgt) u.order = { type: 'charge', target: tgt.id };
-      } else if (!u.order) { const g = general(b, R); if (g && alive(g)) u.order = { type: 'move', x: Math.round(g.x), y: Math.round(g.y) }; }
+        else if (u.order && u.order.type === 'charge') u.order = null;
+      } else { const g = general(b, R); if (g && alive(g)) { if (A.refill && dist(u, g) < 90) u.ammo = TYPES[u.type].ranged.ammo; else if (!u.order || (A.refill && u.order.type === 'charge')) u.order = { type: 'move', x: Math.round(g.x), y: Math.round(g.y) }; } }
       continue;
     }
     const near = foes.filter((f) => dist(u, f) < 75);
