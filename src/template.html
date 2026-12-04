@@ -93,7 +93,7 @@ button:disabled{opacity:.4;cursor:default}
 /* Mythical General (mockups M1–M3, M5, M7): dark ink screens with gold */
 .menugrid{max-width:780px}
 .shelf.mode{min-height:150px;padding:14px 18px;gap:6px}.shelf.mode .d{font-size:12.5px;line-height:1.55;max-width:340px}.shelf.mode .g{margin-top:auto;font-size:12px;color:#A89E8C}
-.shelf.gold{border-color:#9A6A2A;background:#2A2215}.shelf.gold .g{color:#D9A441}.shelf .new{font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;background:#D9A441;color:#1C1B19;letter-spacing:0}
+.shelf.gold{border-color:#9A6A2A;background:#2A2215}.shelf.gold.off{opacity:.45;filter:grayscale(1);cursor:default}.shelf.gold.off .new{background:#8A8273}.shelf.gold .g{color:#D9A441}.shelf .new{font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;background:#D9A441;color:#1C1B19;letter-spacing:0}
 .sdark.myth{background:#1C1B19}
 .mwrap{max-width:980px;margin:0 auto;padding:18px 40px calc(18px + var(--sab));display:flex;flex-direction:column;gap:12px;min-height:100%;box-sizing:border-box}
 .mhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
@@ -150,6 +150,8 @@ button:disabled{opacity:.4;cursor:default}
 @media (max-width:640px){.libcols{grid-template-columns:minmax(0,1fr)}}
 .road{position:relative;display:flex;justify-content:space-between;padding:6px 6px 0}
 .road:before{content:'';position:absolute;left:40px;right:40px;top:34px;border-top:2px dashed #9A8A66}
+.road.long{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:12px;justify-items:center}.road.long:before{display:none}
+.road.long .node{min-width:0}.road.long .node .dot{width:46px;height:46px}.road.long .node .nm{font-size:12px;text-align:center}
 .node{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;min-width:70px;min-height:0;color:#1C1B19}
 .node .dot{width:56px;height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center;border:2px solid #9A8A66;font:600 14px Cinzel,serif}
 button.node,button.node.on{border:0;background:none;min-height:0;padding:0}

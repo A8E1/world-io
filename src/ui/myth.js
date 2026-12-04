@@ -89,8 +89,14 @@ function finishLife(show = true) {
 export function toMap() { go(S.legacy && !alive() ? 'mythLegacy' : 'mythMap'); }
 
 // ---------- M1: the mode card on the menu ----------
+// Mythical General is paused while its battles and decisions are reworked (4 Dec): the menu shows it greyed
+// out. ?myth on the address opens it (the checks use that); a saved life is kept either way.
+export const MYTH_OPEN = typeof location !== 'undefined' && new URLSearchParams(location.search).has('myth');
 export function modeCardHTML() {
   const L = alive() ? S.life : null;
+  if (!MYTH_OPEN) return `<button class="shelf mode gold off" data-act="mythStart" disabled aria-disabled="true"><span class="kicker"><span style="color:#D9A441">MYTHICAL GENERAL</span> <span class="new">PAUSED</span></span><span class="t">Be born a legend</span>
+    <span class="d serif">Being reworked. Its battles are in History now, as Alexander’s Wars.</span>
+    <span class="g">${L ? `Your life as ${esc(L.name)} is saved` : 'Coming back later'}</span></button>`;
   return `<button class="shelf mode gold" data-act="mythStart"><span class="kicker"><span style="color:#D9A441">MYTHICAL GENERAL</span> <span class="new">NEW</span></span><span class="t">Be born a legend</span>
     <span class="d serif">Take a great general’s place at birth. Choose your name. Face the same enemies, then go further than they ever did.</span>
     <span class="g">${L ? `Continue: ${esc(L.name)}, age ${L.age}` : 'Goal: conquer the known world'}</span></button>`;

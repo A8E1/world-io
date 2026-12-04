@@ -22,14 +22,17 @@ export function loadProgress() {
 }
 export function saveProgress() { try { localStorage.setItem(KEY, JSON.stringify(S.progress)); } catch (e) { /* storage unavailable */ } }
 
-export const shelfOf = (id) => (C.campaign.includes(id) ? 'campaign' : 'captains');
+/** The campaign shelf a battle belongs to ('campaign' = Hannibal's War, 'alexander'), or 'captains'. */
+export const shelfOf = (id) => Object.keys(C.campaigns).find((k) => C[C.campaigns[k].list].includes(id)) || 'captains';
+/** The battles of a battle's campaign, in order (empty for a Great Captains battle). */
+const listOf = (id) => { const k = shelfOf(id); return k === 'captains' ? [] : C[C.campaigns[k].list]; };
 /** Whether a battle's chapter can be opened. */
 export function chapterOpen(id) {
-  const P = S.progress, i = C.campaign.indexOf(id);
+  const P = S.progress, L = listOf(id), i = L.indexOf(id);
   if (i < 0) return !!C.battles[id];
   if (i === 0) return true;
   if (id === 'cannae' && P.legacy) return true;
-  return !!P.debriefed[C.campaign[i - 1]];
+  return !!P.debriefed[L[i - 1]];
 }
 export const canFight = (id) => chapterOpen(id) && !!S.progress.read[id];
 export function status(id) {
@@ -40,13 +43,13 @@ export function status(id) {
   if (P.read[id]) return 'ready';
   return 'open';
 }
-const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 const LOCK = '<svg width="14" height="16" viewBox="0 0 14 16" role="img" aria-label="locked"><rect x="1.5" y="7" width="11" height="8" rx="1.5" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>';
 const STATUS_TEXT = { locked: 'LOCKED', open: 'READ THE CHAPTER', ready: 'READY TO FIGHT', fought: 'DEBRIEF WAITING', done: 'COMPLETE ✓' };
 
 function battleCard(id) {
-  const B = C.battles[id], st = status(id), i = C.campaign.indexOf(id);
-  const prev = i > 0 ? C.battles[C.campaign[i - 1]] : null;
+  const B = C.battles[id], st = status(id), L = listOf(id), i = L.indexOf(id);
+  const prev = i > 0 ? C.battles[L[i - 1]] : null;
   const btns = [];
   if (st === 'locked') btns.push(`<div class="muted" style="font-size:12px">Finish the debrief of ${esc(prev ? prev.title : '')} to open this chapter.</div>`);
   else {
@@ -61,17 +64,20 @@ function battleCard(id) {
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">${btns.join('')}</div></div>`;
 }
 
-export function campaignHTML() {
-  const sel = S.libSel && C.campaign.includes(S.libSel) ? S.libSel : (C.campaign.find((id) => status(id) === 'open' || status(id) === 'ready' || status(id) === 'fought') || C.campaign[0]);
+/** A campaign shelf: 'campaign' (Hannibal's War) or 'alexander'. */
+export function campaignHTML(shelf = 'campaign') {
+  const K = C.campaigns[shelf], L = C[K.list];
+  const sel = S.libSel && L.includes(S.libSel) ? S.libSel : (L.find((id) => status(id) === 'open' || status(id) === 'ready' || status(id) === 'fought') || L[0]);
   S.libSel = sel;
-  const nodes = C.campaign.map((id, i) => {
+  const nodes = L.map((id, i) => {
     const st = status(id), on = id === sel, B = C.battles[id];
     const fill = st === 'done' ? '#1F4E8C' : st === 'locked' ? '#E9E3D3' : '#FBF9F4', col = st === 'done' ? '#FBF9F4' : st === 'locked' ? '#8A8273' : '#1C1B19';
     return `<button class="node ${on ? 'on' : ''}" data-act="libPick" data-k="${id}" aria-pressed="${on}"><span class="dot" style="background:${fill};color:${col};border-color:${on ? '#0F2D57' : st === 'locked' ? '#CFC6B4' : '#9A8A66'}">${st === 'locked' ? LOCK : ROMAN[i]}</span><span class="nm">${esc(B.title.replace(/^The /, ''))}</span><span class="muted">${esc(B.year)}</span></button>`;
   }).join('');
-  return `<div class="wrap libwrap"><div class="libhead"><div><div class="kicker">CAMPAIGN · 218–202 BC</div><div style="font-family:Cinzel,serif;font-size:24px">Hannibal’s War</div></div><div style="display:flex;gap:6px"><button class="sm" data-act="openCaptains">Great Captains</button><button class="sm" data-act="menu">Menu</button></div></div>
-    ${S.justOpened ? `<div class="newch">A new chapter is open: <b>${esc(C.battles[S.justOpened].title)}</b></div>` : ''}
-    <div class="libcols"><div style="display:flex;flex-direction:column;gap:12px;min-width:0"><div class="road">${nodes}</div>
+  const other = shelf === 'campaign' ? '<button class="sm" data-act="openAlexander">Alexander’s Wars</button>' : '<button class="sm" data-act="openCampaign">Hannibal’s War</button>';
+  return `<div class="wrap libwrap"><div class="libhead"><div><div class="kicker">${esc(K.kicker)}</div><div style="font-family:Cinzel,serif;font-size:24px">${esc(K.title)}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${other}<button class="sm" data-act="openCaptains">Great Captains</button><button class="sm" data-act="menu">Menu</button></div></div>
+    ${S.justOpened && L.includes(S.justOpened) ? `<div class="newch">A new chapter is open: <b>${esc(C.battles[S.justOpened].title)}</b></div>` : ''}
+    <div class="libcols"><div style="display:flex;flex-direction:column;gap:12px;min-width:0"><div class="road ${L.length > 5 ? 'long' : ''}">${nodes}</div>
       <div class="serif" style="font-size:12.5px;line-height:1.55;color:#3B3830">Read each battle’s chapter before you fight it. Its debrief, how it really went, opens the next.</div></div>
     ${battleCard(sel)}</div></div>`;
 }
@@ -79,10 +85,11 @@ export function campaignHTML() {
 export function captainsHTML() {
   const cards = [
     { id: 'cannae', name: 'Cannae', year: '216 BC', you: 'Hannibal', note: 'In Hannibal’s War', act: 'openCampaign' },
+    { id: 'gaugamela', name: 'Gaugamela', year: '331 BC', you: 'Alexander', note: 'In Alexander’s Wars', act: 'openAlexander' },
     ...C.captains.map((id) => ({ id, name: C.battles[id].title, year: C.battles[id].year, you: C.battles[id].you, note: C.battles[id].chips.map((c) => c[0]).join(' · '), act: '' })),
   ];
   const sel = C.captains.includes(S.libSel) ? S.libSel : C.captains[0]; S.libSel = sel;
-  return `<div class="wrap libwrap"><div class="libhead"><div><div class="kicker">ONE BATTLE PER GREAT CAPTAIN</div><div style="font-family:Cinzel,serif;font-size:24px">Great Captains</div></div><div style="display:flex;gap:6px"><button class="sm" data-act="openCampaign">Hannibal’s War</button><button class="sm" data-act="menu">Menu</button></div></div>
+  return `<div class="wrap libwrap"><div class="libhead"><div><div class="kicker">ONE BATTLE PER GREAT CAPTAIN</div><div style="font-family:Cinzel,serif;font-size:24px">Great Captains</div></div><div style="display:flex;gap:6px"><button class="sm" data-act="openCampaign">Hannibal’s War</button><button class="sm" data-act="openAlexander">Alexander’s Wars</button><button class="sm" data-act="menu">Menu</button></div></div>
     <div class="libcols"><div class="capgrid">${cards.map((c) => `<button class="cap ${c.id === sel ? 'on' : ''}" data-act="${c.act || 'libPick'}" data-k="${c.id}"><span class="muted">${esc(c.year)}</span><span class="nm">${esc(c.name)}</span><span style="font-size:11.5px;font-weight:600">You are ${esc(c.you)}</span><span class="muted">${esc(c.note)}</span></button>`).join('')}
       ${C.comingSoon.map((c) => `<div class="cap soon"><span class="muted">${esc(c.year)}</span><span class="nm">${esc(c.name)}</span><span style="font-size:11.5px">You are ${esc(c.you)}</span><span class="muted">Not built yet · ${esc(c.note)}</span></div>`).join('')}</div>
     ${battleCard(sel)}</div></div>`;
@@ -91,11 +98,13 @@ export function captainsHTML() {
 function quoteBlock(q, src, dark) {
   return `<div style="border-left:2px solid #C2551F;padding:2px 0 2px 14px"><div class="${dark ? 'bigq' : 'serif'}" style="font-size:${dark ? 26 : 14.5}px;line-height:${dark ? 1.15 : 1.45};color:${dark ? '#FBF9F4' : '#1C1B19'}">${esc(q)}</div>${src ? `<div class="src" style="${dark ? 'color:#A89E8C' : ''}">${esc(src)}</div>` : ''}</div>`;
 }
+// cards about the other side are tinted rust; your side's, blue
+const ENEMY_CARDS = ['ROME', 'POMPEY', 'POMPEY’S ORDER', 'THE ROMANS', 'THE GREEKS', 'PERSIA', 'THE MERCENARIES', 'DARIUS', 'TYRE', 'THE SCYTHIANS', 'PORUS'];
 /** One page of a chapter or debrief. */
 function pageHTML(p, id) {
   const dark = !!p.dark, txt = dark ? '#E8E1D3' : '#3B3830';
   if (p.cannae) return cannaeAftermath();
-  const cards = (p.cards || []).map(([t, body, src]) => `<div class="card" style="flex:1;min-width:150px;background:${t === 'ROME' || t === 'POMPEY' || t === 'POMPEY’S ORDER' || t === 'THE ROMANS' ? '#F6E3D8' : '#E4ECF6'};border:none"><div style="font-size:11px;font-weight:600;letter-spacing:.06em;color:#3B3830">${esc(t)}</div><div class="serif" style="font-size:12.5px;line-height:1.45;margin-top:3px">${esc(body)}</div>${src ? `<div class="src">${esc(src)}</div>` : ''}</div>`).join('');
+  const cards = (p.cards || []).map(([t, body, src]) => `<div class="card" style="flex:1;min-width:150px;background:${ENEMY_CARDS.includes(t) ? '#F6E3D8' : '#E4ECF6'};border:none"><div style="font-size:11px;font-weight:600;letter-spacing:.06em;color:#3B3830">${esc(t)}</div><div class="serif" style="font-size:12.5px;line-height:1.45;margin-top:3px">${esc(body)}</div>${src ? `<div class="src">${esc(src)}</div>` : ''}</div>`).join('');
   const aside = p.aside ? `<div class="card" style="display:flex;flex-direction:column;gap:6px"><div style="font-size:12.5px;line-height:1.45;color:#3B3830">${esc(p.aside.lead)}</div><div class="serif" style="font-size:14px;line-height:1.45">${esc(p.aside.quote)}</div><div style="font-size:12.5px;color:#3B3830">${esc(p.aside.after)}</div><div class="src">${esc(p.aside.source)}</div></div>` : '';
   let q = '';
   if (p.question) {
@@ -142,7 +151,7 @@ export function chapterHTML() {
 export function debriefHTML(inline) {
   const pages = C.battles[S.scn].debrief, i = Math.min(S.debriefIdx || 0, pages.length - 1), last = i === pages.length - 1;
   const done = S.progress.debriefed[S.scn];
-  const nextId = C.campaign[C.campaign.indexOf(S.scn) + 1];
+  const L = listOf(S.scn), nextId = L[L.indexOf(S.scn) + 1];
   return `${pageHTML(pages[i], S.scn)}
     <div style="display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap">
       <span class="muted">Debrief ${i + 1} of ${pages.length}</span>
@@ -153,10 +162,10 @@ export function debriefHTML(inline) {
 
 /** Marks the current battle's debrief as read; returns the id of a chapter it unlocked, if any. */
 export function finishDebrief() {
-  const id = S.scn, P = S.progress, before = C.campaign.map(chapterOpen);
+  const id = S.scn, P = S.progress, L = listOf(id), before = L.map(chapterOpen);
   P.debriefed[id] = true; saveProgress();
-  const k = C.campaign.findIndex((cid, n) => !before[n] && chapterOpen(cid));
-  return k >= 0 ? C.campaign[k] : null;
+  const k = L.findIndex((cid, n) => !before[n] && chapterOpen(cid));
+  return k >= 0 ? L[k] : null;
 }
 export function markRead(id) { S.progress.read[id] = true; saveProgress(); }
 export function markFought(id, win) { S.progress.fought[id] = { win: !!win }; saveProgress(); }

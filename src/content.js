@@ -9,6 +9,12 @@ export const CONTENT = {
   // Quotations: Polybius (Loeb, W. R. Paton), Caesar, Civil War (Loeb, A. G. Peskett),
   // Plutarch (Loeb, B. Perrin). Debriefs are shown only after the battle has been fought.
   campaign: ['trebia', 'trasimene', 'cannae', 'zama'],
+  alexander: ['chaeronea', 'granicus', 'issus', 'tyre', 'gaugamela', 'persianGate', 'jaxartes', 'hydaspes'],
+  // the History shelves that are campaigns: each chapter opens when the debrief before it is finished
+  campaigns: {
+    campaign: { kicker: 'CAMPAIGN · 218–202 BC', title: 'Hannibal’s War', list: 'campaign' },
+    alexander: { kicker: 'CAMPAIGN · 338–326 BC', title: 'Alexander’s Wars', list: 'alexander' },
+  },
   captains: ['pharsalus'],
   // ===== Mythical General: legend abilities and doctrines =====
   // What each does and what it costs; the numbers live in ENGINE.ABILITIES and ENGINE.FORMATIONS.
@@ -115,7 +121,6 @@ export const CONTENT = {
   },
   // Great captains not built yet, shown so the shelf has a direction (setup only, never outcomes)
   comingSoon: [
-    { name: 'Gaugamela', year: '331 BC', you: 'Alexander', note: 'Pike phalanx and scythed chariots' },
     { name: 'Alesia', year: '52 BC', you: 'Caesar', note: 'A siege facing two ways' },
   ],
   battles: {
@@ -229,9 +234,12 @@ export const CONTENT = {
       },
     },
 
-    // Mythical General mode, Macedon (not in the library): reached from a life, or ?play=chaeronea
+    // ===== Alexander's Wars (History) =====
+    // These eight are also Mythical General's Macedon battles (mythical: true), reached from a life or a
+    // ?play= preview; their History chapters are read before you fight, like Hannibal's War.
+    // Quotations: Arrian (E. J. Chinnock, 1884), Plutarch (Loeb, B. Perrin), Diodorus (W. S. Davis, 1912).
     chaeronea: {
-      teaser: 'Athens and Thebes have joined against your father. You are eighteen, and the left wing is yours.', title: 'Chaeronea', short: 'CHAERONEA · 338 BC', year: '338 BC', date: 'August 338 BC', you: 'Philip’s son', against: 'Athens & Thebes',
+      teaser: 'Athens and Thebes have joined against your father. You are eighteen, and the left wing is yours.', title: 'Chaeronea', short: 'CHAERONEA · 338 BC', year: '338 BC', date: 'August 338 BC', you: 'Alexander', general: 'Alexander', against: 'Athens & Thebes',
       sides: { carthage: 'Macedon', rome: 'The Greeks' }, palette: null, mythical: true, go: 'To the plain',
       setting: 'Athens and Thebes stand together across the plain, the Cephisus on one side and the town’s heights on the other.',
       inHistory: { text: 'Philip gave his eighteen-year-old son one wing, with his most experienced generals beside him, and led the other himself.', source: 'DIODORUS 16.86' },
@@ -239,7 +247,11 @@ export const CONTENT = {
       chips: [['The Cephisus on your left', 'cool'], ['Pikes against hoplites', 'earth'], ['Slingers on the heights', 'warm']],
       scout: 'The Thebans hold the river end of the Greek line, the <b>Sacred Band</b> at its very edge. The Athenians stand under the town’s heights, with slingers above them. Javelinmen screen the Greek centre.',
       deployTip: 'Drag units anywhere in the blue zone. The grove by the river hides horsemen. Missile troops shoot only when they stand still, with a clear line.',
-      chapter: [],
+      chapter: [
+        { dark: true, kicker: 'ALEXANDER’S WARS · CHAPTER I', title: 'The King’s Son', body: 'Macedon. Nobody at King Philip’s court can ride the great black horse Bucephalas. Philip’s son asks for a try, turns the horse toward the sun so it cannot see its own shadow, and rides it away.', quote: '“My son, seek thee out a kingdom equal to thyself; Macedonia has not room for thee.”', source: 'PHILIP · PLUTARCH, ALEXANDER 6.5', after: 'By 338 BC the boy, Alexander, is eighteen, and Macedon is the strongest power in Greece. Athens and Thebes, old rivals, have joined to stop it.' },
+        { kicker: 'BOEOTIA · AUGUST 338 BC', title: 'Two armies at Chaeronea', body: 'The Greek allies drew up on the plain below Chaeronea, between the river Cephisus and the town’s heights. Diodorus says Philip gave his son command of one wing, with his most experienced generals beside him, and led the other wing himself.', quote: '“about thirty thousand foot and two thousand horse”', source: 'DIODORUS 16.85 · Philip’s army', after: 'At the river end of the Greek line stood the Thebans, and at its very edge the Sacred Band: three hundred picked men (Plutarch, Pelopidas 18).', cards: [['MACEDON', 'Philip’s veterans: the pike phalanx, the Companion cavalry, and his son on one wing', 'after DIODORUS 16.86'], ['THE GREEKS', 'Athenians under the heights, Thebans by the river, javelinmen in front', '']] },
+        { kicker: 'WHAT TO WATCH FOR', title: 'Before you fight', body: 'Your pike phalanx holds any front, but it turns slowly and breaks from the flank. A hoplite’s shield covers the man on his left: strike a hoplite line from behind and the whole line feels it. Slingers and javelinmen shoot only when they stand still with a clear line, and fall back from spears. The grove by the river is invented scenery; it hides horsemen.', question: { q: 'Your phalanx faces a line of hoplites as long as your own. Where should the decisive blow come from?', options: ['The phalanx, charging straight ahead', 'The phalanx pins them in front while horse strikes a flank or the rear', 'Your slingers and javelinmen, from a distance'], answer: 1, why: 'Pikes are a wall, not a hammer. Let them hold the hoplites where they stand, and send the blow where a hoplite line cannot turn.' } },
+      ],
       debrief: [
         { kicker: 'WHAT REALLY HAPPENED', title: 'The Sacred Band', body: 'Diodorus says Philip gave his son one wing, with his most experienced generals beside him, and led the other himself. Alexander broke the Greek line where the Thebans stood, while Philip drove back the Athenians in front of him.', quote: '“the first to break the ranks of the Sacred Band of the Thebans”', source: 'PLUTARCH, ALEXANDER 9.2 · as it is said', after: 'Polyaenus says Philip gave ground on purpose to draw the Athenians on (4.2.2). Historians still debate whether Alexander led cavalry or infantry that day.' },
         { kicker: 'THE COST', title: 'The three hundred', body: 'Diodorus counts more than a thousand Athenians killed and two thousand taken (16.86). Plutarch tells how Philip, walking the field, found the Sacred Band lying where they had faced his phalanx.', quote: '“Perish miserably they who think that these men did or suffered aught disgraceful.”', source: 'PHILIP · PLUTARCH, PELOPIDAS 18.5', after: 'In Plutarch’s own day an old oak by the Cephisus was still called Alexander’s oak, where he had pitched his tent (Alexander 9.2). The grove on your map is invented.' },
@@ -259,7 +271,7 @@ export const CONTENT = {
 
     // The satraps' army on the Granicus: Arrian 1.13–16, Plutarch, Alexander 16 (Mythical General mode)
     granicus: {
-      teaser: 'The satraps of Asia Minor wait for you behind a river with steep banks.', title: 'The Granicus', short: 'THE GRANICUS · 334 BC', year: '334 BC', date: 'May 334 BC', you: 'the king of Macedon', against: 'The satraps',
+      teaser: 'The satraps of Asia Minor wait for you behind a river with steep banks.', title: 'The Granicus', short: 'THE GRANICUS · 334 BC', year: '334 BC', date: 'May 334 BC', you: 'Alexander', general: 'Alexander', against: 'The satraps',
       sides: { carthage: 'Macedon', rome: 'Persia' }, palette: { rome: 'senate' }, mythical: true, go: 'Into the river',
       setting: 'The satraps hold the far bank of a fast river, their horsemen along the top of a steep slope, Greek mercenaries on the rise behind.',
       inHistory: { text: 'Parmenio urged him to camp and cross at dawn. Alexander led his horsemen into the river at once, late in the day as it was.', source: 'ARRIAN 1.13 · PLUTARCH, ALEXANDER 16.2' },
@@ -273,7 +285,11 @@ export const CONTENT = {
         mist: 'You marched through the night. Mist lies on the river: men inside it cannot be seen until the enemy is close. Missiles fall short in it.',
       },
       deployTip: 'Drag units anywhere in the blue zone. Men in deep water or on the steep bank fight badly, and pikes lose their hedge there; the fords are firm. Archers can shoot across the river.',
-      chapter: [],
+      chapter: [
+        { dark: true, kicker: 'ALEXANDER’S WARS · CHAPTER II', title: 'Into Asia', body: 'In 336 BC Philip is murdered at Aegae, and his twenty-year-old son is king. Two years later Alexander crosses the Hellespont into Asia with his father’s army, to make war on the Persian Empire.', after: 'The satraps of Asia Minor do not wait for the Great King. They gather their horse on the river Granicus, across his road.' },
+        { kicker: 'THE GRANICUS · MAY 334 BC', title: 'A river with steep banks', body: 'Arrian says the satraps lined the far bank with their horse in a long front, and set their Greek mercenaries on the rise behind. The old general Parmenio urged Alexander to camp for the night and cross at dawn.', quote: '“these banks are steep and in some places abrupt”', source: 'PARMENIO · ARRIAN 1.13', after: 'Plutarch has Alexander answer that the Hellespont would blush for shame if, having crossed it, he feared this little river (Alexander 16). Diodorus tells the day differently; the debrief says how.', cards: [['PERSIA', '“The Persian cavalry were about 20,000 in number”', 'ARRIAN 1.14'], ['THE MERCENARIES', 'Greek foot in Persian pay, “a little short of the same number”', 'ARRIAN 1.14']] },
+        { kicker: 'WHAT TO WATCH FOR', title: 'Before you fight', body: 'Deep water and the steep bank slow and tire men, and men fighting there hit softer and fall faster. Pikes lose their hedge on the slope. The ford on your far left is firm ground. Your archers can shoot across the river.', question: { q: 'The Persian horse waits along the top of the bank. How should your army get up it?', options: ['Straight up the steepest bank, all along the line at once', 'Arrows on the bank first, then up where the footing is firm, with horsemen beside the foot', 'Wait on your side until they come down to you'], answer: 1, why: 'Men climbing a steep bank fight at a disadvantage, and pikes lose their hedge there. Soften the bank, cross where it is firm, and reach the top in order. The satraps have no reason to come down.' } },
+      ],
       debrief: [
         { kicker: 'WHAT REALLY HAPPENED', title: 'Into the river', body: 'Arrian says Alexander sent lancers and one squadron of Companions in first, then followed with the right wing, angling against the current so his line came out of the water in order. The first men up the bank were met from above.', quote: '“casting javelins into the river from their commanding position on the bank”', source: 'ARRIAN 1.15.1', after: 'Once the fight reached the top of the bank, the Companions’ lances told against the Persian horse. Diodorus has Alexander cross unopposed at dawn instead (17.19); historians still argue which account to trust.' },
         { kicker: 'BLACK CLEITUS', title: 'A blow from behind', body: 'In the press Alexander was struck on the helmet. As the satrap Spithridates raised his sword behind him, Cleitus, son of Dropidas, struck first.', quote: '“hitting him on the arm, cut it off, scimitar and all”', source: 'ARRIAN 1.15.8', after: 'Plutarch tells the same story with a battle-axe and a spear (Alexander 16). Six years later, at a banquet, Alexander killed Cleitus with his own hand.' },
@@ -293,7 +309,7 @@ export const CONTENT = {
 
     // Darius on the Pinarus: Arrian 2.7–12 (Mythical General mode)
     issus: {
-      teaser: 'The Great King has come down to the coast behind you, and waits across a little river.', title: 'Issus', short: 'ISSUS · 333 BC', year: '333 BC', date: 'November 333 BC', you: 'the king of Macedon', against: 'Darius',
+      teaser: 'The Great King has come down to the coast behind you, and waits across a little river.', title: 'Issus', short: 'ISSUS · 333 BC', year: '333 BC', date: 'November 333 BC', you: 'Alexander', general: 'Alexander', against: 'Darius',
       sides: { carthage: 'Macedon', rome: 'Persia' }, palette: { rome: 'senate' }, mythical: true, go: 'Across the Pinarus',
       setting: 'A narrow plain between the sea and the mountains, the river Pinarus between the armies, and the Great King in the middle of his line.',
       inHistory: { text: 'Darius marched round behind Alexander and came down to the coast; Alexander turned back to meet him on the narrow plain.', source: 'ARRIAN 2.7–8' },
@@ -306,7 +322,11 @@ export const CONTENT = {
         early: 'A forced march: you are here before the stockades are built and before his line is formed. Your men are tired.',
       },
       deployTip: 'Drag units anywhere in the blue zone. The stockaded bank is bad footing; the open river is not. Watch the hill behind your right.',
-      chapter: [],
+      chapter: [
+        { dark: true, kicker: 'ALEXANDER’S WARS · CHAPTER III', title: 'Behind You', body: 'Through 334 and 333 BC Alexander takes the coast of Asia Minor, city by city. Now the Great King himself, Darius III, has raised an army and marched west. Alexander goes south along the coast to meet him, and the two armies miss each other in the mountains.', quote: '“came without being noticed to the rear of Alexander”', source: 'DARIUS · ARRIAN 2.7', after: 'Alexander turns back. They meet on a narrow plain between the mountains and the sea, with the little river Pinarus between them.' },
+        { kicker: 'CILICIA · NOVEMBER 333 BC', title: 'The Great King’s line', body: 'Arrian says Darius set his Greek mercenaries opposite the Macedonian phalanx, with Kardakes on either side, massed his horse by the sea, and sent troops onto a spur of the mountain behind Alexander’s right. Darius himself stood in the middle of his line, as Persian kings did.', quote: '“said to number about 600,000 fighting men”', source: 'ARRIAN 2.8 · the Great King’s army', after: 'Historians treat that number as far too high: the plain could not have held them.', cards: [['DARIUS', '“where it seemed more easy to ascend, he extended a stockade along it”', 'ARRIAN 2.10'], ['MACEDON', 'The phalanx in the centre, the Companions on the right, Parmenio and the Thessalians by the sea', 'after ARRIAN 2.8–9']] },
+        { kicker: 'WHAT TO WATCH FOR', title: 'Before you fight', body: 'The stockaded bank is bad footing; the rest of the river can be waded. Darius commands from behind his centre, and an army that sees its king leave the field loses heart all along the line. Watch the hill behind your right.', question: { q: 'The Great King stands in the middle of his line. Why does he matter to you?', options: ['Killing a king ends every war', 'His army looks to him: if he leaves the field, his whole line loses heart', 'He does not: fight the line and ignore him'], answer: 1, why: 'A Persian army is held together by its king. Break the troops near him, and see whether he stays.' } },
+      ],
       debrief: [
         { kicker: 'WHAT REALLY HAPPENED', title: 'Into the river at a run', body: 'Alexander led the right wing across the Pinarus at a run and broke the Persian left. In the centre the phalanx lost its line climbing the bank, and Darius’s Greek mercenaries drove into the gaps.', quote: '“attacked the Macedonians at the point where they saw their phalanx especially disordered”', source: 'ARRIAN 2.10', after: 'Then the victorious right wing turned in on the mercenaries’ flank.' },
         { kicker: 'THE GREAT KING', title: 'Darius flees', body: 'When his left gave way, Darius turned his chariot and fled, leaving his mother, his wife and his children in the camp. Alexander treated them as royalty.', source: 'after ARRIAN 2.11–12' },
@@ -326,7 +346,7 @@ export const CONTENT = {
 
     // Darius's last army: Arrian 3.8–15 (Mythical General mode)
     gaugamela: {
-      teaser: 'The Great King’s whole army, on a plain he has levelled for his chariots.', title: 'Gaugamela', short: 'GAUGAMELA · 331 BC', year: '331 BC', date: 'October 331 BC', you: 'the king of Macedon', against: 'Darius',
+      teaser: 'The Great King’s whole army, on a plain he has levelled for his chariots.', title: 'Gaugamela', short: 'GAUGAMELA · 331 BC', year: '331 BC', date: 'October 331 BC', you: 'Alexander', general: 'Alexander', against: 'Darius',
       sides: { carthage: 'Macedon', rome: 'Persia' }, palette: { rome: 'senate' }, mythical: true, go: 'Onto the plain',
       setting: 'Open ground as far as the eye can see, levelled for chariots, and a Persian line far longer than yours.',
       inHistory: { text: 'Parmenio urged an attack by night. Alexander answered that he would not steal a victory.', source: 'ARRIAN 3.10' },
@@ -339,7 +359,11 @@ export const CONTENT = {
         early: 'A forced march: you arrive before his line is formed. Your men are tired.',
       },
       deployTip: 'Drag units anywhere in the blue zone. Javelinmen kill chariot drivers, and open ranks of foot let chariots through. Keep something back for horsemen who come round your flanks.',
-      chapter: [],
+      chapter: [
+        { dark: true, kicker: 'ALEXANDER’S WARS · CHAPTER V', title: 'The Whole Empire', body: 'Darius has offered terms and been refused. For two years he has gathered the strength of his empire, from Bactria to the borders of India. Alexander, master of Egypt, marches east across the Euphrates and the Tigris to find him.', quote: '“40,000 cavalry, 1,000,000 infantry, and 200 scythe-bearing chariots”', source: 'ARRIAN 3.8 · as it was reported', after: 'No historian believes those numbers. Every source agrees that the Persian line was far longer than Alexander’s.' },
+        { kicker: 'NEAR ARBELA · OCTOBER 331 BC', title: 'A night under arms', body: 'Darius had the plain levelled so his chariots could run, and kept his army standing in its ranks all night for fear of a surprise attack. In Alexander’s camp, Parmenio urged an attack in the dark.', quote: '“it would be mean to steal a victory”', source: 'ALEXANDER, ANSWERING PARMENIO · ARRIAN 3.10', cards: [['PERSIA', 'Scythed chariots and about fifteen elephants in front; horse beyond both your wings', 'after ARRIAN 3.8, 3.11'], ['MACEDON', 'A second line behind the first, ready to face about if the enemy came round', 'after ARRIAN 3.12']] },
+        { kicker: 'WHAT TO WATCH FOR', title: 'Before you fight', body: 'Chariots strike once and hard. Javelins kill their drivers, and open ranks of foot let them through. His line overlaps yours at both ends: keep something back for horsemen who come round your flanks. Beasts that panic trample both sides.', question: { q: 'The scythed chariots are coming at your line. What should your foot do?', options: ['Close up tight and brace for the blow', 'Javelins at the drivers, and open the ranks to let the rest through', 'Fall back behind the cavalry'], answer: 1, why: 'A chariot is dangerous only while it has a driver and something solid to hit. Javelins kill drivers; an open lane lets a team run on to men waiting behind.' } },
+      ],
       debrief: [
         { kicker: 'WHAT REALLY HAPPENED', title: 'The chariots', body: 'The chariots charged first. The Agrianians and javelinmen met them with javelins and pulled drivers down; where they reached the line, the men stepped aside and let them through.', quote: '“The men stood apart and opened their ranks”', source: 'ARRIAN 3.13', after: 'Most of the chariots that got through were taken behind the line.' },
         { kicker: 'THE GAP', title: 'Straight at the king', body: 'As the Persian horse rode out to get round his right, a gap opened in their line. Alexander led the Companions through it, straight toward Darius, and Darius fled.', source: 'after ARRIAN 3.14' },
@@ -360,7 +384,7 @@ export const CONTENT = {
 
     // King Porus on the Hydaspes: Arrian 5.9–19 (Mythical General mode)
     hydaspes: {
-      teaser: 'King Porus, his elephants, and a river between you.', title: 'The Hydaspes', short: 'HYDASPES · 326 BC', year: '326 BC', date: 'Spring 326 BC', you: 'the king of Macedon', against: 'Porus',
+      teaser: 'King Porus, his elephants, and a river between you.', title: 'The Hydaspes', short: 'HYDASPES · 326 BC', year: '326 BC', date: 'Spring 326 BC', you: 'Alexander', general: 'Alexander', against: 'Porus',
       sides: { carthage: 'Macedon', rome: 'India' }, palette: { rome: 'senate' }, mythical: true, go: 'Against Porus',
       setting: 'A plain by the river, turned to clay by the rain. King Porus has his elephants out in front of his foot, with horse and chariots on both wings.',
       inHistory: { text: 'Porus held the far bank with his elephants. Night after night Alexander raised a clamour along the river, until Porus no longer marched to meet it; then he slipped across upstream.', source: 'ARRIAN 5.10–13' },
@@ -373,7 +397,11 @@ export const CONTENT = {
         early: 'A forced march: you catch him before his line is formed. Your men are tired.',
       },
       deployTip: 'Horses fear elephants: keep your cavalry away from them. Javelins and arrows bring the beasts down or drive them mad, and a panicked elephant tramples both sides. Chariots bog down in the clay.',
-      chapter: [],
+      chapter: [
+        { dark: true, kicker: 'ALEXANDER’S WARS · CHAPTER VIII', title: 'India', body: 'In 327 BC Alexander crosses the Hindu Kush into India. Taxiles, king of Taxila, joins him. Beyond the river Hydaspes, King Porus will not.', quote: '“his large troop of elephants lining the opposite bank”', source: 'PORUS · ARRIAN 5.9', after: 'It is spring 326 BC, the river is high, and the rains have come.' },
+        { kicker: 'THE PUNJAB · SPRING 326 BC', title: 'Horses and elephants', body: 'Arrian says Alexander could not force the river in front of Porus: his horses would panic at the sight of the elephants. Night after night he raised a clamour along the bank as if to cross, until Porus no longer marched to meet it. Then he crossed upstream.', quote: '“when they looked across and saw the elephants they would become frantic”', source: 'ARRIAN 5.10 · the horses', after: 'The clay on your field is the rain’s work; the exact place of the battle is debated.', cards: [['PORUS', 'Elephants in front, each a plethrum from the next, foot behind, horse and chariots on the wings', 'after ARRIAN 5.15'], ['THE NIGHT', '“In the night a furious storm of rain occurred”', 'ARRIAN 5.12']] },
+        { kicker: 'WHAT TO WATCH FOR', title: 'Before you fight', body: 'Horses fear elephants: keep your cavalry away from them. Javelins and arrows bring the beasts down or drive them mad, and a panicked elephant tramples both sides. Chariots bog down in the clay.', question: { q: 'Porus’s elephants stand in front of his whole line. Where do you strike first?', options: ['Straight at the elephants with your Companions', 'At the Indian horse on a wing, away from the elephants, with javelins ready for the beasts', 'At the elephants with the phalanx, pikes levelled'], answer: 1, why: 'Your horses will not face elephants. Beat the enemy horse where the beasts are not, and let missiles madden the elephants: frightened, they hurt their own side as much as yours.' } },
+      ],
       debrief: [
         { kicker: 'WHAT REALLY HAPPENED', title: 'Not at the elephants', body: 'Alexander would not attack the centre, where the elephants stood. He sent his horse archers and the Companions against the Indian horse on the left, and Coenus round the other wing to come up behind it.', quote: '“driven to the elephants, as to a friendly wall, for refuge”', source: 'ARRIAN 5.17 · the Indian horse', after: 'Javelins killed most of the drivers, and the beasts, hemmed in, hurt their own side as much as the enemy.' },
         { kicker: 'THE KING', title: 'Porus', body: 'Porus did not set his men an example of flight, as Darius had. He fought on while any body of Indians held together, and only turned his elephant away when he was wounded in the right shoulder. Asked how he wished to be treated, he answered:', quote: '“Treat me, Alexander, in a kingly way!”', source: 'ARRIAN 5.18–19' },
@@ -393,7 +421,7 @@ export const CONTENT = {
 
     // The Scythians on the Jaxartes: Arrian 4.4 (Mythical General mode; the lancers are invented)
     jaxartes: {
-      teaser: 'Scythian horsemen on the far bank, at the edge of the empire.', title: 'The Jaxartes', short: 'JAXARTES · 329 BC', year: '329 BC', date: 'Summer 329 BC', you: 'the king of Macedon', against: 'the Scythians',
+      teaser: 'Scythian horsemen on the far bank, at the edge of the empire.', title: 'The Jaxartes', short: 'JAXARTES · 329 BC', year: '329 BC', date: 'Summer 329 BC', you: 'Alexander', general: 'Alexander', against: 'the Scythians',
       sides: { carthage: 'Macedon', rome: 'Scythians' }, palette: { rome: 'senate' }, mythical: true, go: 'Onto the steppe',
       setting: 'Open steppe, the river behind you, and horse archers who ride away from anything that charges them. The lancers waiting with their chief are invented for the game.',
       inHistory: { text: 'The Scythians gathered on the far bank. Alexander had skins made ready to cross on, and his engines shot at the horsemen riding along the bank.', source: 'ARRIAN 4.4' },
@@ -406,7 +434,11 @@ export const CONTENT = {
         early: 'A forced march: you are across before most of them have come up. Your men are tired.',
       },
       deployTip: 'Horse archers ride away from anything that charges them, and shoot at men your archers do not cover. A volley checks them for a few moments: keep your horsemen close to your archers.',
-      chapter: [],
+      chapter: [
+        { dark: true, kicker: 'ALEXANDER’S WARS · CHAPTER VII', title: 'The Edge of the World', body: 'Darius is dead, killed in 330 BC by his own satraps as they fled. Alexander has followed his killers into Bactria and Sogdiana, the far north-east of the empire, and on the river Jaxartes he is founding a city.', after: 'Across the river, on the open steppe, the Scythians gather to see what he will do.' },
+        { kicker: 'SOGDIANA · SUMMER 329 BC', title: 'Horsemen who will not stand', body: 'Arrian says Alexander had skins made ready to cross the river on, and set his engines on the bank to shoot at the Scythians riding along the far side. The first squadrons he sent across found an enemy who would not stand.', quote: '“riding round them in circles, wounded them”', source: 'ARRIAN 4.4 · the first squadrons across', after: 'The lancers waiting behind the horse archers, and their chief, are invented for the game.', cards: [['THE SCYTHIANS', 'Horse archers who ride away from anything that charges them, with arrows to spare', ''], ['YOUR ARMY', 'The Companions, archers, Agrianian javelinmen and other light troops', 'after ARRIAN 4.4']] },
+        { kicker: 'WHAT TO WATCH FOR', title: 'Before you fight', body: 'Horse archers ride away from a charge, and pick on men your archers do not cover. A volley checks them for a few moments. Horsemen on their own cannot catch them.', question: { q: 'Your first squadrons are ridden round in circles and shot. What do you change?', options: ['Send more cavalry, faster', 'Mix archers and light troops in with the horse, so a volley checks them and the horse can close', 'Pull back across the river and leave them'], answer: 1, why: 'Cavalry alone chases and never catches. A volley stops horse archers for a moment, and horsemen close beside the archers can use that moment.' } },
+      ],
       debrief: [
         { kicker: 'WHAT REALLY HAPPENED', title: 'Riding in circles', body: 'Alexander sent a few squadrons out first. The Scythians rode round them in circles, shooting, and got away with ease. Then he mixed his archers, the Agrianians and other light troops among his horse, and charged.', quote: '“no longer able as before to wheel their cavalry force round in circles”', source: 'ARRIAN 4.4', after: 'Caught at last, the Scythians fled.' },
         { kicker: 'THE COST', title: 'Bad water', body: 'About a thousand Scythians fell, Satraces, one of their chiefs, among them, and a hundred and fifty were taken. Alexander had drunk bad water and fell ill.', source: 'after ARRIAN 4.4' },
@@ -425,7 +457,7 @@ export const CONTENT = {
 
     // The fall of Tyre: Arrian 2.16–24 (Mythical General mode; the assault by land is invented)
     tyre: {
-      teaser: 'The island city would not let you in. Now its wall is breached.', title: 'Tyre', short: 'TYRE · 332 BC', year: '332 BC', date: 'Summer 332 BC', you: 'the king of Macedon', against: 'Tyre',
+      teaser: 'The island city would not let you in. Now its wall is breached.', title: 'Tyre', short: 'TYRE · 332 BC', year: '332 BC', date: 'Summer 332 BC', you: 'Alexander', general: 'Alexander', against: 'Tyre',
       sides: { carthage: 'Macedon', rome: 'Tyre' }, palette: { rome: 'senate' }, mythical: true, go: 'Into the breach',
       setting: 'The city wall, broken open at last, with the Tyrians massed behind it and slingers on the rampart. The real assault came from ships; here your mole has reached the wall and you go in by land.',
       inHistory: { text: 'Alexander wished to sacrifice to the Tyrian Heracles. The Tyrians would admit no Persian or Macedonian into their city, so he besieged it.', source: 'ARRIAN 2.16' },
@@ -438,7 +470,11 @@ export const CONTENT = {
         early: 'A forced march: a second breach by the harbour is still open, before the Tyrians can wall it up. Your men are tired.',
       },
       deployTip: 'Drag units anywhere in the blue zone. The breach is the only way in, and rubble is bad footing. Slingers on the rampart outrange your archers.',
-      chapter: [],
+      chapter: [
+        { dark: true, kicker: 'ALEXANDER’S WARS · CHAPTER IV', title: 'The Island City', body: 'After Issus the road south runs along the Phoenician coast, and its cities open their gates to Alexander. All but one. Tyre stands on an island off the shore, behind high walls, with a fleet of its own. Alexander asks to sacrifice to the Tyrian Heracles. The Tyrians answer with a decree:', quote: '“not to admit into the city any Persian or Macedonian”', source: 'ARRIAN 2.16', after: 'Alexander will not march on Egypt and leave a hostile harbour behind him. He lays siege to the island.' },
+        { kicker: 'PHOENICIA · 332 BC', title: 'A road across the sea', body: 'To reach the walls, Alexander’s men built a causeway out from the mainland, under missiles from the walls and attacks from Tyrian ships. The siege lasted for months, and engines were brought up to batter the wall.', quote: '“he resolved to construct a mole from the mainland to the city”', source: 'ARRIAN 2.18', after: 'In the game your mole has reached the wall, the engines have opened a breach, and you go in by land. The real last assault came from the sea: the land attack is invented.', cards: [['THE BREACH', 'One gap in the wall. The rest stands, and nobody climbs a wall in this game.', ''], ['TYRE', 'Citizens on the rampart, slingers at either end, a picked guard behind the gap', '']] },
+        { kicker: 'WHAT TO WATCH FOR', title: 'Before you fight', body: 'The breach is the only way in, and rubble is bad footing. Slingers on the high rampart outrange your archers. Only a few men can fight in a narrow gap at once.', question: { q: 'Only a few men can fight in the breach at once. Who should go in first?', options: ['The whole army at once, to swamp them', 'Missiles first to thin the rampart, then your best foot, with the rest fed in behind', 'Your cavalry, to ride through before they can close the gap'], answer: 1, why: 'Packed in a gap, men cannot use their numbers, and horses are wasted on rubble. Thin the slingers, send your best men in first, and keep the rest coming behind them.' } },
+      ],
       debrief: [
         { kicker: 'WHAT REALLY HAPPENED', title: 'From the ships', body: 'The last assault came from the sea. Engine-ships shook down a stretch of wall; when the breach was wide enough, other ships laid gangways onto it, and the hypaspists and Coenus’s brigade went up.', quote: '“Admetus was the first to mount the wall”', source: 'ARRIAN 2.23', after: 'He was killed there, but the men behind him took the wall.' },
         { kicker: 'THE CITY', title: 'Tyre falls', body: 'The Tyrians made a last stand by the chapel of Agenor. Those who fled into the temple of Heracles, the king Azemilcus among them, were spared; about thirty thousand others were sold as slaves.', source: 'after ARRIAN 2.24' },
@@ -457,7 +493,7 @@ export const CONTENT = {
 
     // Ariobarzanes's wall: Arrian 3.18 (Mythical General mode)
     persianGate: {
-      teaser: 'A wall across the only road to Persepolis, and an army on the heights above it.', title: 'The Persian Gate', short: 'PERSIAN GATE · 330 BC', year: '330 BC', date: 'Winter 331–330 BC', you: 'the king of Macedon', against: 'Ariobarzanes',
+      teaser: 'A wall across the only road to Persepolis, and an army on the heights above it.', title: 'The Persian Gate', short: 'PERSIAN GATE · 330 BC', year: '330 BC', date: 'Winter 331–330 BC', you: 'Alexander', general: 'Alexander', against: 'Ariobarzanes',
       sides: { carthage: 'Macedon', rome: 'Persia' }, palette: { rome: 'senate' }, mythical: true, go: 'Up the pass',
       setting: 'A narrow pass in the mountains, walled across from cliff to cliff, with slingers and archers on the heights on either side. The snow on the peaks is invented scenery.',
       inHistory: { text: 'On the road to Persepolis, Ariobarzanes, the satrap of Persis, was waiting in the pass with forty thousand foot and seven hundred horse.', source: 'ARRIAN 3.18' },
@@ -470,7 +506,11 @@ export const CONTENT = {
         early: 'A forced march: the wall is not finished, and a wide gap is open in the middle. Your men are tired.',
       },
       deployTip: 'Nobody climbs the wall or the mountainsides. To send men round, drag their route along the shepherd’s path.',
-      chapter: [],
+      chapter: [
+        { dark: true, kicker: 'ALEXANDER’S WARS · CHAPTER VI', title: 'The Road to Persepolis', body: 'Babylon and Susa have opened their gates. In midwinter Alexander turns toward Persepolis, the ceremonial heart of the Persian kings, and takes the shortest road, through the Zagros mountains.', after: 'Ariobarzanes, the satrap of Persis, has closed it.' },
+        { kicker: 'THE ZAGROS · WINTER 331–330 BC', title: 'A wall across the pass', body: 'Arrian says Ariobarzanes held a narrow pass with forty thousand foot and seven hundred horse, and his men held the heights on either side of it.', quote: '“had built a wall across the pass”', source: 'ARRIAN 3.18', after: 'Prisoners told Alexander there was another way round to the far end of the pass. The snow on the peaks is invented scenery, and exactly where the pass lay is debated.', cards: [['THE WALL', 'Cliff to cliff, one gate in the middle. Nobody climbs the wall or the mountainsides.', ''], ['THE PATH', 'A shepherd’s path round the heights, for whoever you send along it', 'invented: the real route is debated']] },
+        { kicker: 'WHAT TO WATCH FOR', title: 'Before you fight', body: 'Missiles from the heights fall on anyone at the wall, and the gate is the only way through it. A force sent round by the path is out of your reach while it marches: drag its route along the path.', question: { q: 'The wall cannot be climbed and the heights rain missiles. How do you break a position like this?', options: ['Storm the gate again and again until it gives', 'Keep them busy at the wall while a force goes round, and strike from both sides together', 'Wait in the valley for them to come out'], answer: 1, why: 'Men watching a wall in front of them cannot also face an enemy behind them. The blow from behind counts most when the front is pressed at the same moment.' } },
+      ],
       debrief: [
         { kicker: 'WHAT REALLY HAPPENED', title: 'Round by night', body: 'The first assault was driven back under missiles from the heights. Then prisoners led Alexander round by a rough, narrow path, marching by night. Craterus stayed at the wall, ordered to attack when he heard the trumpets.', quote: '“the trumpets gave the signal to Craterus”', source: 'ARRIAN 3.18', after: 'Attacked from both sides at once, the Persians broke.' },
         { kicker: 'THE SATRAP', title: 'Into the mountains', body: 'Many Persians were cut down at close quarters; others fell from the precipices as they fled. Arrian says Ariobarzanes escaped into the mountains with a few horsemen. Curtius says he was caught and killed soon after.', source: 'after ARRIAN 3.18 · CURTIUS 5.4' },

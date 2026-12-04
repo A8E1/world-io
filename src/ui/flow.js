@@ -38,7 +38,8 @@ export function select(ids) { S.sel = ids; S.mode = null; setPanelOpen(); S.pane
 
 /** The armies at the start of a deployment: a Mythical battle deploys by your doctrine, Cannae by its preset. */
 function freshUnits(formation) {
-  const u = E.SCENARIOS[S.scn].setup(S.myth ? { ...S.myth.opts, name: S.myth.name } : undefined);
+  const gen = C.battles[S.scn].general; // History names the general (Alexander); a life names its own
+  const u = E.SCENARIOS[S.scn].setup(S.myth ? { ...S.myth.opts, name: S.myth.name } : gen ? { name: gen } : undefined);
   if (S.myth) E.applyFormation(u, S.myth.doctrine, ground().deploy); else if (formation && S.scn === 'cannae') E.applyFormation(u, formation);
   Render.reset(); return u;
 }
@@ -49,7 +50,7 @@ export function go(screen) {
   $('timeline').style.display = screen === 'replay' ? '' : 'none';
   // toasts and the last messenger belong to the screen that raised them
   $('dispatch').innerHTML = ''; $('lesson').innerHTML = ''; $('toasts').innerHTML = ''; S.lastOrder = null;
-  if (['menu', 'campaign', 'captains', 'chapter', 'debrief', 'end', 'formations', 'prebattle', 'mythEra', 'mythBirth', 'mythMap', 'mythLegacy'].includes(screen)) renderScreen();
+  if (['menu', 'campaign', 'alexander', 'captains', 'chapter', 'debrief', 'end', 'formations', 'prebattle', 'mythEra', 'mythBirth', 'mythMap', 'mythLegacy'].includes(screen)) renderScreen();
   setPanelOpen(); renderTop();
   if (screen === 'battle' && S.tutorial) renderLesson();
 }

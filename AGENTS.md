@@ -1,6 +1,6 @@
 # world.io — notes for agents
 
-A single-file web game: Hannibal at Cannae, 216 BC. Every push to `main` runs CI; GitHub Pages publishes `index.html` only if every check passes.
+A single-file web game of ancient battles. History mode: Hannibal's War, Alexander's Wars and Great Captains, each battle read (chapter) before it is fought and debriefed after. Mythical General (a roguelite life) is paused and greyed out on the menu; `?myth` opens it. Every push to `main` runs CI; GitHub Pages publishes `index.html` only if every check passes.
 
 ## Commands
 

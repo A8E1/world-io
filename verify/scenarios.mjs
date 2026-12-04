@@ -13,7 +13,7 @@ const battlesGolden = JSON.parse(readFileSync(join(ROOT, 'test/fixtures/battles.
 /** Saves a Mythical life (or none) as the game would and reloads, as if the player came back later. */
 async function seedLife(g, saved) {
   await g.page.evaluate((v) => { if (v) localStorage.setItem('worldio.myth', JSON.stringify(v)); else localStorage.removeItem('worldio.myth'); }, saved);
-  const u = new URL(g.page.url()); u.search = ''; // the game itself, not a preview link
+  const u = new URL(g.page.url()); u.search = '?myth'; // the game itself, not a preview link, with paused Mythical mode opened
   await g.page.goto(u.href); await g.page.waitForFunction(() => !!window.__worldio);
 }
 /** A life that has won Chaeronea and has its next season to decide. */
@@ -107,6 +107,52 @@ export const scenarios = {
       expect(drawn.includes('leg0') && drawn.includes('afrL'), `legions and your army are drawn in deployment: ${drawn}`);
       expect(!drawn.includes('acav'), 'the unscouted Roman allied horse is not drawn before battle');
       await g.shot('deployment');
+    },
+  },
+
+  'alexander-campaign': {
+    about: 'Menu → Alexander’s Wars: eight chapters on the road, Chaeronea open and the rest locked; its chapter (sourced, no outcome, a commander’s question) leads to a deployment where your general is Alexander and there are no legend abilities; fought and debriefed, it opens the Granicus. Mythical General is greyed out on the menu.',
+    async run(g) {
+      await g.page.evaluate(() => localStorage.removeItem('worldio.progress'));
+      await g.page.reload(); await g.page.waitForFunction(() => !!window.__worldio);
+      expect(await g.page.locator('[data-act="mythStart"]').isDisabled(), 'Mythical General is paused: its card is greyed out and does nothing');
+      expect(/Alexander’s Wars/.test(await g.page.locator('#screen').innerText()), 'the History card names Alexander’s Wars');
+      await g.shot('menu');
+      await g.press('begin-campaign'); await g.press('openAlexander');
+      await g.waitFor((st) => st.screen === 'alexander', 'Alexander’s Wars');
+      let text = await g.page.locator('#screen').innerText();
+      expect(/Alexander’s Wars/.test(text) && /338–326 BC/.test(text) && /READ THE CHAPTER/.test(text), 'the campaign opens on Chaeronea');
+      expect((await g.page.locator('[data-act="libPick"]').count()) === 8, 'eight battles on the road');
+      for (const id of ['granicus', 'issus', 'tyre', 'gaugamela', 'persianGate', 'jaxartes', 'hydaspes']) expect((await g.page.locator(`[data-act="libPick"][data-k="${id}"] svg[aria-label="locked"]`).count()) === 1, `${id} is locked for a new player`);
+      await g.shot('campaign');
+      await g.press('openChapter'); await g.waitFor((st) => st.screen === 'chapter' && st.scenario === 'chaeronea', 'the Chaeronea chapter');
+      for (let i = 0; i < 6 && (await g.page.locator('[data-act="chapterNext"]').count()); i++) {
+        text = await g.page.locator('#screen').innerText();
+        expect(!/first to break|Perish miserably|Greece is Macedon/.test(text), 'the chapter never tells how the battle ended');
+        if (i === 0) expect(/PLUTARCH, ALEXANDER 6\.5/.test(text), 'the chapter’s quote is cited by book and section');
+        await g.shot(`chapter-${i + 1}`); await g.press('chapterNext');
+      }
+      expect(await g.page.locator('[data-act="toDeploy"]').isDisabled(), 'you cannot deploy before answering');
+      await g.press('answer', 1); await g.shot('question-answered');
+      await g.press('toDeploy');
+      await g.waitFor((st) => st.screen === 'deploy' && st.scenario === 'chaeronea', 'the Chaeronea deployment');
+      expect((await g.unit('you')).name === 'Alexander', 'your general is Alexander');
+      await g.shot('deployment');
+      await g.press('begin'); const s = await g.waitFor((st) => st.screen === 'battle', 'battle');
+      expect(s.legend === null && (await g.page.locator('[data-act="ability"]').count()) === 0, 'a History battle has no legend abilities');
+      // a fought battle (campaign-gating-and-debrief fights one to its end): its debrief waits in the library
+      await g.page.evaluate(() => localStorage.setItem('worldio.progress', JSON.stringify({ read: { chaeronea: true }, fought: { chaeronea: { win: true } }, debriefed: {}, legacy: false })));
+      await g.page.reload(); await g.page.waitForFunction(() => !!window.__worldio);
+      await g.press('begin-campaign'); await g.press('openAlexander');
+      expect(/DEBRIEF WAITING/.test(await g.page.locator('#screen').innerText()), 'a fought battle’s debrief is waiting');
+      await g.press('openDebrief'); await g.waitFor((st) => st.screen === 'debrief', 'the debrief');
+      expect(/PLUTARCH, ALEXANDER 9\.2/.test(await g.page.locator('#screen').innerText()), 'the debrief is sourced');
+      await g.shot('debrief');
+      while (await g.page.locator('[data-act="debriefNext"]').count()) await g.press('debriefNext');
+      await g.press('finishDebrief');
+      await g.waitFor((x) => x.screen === 'alexander', 'back in Alexander’s Wars');
+      expect(/A new chapter is open: The Granicus/.test(await g.page.locator('#screen').innerText()), 'finishing the debrief opens the Granicus');
+      await g.shot('granicus-open');
     },
   },
 

@@ -3,9 +3,11 @@ import E from '../engine.js';
 import C from '../content.js';
 import Render from '../render.js';
 import { $, S, FINE, esc, fmt, clock } from './state.js';
-import { campaignHTML, captainsHTML, chapterHTML, debriefHTML } from './library.js';
+import { campaignHTML, captainsHTML, chapterHTML, debriefHTML, shelfOf } from './library.js';
 import { prebattleHTML } from './prebattle.js';
 import { modeCardHTML, eraHTML, birthHTML, mapHTML, legacyHTML } from './myth.js';
+
+const SHELF_ACT = { campaign: 'openCampaign', alexander: 'openAlexander', captains: 'openCaptains' };
 
 export function renderScreen() {
   const el = $('screen'), sc = S.screen;
@@ -17,7 +19,7 @@ export function renderScreen() {
       <div style="font-family:Cinzel,serif;font-size:32px;line-height:1">Battles of the Ancient World</div>
       <div class="menugrid">
         <button class="shelf mode" data-act="begin-campaign"><span class="kicker" style="color:#C9A27A">HISTORY</span><span class="t">Read it, then fight it</span>
-          <span class="d serif">The sources decide where everyone stands. The truth about how it ended is told only after you have fought.</span><span class="g">Hannibal’s War · Great Captains</span></button>
+          <span class="d serif">The sources decide where everyone stands. The truth about how it ended is told only after you have fought.</span><span class="g">Hannibal’s War · Alexander’s Wars · Great Captains</span></button>
         ${modeCardHTML()}
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -26,14 +28,14 @@ export function renderScreen() {
         ${S.lastGame ? '<button data-act="replayLast" style="background:transparent;color:#F3EFE6;border-color:#4A4337">Watch last battle</button>' : ''}
       </div>
       <div class="muted" style="color:#A89E8C">${FINE ? 'Click to select · drag a box for several · right-click to command · Esc cancels a drag · Space pauses' : 'Tap to look · drag from a unit to command · drag back onto it to cancel'}</div></div>`;
-  } else if (sc === 'campaign') {
-    h = campaignHTML(); cls = 'light lib';
+  } else if (sc === 'campaign' || sc === 'alexander') {
+    h = campaignHTML(sc); cls = 'light lib';
   } else if (sc === 'captains') {
     h = captainsHTML(); cls = 'light lib';
   } else if (sc === 'chapter') {
     const c = chapterHTML(); h = c.html; cls = c.dark ? 'sdark' : 'light';
   } else if (sc === 'debrief') {
-    h = `<div class="wrap"><div class="libhead"><div class="kicker">${esc(C.battles[S.scn].title.toUpperCase())} · DEBRIEF</div><button class="sm" data-act="${C.campaign.includes(S.scn) ? 'openCampaign' : 'openCaptains'}">Back to the library</button></div>${debriefHTML(false)}</div>`;
+    h = `<div class="wrap"><div class="libhead"><div class="kicker">${esc(C.battles[S.scn].title.toUpperCase())} · DEBRIEF</div><button class="sm" data-act="${SHELF_ACT[shelfOf(S.scn)]}">Back to the library</button></div>${debriefHTML(false)}</div>`;
   } else if (sc === 'end') {
     h = endHTML();
   } else if (sc === 'formations') {
@@ -111,8 +113,8 @@ function endHTML() {
 /** A life's battle leads back to the map (it cannot be fought again); everything else can be. */
 function endButtons(b) {
   if (S.myth && S.myth.life) return `<button class="dark" data-act="toMap">${S.legacy && !S.life ? 'Your legacy' : 'Back to the map'}</button><button data-act="watchReplay">Watch replay</button>`;
-  if (C.battles[b.scenario].mythical) return '<button class="dark" data-act="watchReplay">Watch replay</button><button data-act="playAgain">Play again</button><button data-act="menu">Menu</button>';
-  return `${S.tutorial ? '' : '<button class="dark" data-act="watchReplay">Watch replay</button>'}<button data-act="playAgain">Play again</button><button data-act="${C.campaign.includes(b.scenario) ? 'openCampaign' : 'openCaptains'}">Library</button><button data-act="menu">Menu</button>`;
+  if (S.myth) return '<button class="dark" data-act="watchReplay">Watch replay</button><button data-act="playAgain">Play again</button><button data-act="menu">Menu</button>';
+  return `${S.tutorial ? '' : '<button class="dark" data-act="watchReplay">Watch replay</button>'}<button data-act="playAgain">Play again</button><button data-act="${SHELF_ACT[shelfOf(b.scenario)]}">Library</button><button data-act="menu">Menu</button>`;
 }
 function miniMap(key) {
   const f = E.FORMATIONS[key], sx = 0.3, sy = 0.42, ox = -10, oy = -18;

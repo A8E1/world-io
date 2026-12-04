@@ -10,7 +10,7 @@ import { renderTop, updateTop } from './topbar.js';
 import { renderScreen } from './screens.js';
 import { lessonEvent, nextLesson, renderLesson } from './tutorial.js';
 import { openReplay, takeCommand } from './replay.js';
-import { markRead, finishDebrief, canFight } from './library.js';
+import { markRead, finishDebrief, canFight, shelfOf } from './library.js';
 import { pickDoctrine, toggleAbility } from './prebattle.js';
 import * as Myth from './myth.js';
 import { castAbility } from './orders.js';
@@ -34,6 +34,7 @@ export function act(a, el) {
     case 'formation': if (S.scn === 'cannae') { S.formation = el.dataset.k; E.applyFormation(S.units, S.formation); Render.reset(); S.panelSig = ''; } break;
     case 'begin': startBattle(); break;
     case 'begin-campaign': case 'openCampaign': S.libShelf = 'campaign'; S.libSel = null; go('campaign'); break;
+    case 'openAlexander': S.libShelf = 'alexander'; S.libSel = null; go('alexander'); break;
     case 'openCaptains': S.libShelf = 'captains'; S.libSel = null; go('captains'); break;
     case 'libPick': S.libSel = el.dataset.k; S.justOpened = null; renderScreen(); break;
     case 'openChapter': S.scn = el.dataset.k; S.chapterIdx = 0; S.chapterAnswer = null; go('chapter'); break;
@@ -52,7 +53,7 @@ export function act(a, el) {
     case 'debriefNext': S.debriefIdx++; renderScreen(); break;
     case 'debriefPrev': S.debriefIdx = Math.max(0, S.debriefIdx - 1); renderScreen(); break;
     case 'finishDebrief': {
-      const opened = finishDebrief(); S.libSel = opened || S.scn; S.libShelf = C.campaign.includes(S.scn) ? 'campaign' : 'captains';
+      const opened = finishDebrief(); S.libSel = opened || S.scn; S.libShelf = shelfOf(S.scn);
       S.justOpened = opened; go(S.libShelf);
       break;
     }
@@ -69,7 +70,7 @@ export function act(a, el) {
     case 'endTab': S.endTab = el.dataset.k; S.debriefIdx = 0; renderScreen(); break;
     case 'watchReplay': openReplay(S.lastGame); break;
     case 'replayLast': openReplay(S.lastGame); break;
-    case 'playAgain': if (C.battles[S.scn].mythical && S.pre && !S.pre.life) go('prebattle'); else if (!C.battles[S.scn].mythical) startDeploy(S.scn === 'cannae' ? S.formation : null); break;
+    case 'playAgain': if (S.myth && S.pre && !S.pre.life) go('prebattle'); else if (!S.myth) startDeploy(S.scn === 'cannae' ? S.formation : null); break;
     case 'preDoctrine': pickDoctrine(el.dataset.k); renderScreen(); break;
     case 'preAbility': toggleAbility(el.dataset.k); renderScreen(); break;
     case 'preGo': if (S.pre.picks.length === 2) startDeploy(null, S.pre.scn, { name: S.pre.you.name, legend: S.pre.picks.slice(), doctrine: S.pre.doctrine, opts: S.pre.opts, life: !!S.pre.life, unscouted: S.pre.unscouted }); break;
