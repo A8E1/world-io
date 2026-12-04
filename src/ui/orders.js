@@ -43,12 +43,12 @@ function showRecallToast(sent) {
   $('toasts').prepend(el);
 }
 export function recall() {
-  if (!S.lastOrder || !S.b) return;
-  let any = false;
-  for (const id of S.lastOrder.ids) { const u = byId(id); if (u && u.pending.length && E.issueOrder(S.b, id, { type: 'recall' })) any = true; }
   const t = document.querySelector('.toast.recall'); if (t) t.remove();
+  const last = S.lastOrder; S.lastOrder = null; S.panelSig = '';
+  if (!last || !S.b || S.screen !== 'battle') return;
+  let any = false;
+  for (const id of last.ids) { const u = byId(id); if (u && u.pending.length && E.issueOrder(S.b, id, { type: 'recall' })) any = true; }
   if (any) toast('Messenger recalled', 'info');
-  S.lastOrder = null; S.panelSig = '';
 }
 export function toast(text, kind) {
   const el = document.createElement('div'); el.className = 'toast ' + (kind || ''); el.textContent = text;

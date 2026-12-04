@@ -42,7 +42,8 @@ export function go(screen) {
   S.prev = S.screen; S.screen = screen; S.topSig = ''; S.panelSig = '';
   $('screen').className = 'screen'; $('screen').innerHTML = '';
   $('timeline').style.display = screen === 'replay' ? '' : 'none';
-  $('dispatch').innerHTML = ''; $('lesson').innerHTML = '';
+  // toasts and the last messenger belong to the screen that raised them
+  $('dispatch').innerHTML = ''; $('lesson').innerHTML = ''; $('toasts').innerHTML = ''; S.lastOrder = null;
   if (['menu', 'campaign', 'captains', 'chapter', 'debrief', 'end', 'formations'].includes(screen)) renderScreen();
   setPanelOpen(); renderTop();
   if (screen === 'battle' && S.tutorial) renderLesson();
@@ -57,7 +58,6 @@ export function startDeploy(formation, scn) {
 export function startBattle() {
   S.b = E.newBattle(S.units, { scenario: S.scn, aiOff: !!(S.tutorial && !C.lessons[S.tutorial.i].live) });
   S.units = S.b.units; S.sel = []; S.paused = !S.tutorial; S.speed = 1; S.evIdx = 0; S.dSeen = new Set();
-  $('toasts').innerHTML = '';
   go('battle');
   if (!S.tutorial) showDispatch('start');
 }

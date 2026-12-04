@@ -280,6 +280,31 @@ export const scenarios = {
     },
   },
 
+  'recall-toast-does-not-outlive-its-battle': {
+    devices: ['phone', 'mac', 'iphone11'],
+    about: 'Send an order, quit before the messenger arrives, deploy again: no Recall toast is left over (regression: it stayed, and its Recall did nothing).',
+    async run(g) {
+      await battle(g);
+      await g.press('closeDispatch');
+      const from = await g.screenOf('gaul2'), u = await g.unit('gaul2');
+      await g.drag([from, await g.worldToScreen(u.x, u.y - 60)]);
+      expect((await g.page.locator('.toast.recall').count()) === 1, 'the order shows its Recall toast');
+      expect((await g.unit('gaul2')).pending === 1, 'the messenger is still riding');
+      await g.shot('order-sent');
+      await g.press('quitAsk'); await g.press('quitAsk');
+      await g.waitFor((s) => s.screen === 'menu', 'the menu');
+      await g.call('startDeploy', 'line');
+      await g.waitFor((s) => s.screen === 'deploy', 'a new deployment');
+      expect((await g.page.locator('.toast.recall').count()) === 0, 'no Recall toast from the last battle in the new deployment');
+      await g.shot('deployment-clean');
+      await g.press('begin');
+      const s = await g.waitFor((st) => st.screen === 'battle', 'the new battle');
+      expect((await g.page.locator('.toast.recall').count()) === 0 && s.log === 0, 'the new battle starts with no toast and an empty order log');
+      await g.page.keyboard.press('r');
+      expect((await g.state()).log === 0, 'R recalls nothing from the old battle');
+    },
+  },
+
   'unit-panel-and-rally': {
     about: 'Select a unit to see its panel, give Hold, and send Hannibal to rally it.',
     async run(g) {

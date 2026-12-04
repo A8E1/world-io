@@ -2683,6 +2683,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     $("timeline").style.display = screen === "replay" ? "" : "none";
     $("dispatch").innerHTML = "";
     $("lesson").innerHTML = "";
+    $("toasts").innerHTML = "";
+    S.lastOrder = null;
     if (["menu", "campaign", "captains", "chapter", "debrief", "end", "formations"].includes(screen)) renderScreen();
     setPanelOpen();
     renderTop();
@@ -2707,7 +2709,6 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     S.speed = 1;
     S.evIdx = 0;
     S.dSeen = /* @__PURE__ */ new Set();
-    $("toasts").innerHTML = "";
     go("battle");
     if (!S.tutorial) showDispatch("start");
   }
@@ -2767,17 +2768,18 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     $("toasts").prepend(el);
   }
   function recall() {
-    if (!S.lastOrder || !S.b) return;
+    const t = document.querySelector(".toast.recall");
+    if (t) t.remove();
+    const last2 = S.lastOrder;
+    S.lastOrder = null;
+    S.panelSig = "";
+    if (!last2 || !S.b || S.screen !== "battle") return;
     let any = false;
-    for (const id of S.lastOrder.ids) {
+    for (const id of last2.ids) {
       const u = byId(id);
       if (u && u.pending.length && engine_default.issueOrder(S.b, id, { type: "recall" })) any = true;
     }
-    const t = document.querySelector(".toast.recall");
-    if (t) t.remove();
     if (any) toast("Messenger recalled", "info");
-    S.lastOrder = null;
-    S.panelSig = "";
   }
   function toast(text, kind) {
     const el = document.createElement("div");

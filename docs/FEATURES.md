@@ -16,7 +16,7 @@ Reach a screen by hand with `node verify/cli.mjs shot <screen>`. In a scenario o
 | Ambush in dead ground | drag a unit into `ENGINE.DEAD`, press `ambush` | `formations-and-ambush` | Moving out of dead ground clears `hidden`. |
 | Battle start | press `begin` | `battle-start-shows-enemy` | Sight must be computed at tick 0 (was a shipped bug). The opening dispatch must not cover your army. |
 | Drag to move / charge / cancel | real drag from a unit; drag back onto it ("Release to cancel") or press Esc mid-drag | `orders-by-drag`, `mac-controls` | Orders are straight lines only; the engine still reads old `path` orders so saved replays play. |
-| Recall messenger | press `recall` (toast) or `R` | `orders-by-drag` | Recall is itself logged. |
+| Recall messenger | press `recall` (toast) or `R` | `orders-by-drag`, `recall-toast-does-not-outlive-its-battle` | Recall is itself logged. `go()` is the one place that clears toasts and `S.lastOrder`, so a messenger never outlives its screen. |
 | Unit panel, Hold, Face, Fall back | tap a unit, press `hold` / `face` / `withdraw` | `unit-panel-and-rally`, `tutorial-all-lessons` | Panel re-renders every 150 ms; wait before reading it. |
 | Rally to the Standard | select a unit, press `rally` | `unit-panel-and-rally`, engine balance tests | 90 s recharge (`ENGINE.RALLY_COOLDOWN`). The gold shockwave is drawn from the `rally` event, in battle time. |
 | Swarm movement (dust, trails, facing, lock-in ripple) | any march | screenshots in `every-battle-plays` | Presentation only (`src/render.js`); the engine never reads it. |
