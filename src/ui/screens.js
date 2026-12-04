@@ -92,7 +92,7 @@ function miniMap(key) {
   let h = '';
   for (const u of E.cannaeSetup()) {
     if (u.type === 'general') continue;
-    const pos = u.side === E.P ? f.pos[u.id] : [u.x, u.y]; if (!pos) continue;
+    const pos = u.side === E.P ? f.pos[u.role] : [u.x, u.y]; if (!pos) continue;
     const col = Render.colorOf(u.side, u.type), sh = E.TYPES[u.type].shape;
     const st = `position:absolute;left:${pos[0] * sx + ox - u.w * sx / 2}px;top:${pos[1] * sy + oy - u.d * sy / 2}px;width:${u.w * sx}px;height:${Math.max(6, u.d * sy)}px;background:${col};${shape[sh] !== 'none' ? 'clip-path:' + (u.side === E.R && sh === 'triangle' ? 'polygon(0 0,100% 0,50% 100%)' : shape[sh]) : ''}`;
     h += `<div style="${st}"></div>`;
@@ -102,7 +102,7 @@ function miniMap(key) {
 function formationsHTML() {
   const k = S.fKey || 'crescent', f = E.FORMATIONS[k], t = C.formations[k];
   return `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="kicker">TUTORIAL · FORMATIONS</div><div style="font-family:Cinzel,serif;font-size:22px">How great generals arranged their men</div></div><button class="sm" data-act="formBack">Back</button></div>
-    <div class="cols" style="margin-top:14px"><div class="flist" style="max-width:280px">${Object.entries(E.FORMATIONS).map(([kk, ff]) => `<button class="${kk === k ? 'on' : ''}" data-act="fpick" data-k="${kk}"><div><div style="font-size:13px;font-weight:600">${esc(ff.name)}</div><div class="muted">${esc(C.formations[kk].use.split('.')[0])}</div></div></button>`).join('')}</div>
+    <div class="cols" style="margin-top:14px"><div class="flist" style="max-width:280px">${E.PRESETS.map((kk) => [kk, E.FORMATIONS[kk]]).map(([kk, ff]) => `<button class="${kk === k ? 'on' : ''}" data-act="fpick" data-k="${kk}"><div><div style="font-size:13px;font-weight:600">${esc(ff.name)}</div><div class="muted">${esc(C.formations[kk].use.split('.')[0])}</div></div></button>`).join('')}</div>
     <div style="display:flex;flex-direction:column;gap:10px">${miniMap(k)}
       <div style="font-family:Cinzel,serif;font-size:22px">${esc(f.name)}</div><div class="muted">${esc(t.history)}</div>
       <div><div style="font-size:11px;letter-spacing:.1em;color:#1F4E8C;font-weight:600">USE WHEN</div><div class="serif" style="font-size:13px;line-height:1.5">${esc(t.use)}</div></div>

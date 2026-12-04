@@ -1,6 +1,6 @@
 // @ts-check
 // ===== world.io battle engine v2 (no DOM) =====
-/** @typedef {import('./types').Unit} Unit @typedef {import('./types').Battle} Battle @typedef {import('./types').Order} Order @typedef {import('./types').LogEntry} LogEntry @typedef {import('./types').SetupEntry} SetupEntry */
+/** @typedef {import('./types').Unit} Unit @typedef {import('./types').Battle} Battle @typedef {import('./types').Order} Order @typedef {import('./types').LogEntry} LogEntry @typedef {import('./types').SetupEntry} SetupEntry @typedef {import('./types').BattleOpts} BattleOpts */
 // Deterministic: fixed 1/30 s ticks, only + - * / and sqrt (exactly specified by IEEE-754 and
 // identical on every device), our own sin/cos/atan2, and a seeded random generator.
 const TICK = 1 / 30;
@@ -141,14 +141,14 @@ function cannaeSetup() {
   U.push(mkUnit({ id: 'acav', side: R, type: 'heavyCav', name: 'Allied cavalry', men: 4800, x: 690, y: 122, w: 50, d: 16, a: down }));
   U.push(mkUnit({ id: 'consul', side: R, type: 'general', name: 'Consul Varro', men: 1, x: 445, y: 50, w: 18, d: 18, a: down }));
 
-  U.push(mkUnit({ id: 'hasdrubal', side: P, type: 'heavyCav', name: "Hasdrubal's cavalry", men: 6500, x: 112, y: 262, w: 50, d: 18, a: up }));
-  U.push(mkUnit({ id: 'afrL', side: P, type: 'heavyInf', name: 'Africans (left)', men: 5000, x: 262, y: 268, w: 54, d: 22, a: up }));
-  U.push(mkUnit({ id: 'gaul1', side: P, type: 'lineInf', name: 'Gauls', men: 7000, x: 345, y: 262, w: 62, d: 18, a: up }));
-  U.push(mkUnit({ id: 'gaul2', side: P, type: 'lineInf', name: 'Spaniards', men: 7000, x: 443, y: 262, w: 62, d: 18, a: up }));
-  U.push(mkUnit({ id: 'gaul3', side: P, type: 'lineInf', name: 'Gauls & Celtiberians', men: 7000, x: 541, y: 262, w: 62, d: 18, a: up }));
-  U.push(mkUnit({ id: 'afrR', side: P, type: 'heavyInf', name: 'Africans (right)', men: 5000, x: 624, y: 268, w: 54, d: 22, a: up }));
-  U.push(mkUnit({ id: 'numid', side: P, type: 'lightCav', name: 'Numidian cavalry', men: 3500, x: 700, y: 262, w: 50, d: 16, a: up }));
-  U.push(mkUnit({ id: 'hannibal', side: P, type: 'general', name: 'Hannibal', men: 1, x: 443, y: 330, w: 18, d: 18, a: up }));
+  U.push(mkUnit({ id: 'hasdrubal', role: 'horseL', side: P, type: 'heavyCav', name: "Hasdrubal's cavalry", men: 6500, x: 112, y: 262, w: 50, d: 18, a: up }));
+  U.push(mkUnit({ id: 'afrL', role: 'footL', side: P, type: 'heavyInf', name: 'Africans (left)', men: 5000, x: 262, y: 268, w: 54, d: 22, a: up }));
+  U.push(mkUnit({ id: 'gaul1', role: 'centreL', side: P, type: 'lineInf', name: 'Gauls', men: 7000, x: 345, y: 262, w: 62, d: 18, a: up }));
+  U.push(mkUnit({ id: 'gaul2', role: 'centre', side: P, type: 'lineInf', name: 'Spaniards', men: 7000, x: 443, y: 262, w: 62, d: 18, a: up }));
+  U.push(mkUnit({ id: 'gaul3', role: 'centreR', side: P, type: 'lineInf', name: 'Gauls & Celtiberians', men: 7000, x: 541, y: 262, w: 62, d: 18, a: up }));
+  U.push(mkUnit({ id: 'afrR', role: 'footR', side: P, type: 'heavyInf', name: 'Africans (right)', men: 5000, x: 624, y: 268, w: 54, d: 22, a: up }));
+  U.push(mkUnit({ id: 'numid', role: 'horseR', side: P, type: 'lightCav', name: 'Numidian cavalry', men: 3500, x: 700, y: 262, w: 50, d: 16, a: up }));
+  U.push(mkUnit({ id: 'hannibal', role: 'general', side: P, type: 'general', name: 'Hannibal', men: 1, x: 443, y: 330, w: 18, d: 18, a: up }));
   return U;
 }
 
@@ -301,16 +301,16 @@ const CHAERONEA_T = ground({
 function chaeroneaSetup(o) {
   const U = [];
   const C = (x) => U.push(mkUnit(Object.assign({ side: P, a: UP }, x))), G = (x) => U.push(mkUnit(Object.assign({ side: R, a: DOWN }, x)));
-  C({ id: 'companions', type: 'companions', name: 'Companion cavalry', men: 1500, x: 104, y: 300, w: 44, d: 16 });
-  C({ id: 'javL', type: 'javelins', name: 'Javelinmen', men: 1200, x: 250, y: 244, w: 64, d: 10 });
-  C({ id: 'phalanxL', type: 'phalanx', name: 'Phalanx (left)', men: 6000, x: 186, y: 284, w: 70, d: 24 });
-  C({ id: 'phalanxC', type: 'phalanx', name: 'Phalanx (centre)', men: 6000, x: 318, y: 284, w: 70, d: 24 });
-  C({ id: 'phalanxR', type: 'phalanx', name: 'Phalanx (right)', men: 6000, x: 450, y: 284, w: 70, d: 24 });
-  C({ id: 'archers', type: 'archers', name: 'Archers', men: 800, x: 480, y: 244, w: 50, d: 10 });
-  C({ id: 'hypaspists', type: 'hypaspists', name: 'Hypaspists', men: 3000, x: 574, y: 284, w: 52, d: 20 });
-  C({ id: 'allies', type: 'lineInf', name: 'Allied foot', men: 5000, x: 680, y: 284, w: 64, d: 18 });
-  C({ id: 'thessalians', type: 'thessalians', name: 'Thessalian horse', men: 600, x: 796, y: 296, w: 36, d: 14 });
-  C({ id: 'you', type: 'general', name: (o && o.name) || 'The prince', men: 1, x: 330, y: 346, w: 18, d: 18 });
+  C({ id: 'companions', role: 'horseL', type: 'companions', name: 'Companion cavalry', men: 1500, x: 104, y: 300, w: 44, d: 16 });
+  C({ id: 'javL', role: 'screenL', type: 'javelins', name: 'Javelinmen', men: 1200, x: 250, y: 244, w: 64, d: 10 });
+  C({ id: 'phalanxL', role: 'centreL', type: 'phalanx', name: 'Phalanx (left)', men: 6000, x: 186, y: 284, w: 70, d: 24 });
+  C({ id: 'phalanxC', role: 'centre', type: 'phalanx', name: 'Phalanx (centre)', men: 6000, x: 318, y: 284, w: 70, d: 24 });
+  C({ id: 'phalanxR', role: 'centreR', type: 'phalanx', name: 'Phalanx (right)', men: 6000, x: 450, y: 284, w: 70, d: 24 });
+  C({ id: 'archers', role: 'screenR', type: 'archers', name: 'Archers', men: 800, x: 480, y: 244, w: 50, d: 10 });
+  C({ id: 'hypaspists', role: 'footR', type: 'hypaspists', name: 'Hypaspists', men: 3000, x: 574, y: 284, w: 52, d: 20 });
+  C({ id: 'allies', role: 'flankR', type: 'lineInf', name: 'Allied foot', men: 5000, x: 680, y: 284, w: 64, d: 18 });
+  C({ id: 'thessalians', role: 'horseR', type: 'thessalians', name: 'Thessalian horse', men: 600, x: 796, y: 296, w: 36, d: 14 });
+  C({ id: 'you', role: 'general', type: 'general', name: (o && o.name) || 'The prince', men: 1, x: 330, y: 346, w: 18, d: 18 });
   G({ id: 'sacredBand', type: 'heavyInf', name: 'Sacred Band & Thebans', men: 4000, x: 104, y: 140, w: 50, d: 22 });
   G({ id: 'thebans', type: 'heavyInf', name: 'Theban hoplites', men: 8000, x: 202, y: 140, w: 80, d: 24 });
   G({ id: 'boeotianHorse', type: 'heavyCav', name: 'Boeotian horse', men: 800, x: 260, y: 92, w: 40, d: 14 });
@@ -335,19 +335,26 @@ const SCENARIOS = {
   chaeronea: { id: 'chaeronea', T: CHAERONEA_T, setup: chaeroneaSetup, player: 'you', enemy: 'chares' },
 };
 
-// Carthaginian formation presets (positions only; ids -> [x,y])
+// Formations place your units by role, not by name, so the same presets serve any army laid out
+// facing north from the bottom of the field (Cannae's presets; Mythical General doctrines).
+//   horseL/horseR wings of horse · footL/footR heavy foot at the ends of the line · centreL/centre/centreR
+//   the main line · screenL/screenR missile troops in front · flankR foot covering the right · general
 const FORMATIONS = {
-  line: { name: 'Straight line', pos: { hasdrubal: [112, 262], afrL: [250, 262], gaul1: [345, 262], gaul2: [443, 262], gaul3: [541, 262], afrR: [636, 262], numid: [720, 262], hannibal: [443, 320] } },
-  crescent: { name: 'Crescent', pos: { hasdrubal: [112, 262], afrL: [270, 300], gaul1: [352, 262], gaul2: [443, 248], gaul3: [534, 262], afrR: [616, 300], numid: [720, 262], hannibal: [443, 318] } },
-  oblique: { name: 'Oblique order', pos: { hasdrubal: [112, 250], afrL: [200, 250], gaul1: [290, 262], afrR: [380, 262], gaul2: [470, 290], gaul3: [560, 318], numid: [680, 340], hannibal: [260, 320] } },
-  deep: { name: 'Three lines deep', pos: { hasdrubal: [112, 262], gaul1: [380, 250], gaul2: [470, 250], gaul3: [560, 250], afrL: [420, 300], afrR: [520, 300], numid: [720, 262], hannibal: [470, 350] } },
-  anchored: { name: 'Anchored flank', pos: { hasdrubal: [96, 252], afrL: [176, 262], gaul1: [262, 262], gaul2: [350, 262], gaul3: [438, 262], afrR: [524, 262], numid: [640, 290], hannibal: [350, 322] } },
-  reserve: { name: 'Hidden reserve', pos: { hasdrubal: [112, 262], gaul1: [330, 262], gaul2: [430, 262], gaul3: [530, 262], afrL: [250, 300], afrR: [800, 290], numid: [640, 262], hannibal: [430, 322] } },
+  line: { name: 'Straight line', pos: { horseL: [112, 262], footL: [250, 262], centreL: [345, 262], centre: [443, 262], centreR: [541, 262], footR: [636, 262], horseR: [720, 262], general: [443, 320], screenL: [345, 240], screenR: [541, 240], flankR: [790, 280] } },
+  crescent: { name: 'Crescent', pos: { horseL: [112, 262], footL: [270, 300], centreL: [352, 262], centre: [443, 248], centreR: [534, 262], footR: [616, 300], horseR: [720, 262], general: [443, 318], screenL: [352, 240], screenR: [534, 240], flankR: [790, 300] } },
+  oblique: { name: 'Oblique order', pos: { horseL: [112, 250], footL: [200, 250], centreL: [290, 262], footR: [380, 262], centre: [470, 290], centreR: [560, 318], horseR: [680, 340], general: [260, 320], screenL: [250, 240], screenR: [380, 240], flankR: [780, 360] } },
+  deep: { name: 'Three lines deep', pos: { horseL: [112, 262], centreL: [380, 250], centre: [470, 250], centreR: [560, 250], footL: [420, 300], footR: [520, 300], horseR: [720, 262], general: [470, 350], screenL: [380, 240], screenR: [560, 240], flankR: [470, 360] } },
+  anchored: { name: 'Anchored flank', pos: { horseL: [96, 252], footL: [176, 262], centreL: [262, 262], centre: [350, 262], centreR: [438, 262], footR: [524, 262], horseR: [640, 290], general: [350, 322], screenL: [262, 240], screenR: [438, 240], flankR: [730, 300] } },
+  reserve: { name: 'Hidden reserve', pos: { horseL: [112, 262], centreL: [330, 262], centre: [430, 262], centreR: [530, 262], footL: [250, 300], footR: [800, 290], horseR: [640, 262], general: [430, 322], screenL: [330, 240], screenR: [530, 240], flankR: [700, 300] } },
+  // Mythical General doctrine: the phalanx holds them in front while the horse waits to strike a flank
+  hammer: { name: 'Hammer and anvil', doctrineOnly: true, pos: { horseL: [110, 306], footL: [180, 300], centreL: [230, 272], centre: [350, 272], centreR: [470, 272], footR: [580, 272], flankR: [690, 280], horseR: [800, 306], general: [350, 344], screenL: [290, 244], screenR: [530, 244] } },
 };
-/** @param {Unit[]} units @param {string} key */
+/** The presets History mode offers (Cannae's deployment and the formations guide). */
+const PRESETS = Object.keys(FORMATIONS).filter((k) => !FORMATIONS[k].doctrineOnly);
+/** Moves your units to a formation's places by their role; units whose role it does not place stay put. @param {Unit[]} units @param {string} key */
 function applyFormation(units, key) {
   const f = FORMATIONS[key]; if (!f) return;
-  for (const u of units) if (u.side === P && f.pos[u.id]) { u.x = f.pos[u.id][0]; u.y = f.pos[u.id][1]; u.hidden = false; }
+  for (const u of units) if (u.side === P && u.role && f.pos[u.role]) { u.x = f.pos[u.role][0]; u.y = f.pos[u.role][1]; u.hidden = false; }
 }
 
 // ---------- geometry ----------
@@ -422,7 +429,7 @@ function inReach(s, t) {
   return distToRect(s.x, s.y, t) <= rangeOf(s, t) && (dx * dcos(s.a) + dy * dsin(s.a)) / dd >= dcos(RG.arc);
 }
 function shootable(b, s, t) {
-  return !!t && t.side !== s.side && alive(t) && t.type !== 'general' && (s.side === P ? t.seen : !t.hidden) && inReach(s, t) && lineClear(b, s, t);
+  return !!t && t.side !== s.side && alive(t) && t.type !== 'general' && (s.side === P ? t.seen : !concealed(b, t)) && inReach(s, t) && lineClear(b, s, t);
 }
 /** The enemy a missile unit would loose at now: its ordered target if it can, else the nearest it can. */
 function missileTarget(b, s) {
@@ -446,12 +453,81 @@ function volleys(b, U, contacts, dmg, mor) {
     const dir = attackDir(t, s), TD = TYPES[t.type];
     let k = Math.min(s.men, 3000) * RG.shot * K_SHOT * (dir === 'front' ? TD.missile : Math.max(TD.missile, 1) * (dir === 'rear' ? 1.3 : 1.1));
     const k2 = CUR.areas.length ? areaAt(t) : null; if (k2 && TERRAIN[k2].cover) k *= TERRAIN[k2].cover;
+    if (b.effects.length && dir === 'front') { const gm = mod(b, t, 'guard'); if (gm !== null) k *= gm; }
     dmg.set(t, dmg.get(t) + k);
     mor.set(t, mor.get(t) + k / Math.max(t.men, 300) * K_SHOCK * TD.resist);
     s.ammo--; s.reload = RG.reload; s.shotAt = t.id; s.lastShot = b.tick; t.underFire = b.tick;
     say(b, '', 'fx', 'volley', { x: s.x, y: s.y, tx: t.x, ty: t.y, from: s.id, to: t.id, side: s.side, what: RG.what, hit: k });
   }
 }
+// ---------- legend abilities (Mythical General mode) ----------
+// One generic timed-effect mechanism; each ability is data. Casting is an order ({ type: 'ability' })
+// given by your general through issueOrder, so it is logged and replays exactly. A battle has
+// abilities only if it was started with a legend loadout (opts.legend); History battles never are.
+//   target   'none' (your whole army), 'own' (one of your units), 'ownInf' (one of your infantry), 'area' (a place)
+//   seconds  how long it lasts · radius: for an area · after: what the unit is left with when it ends
+//   mods     what it changes while it lasts: messenger (× delay), reveal (you see every enemy), speed (×),
+//            guard (× damage taken from the front), steadfast (cannot break), immobile, conceal (your units
+//            inside are hidden from the enemy), mist (missile range halved inside) · rewind: ticks undone, once
+const ABILITIES = {
+  wings: { target: 'none', seconds: 30, mods: { messenger: 0 } },
+  eye: { target: 'none', seconds: 20, mods: { reveal: 1 } },
+  sandals: { target: 'own', seconds: 20, mods: { speed: 1.6 }, after: { fatigue: 100 } },
+  shield: { target: 'ownInf', seconds: 40, mods: { steadfast: 1, guard: 0.5, immobile: 1 } },
+  mist: { target: 'area', seconds: 60, radius: 75, mods: { conceal: 1, mist: 1 } },
+  oracle: { target: 'none', rewind: 300 },
+};
+const inCircle = (u, c) => { const dx = u.x - c.x, dy = u.y - c.y; return dx * dx + dy * dy < c.r * c.r; };
+/** The combined value of `key` over the effects acting on unit u now, or null if none does. */
+function mod(b, u, key) {
+  let v = null;
+  for (const e of b.effects) {
+    const m = ABILITIES[e.id].mods[key];
+    if (m === undefined || e.side !== u.side || (e.unit ? e.unit !== u.id : e.r ? !inCircle(u, e) : false)) continue;
+    v = (v === null ? 1 : v) * m;
+  }
+  return v;
+}
+/** Hidden from the enemy: lying in ambush, or inside your own mist with no enemy close. */
+function concealed(b, u) {
+  if (u.hidden) return true;
+  if (!b.effects.length || mod(b, u, 'conceal') === null) return false;
+  for (const e of b.units) if (e.side !== u.side && fighting(e) && e.type !== 'general' && dist(e, u) < 40) return false;
+  return true;
+}
+/** The ground being fought on now: the battlefield, plus any mist laid by an ability. */
+function groundNow(b) {
+  const extra = b.effects.filter((e) => ABILITIES[e.id].mods.mist).map((e) => ({ x: e.x, y: e.y, r: e.r }));
+  b.ground = extra.length ? Object.assign({}, b.T, { mists: b.T.mists.concat(extra) }) : null;
+  CUR = b.ground || b.T;
+}
+function canCast(b, g, o) {
+  const A = ABILITIES[o.id], L = b.legend;
+  if (!A || !L || !L.ids.includes(o.id) || L.used[o.id] || g.type !== 'general') return false;
+  if (A.target === 'own' || A.target === 'ownInf') { const t = b.byId[o.target]; return !!t && t.side === g.side && t.state === 'ok' && t.type !== 'general' && (A.target === 'own' || isInf(t)); }
+  if (A.target === 'area') return typeof o.x === 'number' && typeof o.y === 'number' && o.x >= 0 && o.x <= W && o.y >= 0 && o.y <= H;
+  return true;
+}
+function cast(b, g, o) {
+  const A = ABILITIES[o.id];
+  b.legend.used[o.id] = 1;
+  if (A.rewind) { if (o.from === undefined) foresee(b, g, o); say(b, '', 'legend', 'ability', { id: o.id, side: g.side }); return; }
+  b.effects.push({ id: o.id, side: g.side, unit: o.target || null, x: o.x === undefined ? null : o.x, y: o.y === undefined ? null : o.y, r: A.radius || 0, until: b.tick + A.seconds * 30 });
+  if (A.mods.mist) groundNow(b);
+  say(b, '', 'legend', 'ability', { id: o.id, side: g.side, unit: o.target || null, x: o.x, y: o.y });
+}
+/** Oracle's Foresight: the battle is rebuilt as it stood `rewind` ticks ago from its setup and order log;
+ *  the orders after that moment never happened. The cast is logged at the moment it returns to, so a
+ *  replay plays the foreseen battle straight through. A general who has fallen ended the battle already. */
+function foresee(b, g, o) {
+  const back = Math.max(0, b.tick - ABILITIES[o.id].rewind);
+  const nb = simulate(b.setup, b.log.filter((e) => e.tick <= back), back, b.opts);
+  nb.legend.used[o.id] = 1;
+  nb.log.push({ tick: back, unit: g.id, order: Object.assign({}, o, { from: b.tick }) });
+  for (const k of Object.keys(nb)) b[k] = nb[k];
+  b.logCursor = undefined;
+}
+
 /** The nearest formed enemy close enough that a skirmisher falls back from it, or null. Once
  *  something faster than them has caught them, running is no use: they stand and fight. */
 function skirmishThreat(u, U, contacts) {
@@ -474,10 +550,14 @@ function fingerprint(b) {
     mix(u.order ? JSON.stringify(u.order) : '-'); mix(u.pending.length);
     if (u.ammo !== undefined) { mix(u.ammo); mix(u.reload); }
   }
+  if (b.legend) mix(JSON.stringify(b.legend.used));
+  if (b.effects.length) mix(JSON.stringify(b.effects));
   return (h >>> 0).toString(16).padStart(8, '0');
 }
 function cloneSetup(units) { return units.map((u) => ({ id: u.id, x: u.x, y: u.y, a: u.a, hidden: !!u.hidden })); }
-/** @param {Unit[]} units @param {{ aiOff?: boolean, seed?: number, scenario?: string }} [opts] @returns {Battle} */
+/** opts: scenario, seed, aiOff; for Mythical battles also name (your general) and legend (ability ids).
+ *  They are kept on the battle (b.opts) so a replay or a rewind rebuilds exactly the same battle.
+ * @param {Unit[]} units @param {BattleOpts} [opts] @returns {Battle} */
 function newBattle(units, opts) {
   opts = opts || {};
   const sc = SCENARIOS[opts.scenario || 'cannae'];
@@ -487,7 +567,8 @@ function newBattle(units, opts) {
     tick: 0, t: 0, units, byId: {}, events: [], over: null, log: [], aiOff: !!opts.aiOff,
     rng: mulberry32(opts.seed || 216), setup: cloneSetup(units), seed: opts.seed || 216,
     stats: { firstRear: null, hannibalMinHp: 100, roman0: 0, carth0: 0, firstContact: null },
-    rallyReadyTick: 0, flags: {},
+    rallyReadyTick: 0, flags: {}, opts: JSON.parse(JSON.stringify(opts)),
+    legend: opts.legend ? { ids: opts.legend.slice(), used: {} } : null, effects: [], ground: null,
   };
   for (const u of units) { b.byId[u.id] = u; if (u.type !== 'general') (u.side === R ? (b.stats.roman0 += u.men) : (b.stats.carth0 += u.men)); }
   updateSight(units);
@@ -504,9 +585,9 @@ function updateSight(U) {
     if (vis) e.lastSeen = { x: e.x, y: e.y, a: e.a };
   }
 }
-/** @param {SetupEntry[]} setup @param {{ aiOff?: boolean, seed?: number, scenario?: string }} [opts] @returns {Battle} */
+/** @param {SetupEntry[]} setup @param {BattleOpts} [opts] @returns {Battle} */
 function battleFromSetup(setup, opts) {
-  const units = SCENARIOS[(opts && opts.scenario) || 'cannae'].setup();
+  const units = SCENARIOS[(opts && opts.scenario) || 'cannae'].setup(opts);
   for (const s of setup) { const u = units.find((x) => x.id === s.id); if (u) { u.x = s.x; u.y = s.y; u.a = s.a; u.hidden = s.hidden; } }
   const b = newBattle(units, opts); updateSight(b.units); return b;
 }
@@ -523,14 +604,17 @@ function general(b, side) { return b.units.find((u) => u.side === side && u.type
 function messengerTicks(b, u) {
   const g = general(b, u.side);
   if (u.type === 'general' || !g || g.state === 'dead') return 0;
-  return Math.round((0.6 + dist(g, u) / 260) * 30);
+  const m = b.effects.length ? mod(b, u, 'messenger') : null;
+  return Math.round((0.6 + dist(g, u) / 260) * 30 * (m === null ? 1 : m));
 }
 // Orders are plain data so they can be logged and replayed exactly.
 /** @param {Battle} b @param {Unit | undefined} u @param {Order} order @returns {boolean} */
 function canOrder(b, u, order) {
-  if (!u) return false;
+  if (!u || b.over) return false;
   if (order.type === 'recall') return u.pending.length > 0;
   if (u.state !== 'ok') return false;
+  if (order.type === 'ability') return canCast(b, u, order);
+  if (b.effects.length && mod(b, u, 'immobile') !== null && order.type !== 'hold' && order.type !== 'rally') return false;
   if (order.type === 'rally') { const t = b.byId[order.target]; return u.type === 'general' && b.tick >= b.rallyReadyTick && t && t.side === u.side && t.type !== 'general' && alive(t); }
   return true;
 }
@@ -546,6 +630,7 @@ function issueOrder(b, unitId, order) {
 /** @param {Battle} b @param {Unit} u @param {Order} order */
 function applyOrderNow(b, u, order) {
   if (order.type === 'recall') { const had = u.pending.length > 0; u.pending = []; return had; }
+  if (order.type === 'ability') { cast(b, u, order); return true; } // legends need no messenger
   if (order.type === 'rally' && (u.type !== 'general' || b.tick < b.rallyReadyTick)) return false;
   u.pending = [{ at: b.tick + messengerTicks(b, u), order }];
   return true;
@@ -569,7 +654,7 @@ function advanceWithLog(b, log, toTick) {
   b.logCursor = i;
   return b;
 }
-/** @param {SetupEntry[]} setup @param {LogEntry[]} log @param {number} toTick @param {{ aiOff?: boolean, seed?: number, scenario?: string }} [opts] @returns {Battle} */
+/** @param {SetupEntry[]} setup @param {LogEntry[]} log @param {number} toTick @param {BattleOpts} [opts] @returns {Battle} */
 function simulate(setup, log, toTick, opts) {
   return advanceWithLog(battleFromSetup(setup, opts), log, toTick);
 }
@@ -577,10 +662,14 @@ function simulate(setup, log, toTick, opts) {
 /** Advance one tick (1/30 s). @param {Battle} b */
 function step(b) {
   if (b.over) return;
-  CUR = b.T;
+  CUR = b.ground || b.T;
   const dt = TICK;
   b.tick++; b.t = b.tick * TICK;
   const U = b.units;
+  if (b.effects.length && b.effects.some((e) => e.until <= b.tick)) { // effects that end now leave what their ability says
+    for (const e of b.effects) if (e.until <= b.tick && e.unit && ABILITIES[e.id].after && alive(b.byId[e.unit])) Object.assign(b.byId[e.unit], ABILITIES[e.id].after);
+    b.effects = b.effects.filter((e) => e.until > b.tick); groundNow(b);
+  }
 
   for (const u of U) {
     if (u.pending.length && u.pending[0].at <= b.tick) {
@@ -592,6 +681,7 @@ function step(b) {
 
   // visibility (what Carthage sees) + ambush reveal
   updateSight(U);
+  if (b.effects.length && U.some((f) => f.side === P && mod(b, f, 'reveal') !== null)) for (const e of U) if (e.side === R && alive(e)) { e.seen = true; e.lastSeen = { x: e.x, y: e.y, a: e.a }; }
   for (const e of U) {
     if (!alive(e)) continue;
     if (e.side !== R && e.hidden) {
@@ -624,6 +714,7 @@ function step(b) {
       const dirMul = dir === 'front' ? 1 : dir === 'flank' ? 2.2 : 3.2;
       let pow = Math.min(a.men, 9000) * TYPES[a.type].atk * vs * dirMul * (1 - 0.4 * a.fatigue / 100);
       const DT = TYPES[d.type]; if (dir === 'front' ? DT.guard : DT.exposed) pow *= dir === 'front' ? DT.guard : DT.exposed;
+      if (b.effects.length && dir === 'front') { const gm = mod(b, d, 'guard'); if (gm !== null) pow *= gm; }
       pow /= foes.length;
       if (attackDir(a, d) !== 'front') pow *= 0.35;
       if (a.chargeTime > 0) pow *= 1.9;
@@ -706,7 +797,7 @@ function step(b) {
     // away even once caught (only horsemen are quick enough to hold them); not when ordered in empty-handed
     const flee = T.skirmish && u.state === 'ok' && !(u.ammo <= 0 && u.order && u.order.type === 'charge') ? skirmishThreat(u, U, cs) : null;
     if (T.skirmish) u.evading = !!flee;
-    if (u.state === 'routing') {
+    if (b.effects.length && mod(b, u, 'immobile') !== null) { /* stands where it is */ } else if (u.state === 'routing') {
       let fx = 0, fy = 0;
       for (const e of U) if (e.side !== u.side && fighting(e) && e.type !== 'general') { const dd = Math.max(dist(e, u), 10); fx += (u.x - e.x) / (dd * dd); fy += (u.y - e.y) / (dd * dd); }
       if (CUR.flee) { const fl = CUR.flee[u.side]; fx += fl[0] * 0.0004; fy += fl[1] * 0.0004; } else fy += (u.side === R ? -1 : 1) * 0.0004;
@@ -749,7 +840,8 @@ function step(b) {
           u.a = turnTo(u.a, want, T.turn * dt);
           const isBlocked = (ang) => { const ax = u.x + dcos(ang) * (u.d / 2 + 4), ay = u.y + dsin(ang) * (u.d / 2 + 4); return u.type !== 'general' && U.some((f) => f !== u && f.side === u.side && alive(f) && f.type !== 'general' && distToRect(ax, ay, f) < 1.5); };
           if (Math.abs(wrap(want - u.a)) < 0.9) {
-            if (!isBlocked(u.a)) moved = advance(u, Math.min(dd, T.speed * fatMul * (CUR.areas.length ? groundSpeed(u) : 1) * dt));
+            const fast = b.effects.length ? mod(b, u, 'speed') : null;
+            if (!isBlocked(u.a)) moved = advance(u, Math.min(dd, T.speed * fatMul * (CUR.areas.length ? groundSpeed(u) : 1) * (fast === null ? 1 : fast) * dt));
             else if (u.side === P) {
               const side = wrap(want - u.a) >= 0 ? 1 : -1;
               for (const off of [side * 1.2, -side * 1.2]) if (!isBlocked(u.a + off)) { moved = slide(u, dcos(u.a + off) * T.speed * 0.6 * fatMul * dt, dsin(u.a + off) * T.speed * 0.6 * fatMul * dt); break; }
@@ -762,7 +854,7 @@ function step(b) {
       } else if (ord && ord.type === 'hold') u.order = null;
       else if (!ord && RG && u.ammo > 0 && u.state === 'ok') { // idle missile troops turn to the nearest enemy in range
         let t = null, bd = 1e9;
-        for (const e of U) { if (e.side === u.side || !alive(e) || e.type === 'general' || !(u.side === P ? e.seen : !e.hidden)) continue; const d = distToRect(u.x, u.y, e); if (d < bd && d <= rangeOf(u, e)) { bd = d; t = e; } }
+        for (const e of U) { if (e.side === u.side || !alive(e) || e.type === 'general' || !(u.side === P ? e.seen : !concealed(b, e))) continue; const d = distToRect(u.x, u.y, e); if (d < bd && d <= rangeOf(u, e)) { bd = d; t = e; } }
         if (t) u.a = turnTo(u.a, datan2(t.y - u.y, t.x - u.x), T.turn * dt);
       }
     }
@@ -812,6 +904,7 @@ function doRally(b, g, target) {
 
 function rout(b, u) {
   if (u.state !== 'ok') return;
+  if (b.effects.length && mod(b, u, 'steadfast') !== null) { u.morale = Math.max(u.morale, ROUT_AT + 1); return; }
   u.state = 'routing'; u.order = null; u.pending = [];
   say(b, `${u.name} are routing!`, u.side === P ? 'bad' : 'good', u.side === P ? 'ourRout' : u.type === 'heavyInf' ? 'romanRout' : 'romanCavRout');
   const g = general(b, u.side);
@@ -834,7 +927,7 @@ function slide(u, dx, dy) {
 }
 
 function romanAI(b) {
-  const foes = b.units.filter((u) => u.side === P && fighting(u) && u.type !== 'general' && !u.hidden);
+  const foes = b.units.filter((u) => u.side === P && fighting(u) && u.type !== 'general' && !concealed(b, u));
   const legions = b.units.filter((u) => u.side === R && u.type === 'heavyInf' && fighting(u));
   for (const u of b.units) {
     if (u.side !== R || u.state !== 'ok') continue;
@@ -880,7 +973,7 @@ function trample(b, U, dmg, mor, dt) {
 // `holdInf` keeps the infantry standing to receive a charge.
 function enemyAI(b) {
   const A = CUR.ai, U = b.units;
-  const foes = U.filter((u) => u.side === P && fighting(u) && u.type !== 'general' && !u.hidden);
+  const foes = U.filter((u) => u.side === P && fighting(u) && u.type !== 'general' && !concealed(b, u));
   const mine = U.filter((u) => u.side === R && fighting(u) && u.type !== 'general');
   if (A.march && !b.flags.alarm) {
     const hit = mine.some((r) => r.engagedTime > 0) || foes.some((f) => mine.some((r) => dist(r, f) < 150));
@@ -926,7 +1019,7 @@ function enemyAI(b) {
   }
 }
 
-export const ENGINE = { TICK, W, H, RIVER_X, HILL, DEAD, DEPLOY, P, R, WIND, TYPES, VS, TERRAIN, FORMATIONS, RALLY_COOLDOWN, SCENARIOS,
+export const ENGINE = { TICK, W, H, RIVER_X, HILL, DEAD, DEPLOY, P, R, WIND, TYPES, VS, TERRAIN, FORMATIONS, PRESETS, ABILITIES, mod, concealed, RALLY_COOLDOWN, SCENARIOS,
   cannaeSetup, areaAt, isInf, isCav, rangeOf, inReach, lineClear, inMist, applyFormation, newBattle, fingerprint, battleFromSetup, simulate, advanceWithLog, canOrder, step, issueOrder, messengerTicks, strength, general,
   distToRect, attackDir, inContact, onHill, inDeadGround, facingWind, wrap, dsin, dcos, datan2, dhyp, mulberry32, dist, alive };
 export default ENGINE;

@@ -205,7 +205,7 @@ export const scenarios = {
     async run(g) {
       await g.call('startDeploy', 'line');
       const before = await g.unit('gaul2');
-      await g.press('formation', Object.keys(E.FORMATIONS).indexOf('crescent'));
+      await g.press('formation', E.PRESETS.indexOf('crescent'));
       const after = await g.unit('gaul2');
       expect(after.y !== before.y, 'choosing the crescent moves the center forward');
       expect((await g.state()).formation === 'crescent', 'formation is remembered');
@@ -457,7 +457,7 @@ export const scenarios = {
       await g.page.evaluate(() => window.__worldio.go('menu'));
       await g.press('formations');
       await g.waitFor((s) => s.screen === 'formations', 'the formations guide');
-      const keys = Object.keys(E.FORMATIONS);
+      const keys = E.PRESETS;
       for (let i = 0; i < keys.length; i++) {
         await g.press('fpick', i);
         const text = await g.page.locator('#screen').innerText();

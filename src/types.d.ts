@@ -13,7 +13,12 @@ export type Order =
   | { type: 'face'; a: number }
   | { type: 'withdraw'; left: number }
   | { type: 'rally'; target: string }
-  | { type: 'recall' };
+  | { type: 'recall' }
+  /** A legend ability, cast by your general (Mythical General mode). `from`: the tick an Oracle's Foresight was cast at. */
+  | { type: 'ability'; id: string; target?: string; x?: number; y?: number; from?: number };
+
+/** How a battle was started; kept on the battle so replays and rewinds rebuild it exactly. */
+export interface BattleOpts { scenario?: string; seed?: number; aiOff?: boolean; name?: string; legend?: string[] }
 
 export interface LogEntry { tick: number; unit: string; order: Order }
 export interface SetupEntry { id: string; x: number; y: number; a: number; hidden: boolean }

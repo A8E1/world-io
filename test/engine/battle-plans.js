@@ -109,7 +109,7 @@ export const plans = {
 
 /** Plays a battle (up to 10 minutes) with a plan and returns it. */
 export function playBattle(id, plan, opts = {}) {
-  const b = E.newBattle(E.SCENARIOS[id].setup(), { scenario: id, seed: opts.seed });
+  const b = E.newBattle(E.SCENARIOS[id].setup(), { scenario: id, seed: opts.seed, ...(opts.legend ? { legend: opts.legend } : {}) });
   const onTick = opts.onTick || (() => {});
   while (!b.over && b.t < 600) { plan(b, opts); command(b, opts); onTick(b); E.step(b); }
   onTick(b);

@@ -54,7 +54,7 @@ function panelHTML() {
     return `<div class="kicker">SCOUT REPORT</div>
       <div class="serif" style="font-size:12px;line-height:1.55;margin-top:6px;color:#3B3830">${battleText().scout}</div>
       ${cannae ? `<div class="kicker sec">FORMATION</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">${Object.entries(E.FORMATIONS).map(([k, f]) => `<button class="sm ${S.formation === k ? 'on' : ''}" data-act="formation" data-k="${k}">${esc(f.name)}</button>`).join('')}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">${E.PRESETS.map((k) => `<button class="sm ${S.formation === k ? 'on' : ''}" data-act="formation" data-k="${k}">${esc(E.FORMATIONS[k].name)}</button>`).join('')}</div>
       <button class="sm" style="width:100%;margin-top:6px" data-act="formations">Formations guide</button>` : ''}
       <div class="muted sec">${esc(battleText().deployTip)}</div>
       <button class="dark begin" data-act="begin">Begin battle</button>`;

@@ -293,14 +293,14 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     });
     U.push(mkUnit({ id: "acav", side: R, type: "heavyCav", name: "Allied cavalry", men: 4800, x: 690, y: 122, w: 50, d: 16, a: down }));
     U.push(mkUnit({ id: "consul", side: R, type: "general", name: "Consul Varro", men: 1, x: 445, y: 50, w: 18, d: 18, a: down }));
-    U.push(mkUnit({ id: "hasdrubal", side: P, type: "heavyCav", name: "Hasdrubal's cavalry", men: 6500, x: 112, y: 262, w: 50, d: 18, a: up }));
-    U.push(mkUnit({ id: "afrL", side: P, type: "heavyInf", name: "Africans (left)", men: 5e3, x: 262, y: 268, w: 54, d: 22, a: up }));
-    U.push(mkUnit({ id: "gaul1", side: P, type: "lineInf", name: "Gauls", men: 7e3, x: 345, y: 262, w: 62, d: 18, a: up }));
-    U.push(mkUnit({ id: "gaul2", side: P, type: "lineInf", name: "Spaniards", men: 7e3, x: 443, y: 262, w: 62, d: 18, a: up }));
-    U.push(mkUnit({ id: "gaul3", side: P, type: "lineInf", name: "Gauls & Celtiberians", men: 7e3, x: 541, y: 262, w: 62, d: 18, a: up }));
-    U.push(mkUnit({ id: "afrR", side: P, type: "heavyInf", name: "Africans (right)", men: 5e3, x: 624, y: 268, w: 54, d: 22, a: up }));
-    U.push(mkUnit({ id: "numid", side: P, type: "lightCav", name: "Numidian cavalry", men: 3500, x: 700, y: 262, w: 50, d: 16, a: up }));
-    U.push(mkUnit({ id: "hannibal", side: P, type: "general", name: "Hannibal", men: 1, x: 443, y: 330, w: 18, d: 18, a: up }));
+    U.push(mkUnit({ id: "hasdrubal", role: "horseL", side: P, type: "heavyCav", name: "Hasdrubal's cavalry", men: 6500, x: 112, y: 262, w: 50, d: 18, a: up }));
+    U.push(mkUnit({ id: "afrL", role: "footL", side: P, type: "heavyInf", name: "Africans (left)", men: 5e3, x: 262, y: 268, w: 54, d: 22, a: up }));
+    U.push(mkUnit({ id: "gaul1", role: "centreL", side: P, type: "lineInf", name: "Gauls", men: 7e3, x: 345, y: 262, w: 62, d: 18, a: up }));
+    U.push(mkUnit({ id: "gaul2", role: "centre", side: P, type: "lineInf", name: "Spaniards", men: 7e3, x: 443, y: 262, w: 62, d: 18, a: up }));
+    U.push(mkUnit({ id: "gaul3", role: "centreR", side: P, type: "lineInf", name: "Gauls & Celtiberians", men: 7e3, x: 541, y: 262, w: 62, d: 18, a: up }));
+    U.push(mkUnit({ id: "afrR", role: "footR", side: P, type: "heavyInf", name: "Africans (right)", men: 5e3, x: 624, y: 268, w: 54, d: 22, a: up }));
+    U.push(mkUnit({ id: "numid", role: "horseR", side: P, type: "lightCav", name: "Numidian cavalry", men: 3500, x: 700, y: 262, w: 50, d: 16, a: up }));
+    U.push(mkUnit({ id: "hannibal", role: "general", side: P, type: "general", name: "Hannibal", men: 1, x: 443, y: 330, w: 18, d: 18, a: up }));
     return U;
   }
   var CANNAE_T = {
@@ -488,16 +488,16 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   function chaeroneaSetup(o) {
     const U = [];
     const C = (x) => U.push(mkUnit(Object.assign({ side: P, a: UP }, x))), G = (x) => U.push(mkUnit(Object.assign({ side: R, a: DOWN }, x)));
-    C({ id: "companions", type: "companions", name: "Companion cavalry", men: 1500, x: 104, y: 300, w: 44, d: 16 });
-    C({ id: "javL", type: "javelins", name: "Javelinmen", men: 1200, x: 250, y: 244, w: 64, d: 10 });
-    C({ id: "phalanxL", type: "phalanx", name: "Phalanx (left)", men: 6e3, x: 186, y: 284, w: 70, d: 24 });
-    C({ id: "phalanxC", type: "phalanx", name: "Phalanx (centre)", men: 6e3, x: 318, y: 284, w: 70, d: 24 });
-    C({ id: "phalanxR", type: "phalanx", name: "Phalanx (right)", men: 6e3, x: 450, y: 284, w: 70, d: 24 });
-    C({ id: "archers", type: "archers", name: "Archers", men: 800, x: 480, y: 244, w: 50, d: 10 });
-    C({ id: "hypaspists", type: "hypaspists", name: "Hypaspists", men: 3e3, x: 574, y: 284, w: 52, d: 20 });
-    C({ id: "allies", type: "lineInf", name: "Allied foot", men: 5e3, x: 680, y: 284, w: 64, d: 18 });
-    C({ id: "thessalians", type: "thessalians", name: "Thessalian horse", men: 600, x: 796, y: 296, w: 36, d: 14 });
-    C({ id: "you", type: "general", name: o && o.name || "The prince", men: 1, x: 330, y: 346, w: 18, d: 18 });
+    C({ id: "companions", role: "horseL", type: "companions", name: "Companion cavalry", men: 1500, x: 104, y: 300, w: 44, d: 16 });
+    C({ id: "javL", role: "screenL", type: "javelins", name: "Javelinmen", men: 1200, x: 250, y: 244, w: 64, d: 10 });
+    C({ id: "phalanxL", role: "centreL", type: "phalanx", name: "Phalanx (left)", men: 6e3, x: 186, y: 284, w: 70, d: 24 });
+    C({ id: "phalanxC", role: "centre", type: "phalanx", name: "Phalanx (centre)", men: 6e3, x: 318, y: 284, w: 70, d: 24 });
+    C({ id: "phalanxR", role: "centreR", type: "phalanx", name: "Phalanx (right)", men: 6e3, x: 450, y: 284, w: 70, d: 24 });
+    C({ id: "archers", role: "screenR", type: "archers", name: "Archers", men: 800, x: 480, y: 244, w: 50, d: 10 });
+    C({ id: "hypaspists", role: "footR", type: "hypaspists", name: "Hypaspists", men: 3e3, x: 574, y: 284, w: 52, d: 20 });
+    C({ id: "allies", role: "flankR", type: "lineInf", name: "Allied foot", men: 5e3, x: 680, y: 284, w: 64, d: 18 });
+    C({ id: "thessalians", role: "horseR", type: "thessalians", name: "Thessalian horse", men: 600, x: 796, y: 296, w: 36, d: 14 });
+    C({ id: "you", role: "general", type: "general", name: o && o.name || "The prince", men: 1, x: 330, y: 346, w: 18, d: 18 });
     G({ id: "sacredBand", type: "heavyInf", name: "Sacred Band & Thebans", men: 4e3, x: 104, y: 140, w: 50, d: 22 });
     G({ id: "thebans", type: "heavyInf", name: "Theban hoplites", men: 8e3, x: 202, y: 140, w: 80, d: 24 });
     G({ id: "boeotianHorse", type: "heavyCav", name: "Boeotian horse", men: 800, x: 260, y: 92, w: 40, d: 14 });
@@ -520,19 +520,22 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     chaeronea: { id: "chaeronea", T: CHAERONEA_T, setup: chaeroneaSetup, player: "you", enemy: "chares" }
   };
   var FORMATIONS = {
-    line: { name: "Straight line", pos: { hasdrubal: [112, 262], afrL: [250, 262], gaul1: [345, 262], gaul2: [443, 262], gaul3: [541, 262], afrR: [636, 262], numid: [720, 262], hannibal: [443, 320] } },
-    crescent: { name: "Crescent", pos: { hasdrubal: [112, 262], afrL: [270, 300], gaul1: [352, 262], gaul2: [443, 248], gaul3: [534, 262], afrR: [616, 300], numid: [720, 262], hannibal: [443, 318] } },
-    oblique: { name: "Oblique order", pos: { hasdrubal: [112, 250], afrL: [200, 250], gaul1: [290, 262], afrR: [380, 262], gaul2: [470, 290], gaul3: [560, 318], numid: [680, 340], hannibal: [260, 320] } },
-    deep: { name: "Three lines deep", pos: { hasdrubal: [112, 262], gaul1: [380, 250], gaul2: [470, 250], gaul3: [560, 250], afrL: [420, 300], afrR: [520, 300], numid: [720, 262], hannibal: [470, 350] } },
-    anchored: { name: "Anchored flank", pos: { hasdrubal: [96, 252], afrL: [176, 262], gaul1: [262, 262], gaul2: [350, 262], gaul3: [438, 262], afrR: [524, 262], numid: [640, 290], hannibal: [350, 322] } },
-    reserve: { name: "Hidden reserve", pos: { hasdrubal: [112, 262], gaul1: [330, 262], gaul2: [430, 262], gaul3: [530, 262], afrL: [250, 300], afrR: [800, 290], numid: [640, 262], hannibal: [430, 322] } }
+    line: { name: "Straight line", pos: { horseL: [112, 262], footL: [250, 262], centreL: [345, 262], centre: [443, 262], centreR: [541, 262], footR: [636, 262], horseR: [720, 262], general: [443, 320], screenL: [345, 240], screenR: [541, 240], flankR: [790, 280] } },
+    crescent: { name: "Crescent", pos: { horseL: [112, 262], footL: [270, 300], centreL: [352, 262], centre: [443, 248], centreR: [534, 262], footR: [616, 300], horseR: [720, 262], general: [443, 318], screenL: [352, 240], screenR: [534, 240], flankR: [790, 300] } },
+    oblique: { name: "Oblique order", pos: { horseL: [112, 250], footL: [200, 250], centreL: [290, 262], footR: [380, 262], centre: [470, 290], centreR: [560, 318], horseR: [680, 340], general: [260, 320], screenL: [250, 240], screenR: [380, 240], flankR: [780, 360] } },
+    deep: { name: "Three lines deep", pos: { horseL: [112, 262], centreL: [380, 250], centre: [470, 250], centreR: [560, 250], footL: [420, 300], footR: [520, 300], horseR: [720, 262], general: [470, 350], screenL: [380, 240], screenR: [560, 240], flankR: [470, 360] } },
+    anchored: { name: "Anchored flank", pos: { horseL: [96, 252], footL: [176, 262], centreL: [262, 262], centre: [350, 262], centreR: [438, 262], footR: [524, 262], horseR: [640, 290], general: [350, 322], screenL: [262, 240], screenR: [438, 240], flankR: [730, 300] } },
+    reserve: { name: "Hidden reserve", pos: { horseL: [112, 262], centreL: [330, 262], centre: [430, 262], centreR: [530, 262], footL: [250, 300], footR: [800, 290], horseR: [640, 262], general: [430, 322], screenL: [330, 240], screenR: [530, 240], flankR: [700, 300] } },
+    // Mythical General doctrine: the phalanx holds them in front while the horse waits to strike a flank
+    hammer: { name: "Hammer and anvil", doctrineOnly: true, pos: { horseL: [110, 306], footL: [180, 300], centreL: [230, 272], centre: [350, 272], centreR: [470, 272], footR: [580, 272], flankR: [690, 280], horseR: [800, 306], general: [350, 344], screenL: [290, 244], screenR: [530, 244] } }
   };
+  var PRESETS = Object.keys(FORMATIONS).filter((k) => !FORMATIONS[k].doctrineOnly);
   function applyFormation(units, key) {
     const f = FORMATIONS[key];
     if (!f) return;
-    for (const u of units) if (u.side === P && f.pos[u.id]) {
-      u.x = f.pos[u.id][0];
-      u.y = f.pos[u.id][1];
+    for (const u of units) if (u.side === P && u.role && f.pos[u.role]) {
+      u.x = f.pos[u.role][0];
+      u.y = f.pos[u.role][1];
       u.hidden = false;
     }
   }
@@ -619,7 +622,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     return distToRect(s.x, s.y, t) <= rangeOf(s, t) && (dx * dcos(s.a) + dy * dsin(s.a)) / dd >= dcos(RG.arc);
   }
   function shootable(b, s, t) {
-    return !!t && t.side !== s.side && alive(t) && t.type !== "general" && (s.side === P ? t.seen : !t.hidden) && inReach(s, t) && lineClear(b, s, t);
+    return !!t && t.side !== s.side && alive(t) && t.type !== "general" && (s.side === P ? t.seen : !concealed(b, t)) && inReach(s, t) && lineClear(b, s, t);
   }
   function missileTarget(b, s) {
     const o = s.order, want = o && o.type === "charge" ? b.byId[o.target] : null;
@@ -651,6 +654,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       let k = Math.min(s.men, 3e3) * RG.shot * K_SHOT * (dir === "front" ? TD.missile : Math.max(TD.missile, 1) * (dir === "rear" ? 1.3 : 1.1));
       const k2 = CUR.areas.length ? areaAt(t) : null;
       if (k2 && TERRAIN[k2].cover) k *= TERRAIN[k2].cover;
+      if (b.effects.length && dir === "front") {
+        const gm = mod(b, t, "guard");
+        if (gm !== null) k *= gm;
+      }
       dmg.set(t, dmg.get(t) + k);
       mor.set(t, mor.get(t) + k / Math.max(t.men, 300) * K_SHOCK * TD.resist);
       s.ammo--;
@@ -660,6 +667,68 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       t.underFire = b.tick;
       say(b, "", "fx", "volley", { x: s.x, y: s.y, tx: t.x, ty: t.y, from: s.id, to: t.id, side: s.side, what: RG.what, hit: k });
     }
+  }
+  var ABILITIES = {
+    wings: { target: "none", seconds: 30, mods: { messenger: 0 } },
+    eye: { target: "none", seconds: 20, mods: { reveal: 1 } },
+    sandals: { target: "own", seconds: 20, mods: { speed: 1.6 }, after: { fatigue: 100 } },
+    shield: { target: "ownInf", seconds: 40, mods: { steadfast: 1, guard: 0.5, immobile: 1 } },
+    mist: { target: "area", seconds: 60, radius: 75, mods: { conceal: 1, mist: 1 } },
+    oracle: { target: "none", rewind: 300 }
+  };
+  var inCircle = (u, c) => {
+    const dx = u.x - c.x, dy = u.y - c.y;
+    return dx * dx + dy * dy < c.r * c.r;
+  };
+  function mod(b, u, key) {
+    let v = null;
+    for (const e of b.effects) {
+      const m = ABILITIES[e.id].mods[key];
+      if (m === void 0 || e.side !== u.side || (e.unit ? e.unit !== u.id : e.r ? !inCircle(u, e) : false)) continue;
+      v = (v === null ? 1 : v) * m;
+    }
+    return v;
+  }
+  function concealed(b, u) {
+    if (u.hidden) return true;
+    if (!b.effects.length || mod(b, u, "conceal") === null) return false;
+    for (const e of b.units) if (e.side !== u.side && fighting(e) && e.type !== "general" && dist(e, u) < 40) return false;
+    return true;
+  }
+  function groundNow(b) {
+    const extra = b.effects.filter((e) => ABILITIES[e.id].mods.mist).map((e) => ({ x: e.x, y: e.y, r: e.r }));
+    b.ground = extra.length ? Object.assign({}, b.T, { mists: b.T.mists.concat(extra) }) : null;
+    CUR = b.ground || b.T;
+  }
+  function canCast(b, g, o) {
+    const A = ABILITIES[o.id], L = b.legend;
+    if (!A || !L || !L.ids.includes(o.id) || L.used[o.id] || g.type !== "general") return false;
+    if (A.target === "own" || A.target === "ownInf") {
+      const t = b.byId[o.target];
+      return !!t && t.side === g.side && t.state === "ok" && t.type !== "general" && (A.target === "own" || isInf(t));
+    }
+    if (A.target === "area") return typeof o.x === "number" && typeof o.y === "number" && o.x >= 0 && o.x <= W && o.y >= 0 && o.y <= H;
+    return true;
+  }
+  function cast(b, g, o) {
+    const A = ABILITIES[o.id];
+    b.legend.used[o.id] = 1;
+    if (A.rewind) {
+      if (o.from === void 0) foresee(b, g, o);
+      say(b, "", "legend", "ability", { id: o.id, side: g.side });
+      return;
+    }
+    b.effects.push({ id: o.id, side: g.side, unit: o.target || null, x: o.x === void 0 ? null : o.x, y: o.y === void 0 ? null : o.y, r: A.radius || 0, until: b.tick + A.seconds * 30 });
+    if (A.mods.mist) groundNow(b);
+    say(b, "", "legend", "ability", { id: o.id, side: g.side, unit: o.target || null, x: o.x, y: o.y });
+  }
+  function foresee(b, g, o) {
+    const back = Math.max(0, b.tick - ABILITIES[o.id].rewind);
+    const nb = simulate(b.setup, b.log.filter((e) => e.tick <= back), back, b.opts);
+    nb.legend.used[o.id] = 1;
+    nb.log.push({ tick: back, unit: g.id, order: Object.assign({}, o, { from: b.tick }) });
+    for (const k of Object.keys(nb)) b[k] = nb[k];
+    b.logCursor = void 0;
   }
   function skirmishThreat(u, U, contacts) {
     if (contacts.some((e) => TYPES[e.type].speed > TYPES[u.type].speed)) return null;
@@ -705,6 +774,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         mix(u.reload);
       }
     }
+    if (b.legend) mix(JSON.stringify(b.legend.used));
+    if (b.effects.length) mix(JSON.stringify(b.effects));
     return (h >>> 0).toString(16).padStart(8, "0");
   }
   function cloneSetup(units) {
@@ -730,7 +801,11 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       seed: opts.seed || 216,
       stats: { firstRear: null, hannibalMinHp: 100, roman0: 0, carth0: 0, firstContact: null },
       rallyReadyTick: 0,
-      flags: {}
+      flags: {},
+      opts: JSON.parse(JSON.stringify(opts)),
+      legend: opts.legend ? { ids: opts.legend.slice(), used: {} } : null,
+      effects: [],
+      ground: null
     };
     for (const u of units) {
       b.byId[u.id] = u;
@@ -753,7 +828,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     }
   }
   function battleFromSetup(setup, opts) {
-    const units = SCENARIOS[opts && opts.scenario || "cannae"].setup();
+    const units = SCENARIOS[opts && opts.scenario || "cannae"].setup(opts);
     for (const s of setup) {
       const u = units.find((x) => x.id === s.id);
       if (u) {
@@ -781,12 +856,15 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   function messengerTicks(b, u) {
     const g = general(b, u.side);
     if (u.type === "general" || !g || g.state === "dead") return 0;
-    return Math.round((0.6 + dist(g, u) / 260) * 30);
+    const m = b.effects.length ? mod(b, u, "messenger") : null;
+    return Math.round((0.6 + dist(g, u) / 260) * 30 * (m === null ? 1 : m));
   }
   function canOrder(b, u, order2) {
-    if (!u) return false;
+    if (!u || b.over) return false;
     if (order2.type === "recall") return u.pending.length > 0;
     if (u.state !== "ok") return false;
+    if (order2.type === "ability") return canCast(b, u, order2);
+    if (b.effects.length && mod(b, u, "immobile") !== null && order2.type !== "hold" && order2.type !== "rally") return false;
     if (order2.type === "rally") {
       const t = b.byId[order2.target];
       return u.type === "general" && b.tick >= b.rallyReadyTick && t && t.side === u.side && t.type !== "general" && alive(t);
@@ -806,6 +884,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       const had = u.pending.length > 0;
       u.pending = [];
       return had;
+    }
+    if (order2.type === "ability") {
+      cast(b, u, order2);
+      return true;
     }
     if (order2.type === "rally" && (u.type !== "general" || b.tick < b.rallyReadyTick)) return false;
     u.pending = [{ at: b.tick + messengerTicks(b, u), order: order2 }];
@@ -837,11 +919,16 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   }
   function step(b) {
     if (b.over) return;
-    CUR = b.T;
+    CUR = b.ground || b.T;
     const dt = TICK;
     b.tick++;
     b.t = b.tick * TICK;
     const U = b.units;
+    if (b.effects.length && b.effects.some((e) => e.until <= b.tick)) {
+      for (const e of b.effects) if (e.until <= b.tick && e.unit && ABILITIES[e.id].after && alive(b.byId[e.unit])) Object.assign(b.byId[e.unit], ABILITIES[e.id].after);
+      b.effects = b.effects.filter((e) => e.until > b.tick);
+      groundNow(b);
+    }
     for (const u of U) {
       if (u.pending.length && u.pending[0].at <= b.tick) {
         u.order = u.pending.shift().order;
@@ -854,6 +941,12 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       }
     }
     updateSight(U);
+    if (b.effects.length && U.some((f) => f.side === P && mod(b, f, "reveal") !== null)) {
+      for (const e of U) if (e.side === R && alive(e)) {
+        e.seen = true;
+        e.lastSeen = { x: e.x, y: e.y, a: e.a };
+      }
+    }
     for (const e of U) {
       if (!alive(e)) continue;
       if (e.side !== R && e.hidden) {
@@ -904,6 +997,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         let pow = Math.min(a.men, 9e3) * TYPES[a.type].atk * vs * dirMul * (1 - 0.4 * a.fatigue / 100);
         const DT = TYPES[d.type];
         if (dir === "front" ? DT.guard : DT.exposed) pow *= dir === "front" ? DT.guard : DT.exposed;
+        if (b.effects.length && dir === "front") {
+          const gm = mod(b, d, "guard");
+          if (gm !== null) pow *= gm;
+        }
         pow /= foes.length;
         if (attackDir(a, d) !== "front") pow *= 0.35;
         if (a.chargeTime > 0) pow *= 1.9;
@@ -1012,7 +1109,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       let moved = 0;
       const flee = T.skirmish && u.state === "ok" && !(u.ammo <= 0 && u.order && u.order.type === "charge") ? skirmishThreat(u, U, cs) : null;
       if (T.skirmish) u.evading = !!flee;
-      if (u.state === "routing") {
+      if (b.effects.length && mod(b, u, "immobile") !== null) {
+      } else if (u.state === "routing") {
         let fx = 0, fy = 0;
         for (const e of U) if (e.side !== u.side && fighting(e) && e.type !== "general") {
           const dd = Math.max(dist(e, u), 10);
@@ -1096,7 +1194,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
               return u.type !== "general" && U.some((f) => f !== u && f.side === u.side && alive(f) && f.type !== "general" && distToRect(ax, ay, f) < 1.5);
             };
             if (Math.abs(wrap(want - u.a)) < 0.9) {
-              if (!isBlocked(u.a)) moved = advance(u, Math.min(dd, T.speed * fatMul * (CUR.areas.length ? groundSpeed(u) : 1) * dt));
+              const fast = b.effects.length ? mod(b, u, "speed") : null;
+              if (!isBlocked(u.a)) moved = advance(u, Math.min(dd, T.speed * fatMul * (CUR.areas.length ? groundSpeed(u) : 1) * (fast === null ? 1 : fast) * dt));
               else if (u.side === P) {
                 const side = wrap(want - u.a) >= 0 ? 1 : -1;
                 for (const off of [side * 1.2, -side * 1.2]) if (!isBlocked(u.a + off)) {
@@ -1113,7 +1212,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         else if (!ord && RG && u.ammo > 0 && u.state === "ok") {
           let t = null, bd = 1e9;
           for (const e of U) {
-            if (e.side === u.side || !alive(e) || e.type === "general" || !(u.side === P ? e.seen : !e.hidden)) continue;
+            if (e.side === u.side || !alive(e) || e.type === "general" || !(u.side === P ? e.seen : !concealed(b, e))) continue;
             const d = distToRect(u.x, u.y, e);
             if (d < bd && d <= rangeOf(u, e)) {
               bd = d;
@@ -1180,6 +1279,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   }
   function rout(b, u) {
     if (u.state !== "ok") return;
+    if (b.effects.length && mod(b, u, "steadfast") !== null) {
+      u.morale = Math.max(u.morale, ROUT_AT + 1);
+      return;
+    }
     u.state = "routing";
     u.order = null;
     u.pending = [];
@@ -1207,7 +1310,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     return dhyp(u.x - ox, u.y - oy);
   }
   function romanAI(b) {
-    const foes = b.units.filter((u) => u.side === P && fighting(u) && u.type !== "general" && !u.hidden);
+    const foes = b.units.filter((u) => u.side === P && fighting(u) && u.type !== "general" && !concealed(b, u));
     const legions = b.units.filter((u) => u.side === R && u.type === "heavyInf" && fighting(u));
     for (const u of b.units) {
       if (u.side !== R || u.state !== "ok") continue;
@@ -1257,7 +1360,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   }
   function enemyAI(b) {
     const A = CUR.ai, U = b.units;
-    const foes = U.filter((u) => u.side === P && fighting(u) && u.type !== "general" && !u.hidden);
+    const foes = U.filter((u) => u.side === P && fighting(u) && u.type !== "general" && !concealed(b, u));
     const mine = U.filter((u) => u.side === R && fighting(u) && u.type !== "general");
     if (A.march && !b.flags.alarm) {
       const hit2 = mine.some((r) => r.engagedTime > 0) || foes.some((f) => mine.some((r) => dist(r, f) < 150));
@@ -1347,6 +1450,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     VS,
     TERRAIN,
     FORMATIONS,
+    PRESETS,
+    ABILITIES,
+    mod,
+    concealed,
     RALLY_COOLDOWN,
     SCENARIOS,
     cannaeSetup,
@@ -2847,7 +2954,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     let h = "";
     for (const u of engine_default.cannaeSetup()) {
       if (u.type === "general") continue;
-      const pos = u.side === engine_default.P ? f.pos[u.id] : [u.x, u.y];
+      const pos = u.side === engine_default.P ? f.pos[u.role] : [u.x, u.y];
       if (!pos) continue;
       const col = render_default.colorOf(u.side, u.type), sh = engine_default.TYPES[u.type].shape;
       const st = `position:absolute;left:${pos[0] * sx + ox - u.w * sx / 2}px;top:${pos[1] * sy + oy - u.d * sy / 2}px;width:${u.w * sx}px;height:${Math.max(6, u.d * sy)}px;background:${col};${shape[sh] !== "none" ? "clip-path:" + (u.side === engine_default.R && sh === "triangle" ? "polygon(0 0,100% 0,50% 100%)" : shape[sh]) : ""}`;
@@ -2858,7 +2965,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   function formationsHTML() {
     const k = S.fKey || "crescent", f = engine_default.FORMATIONS[k], t = content_default.formations[k];
     return `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="kicker">TUTORIAL · FORMATIONS</div><div style="font-family:Cinzel,serif;font-size:22px">How great generals arranged their men</div></div><button class="sm" data-act="formBack">Back</button></div>
-    <div class="cols" style="margin-top:14px"><div class="flist" style="max-width:280px">${Object.entries(engine_default.FORMATIONS).map(([kk, ff]) => `<button class="${kk === k ? "on" : ""}" data-act="fpick" data-k="${kk}"><div><div style="font-size:13px;font-weight:600">${esc(ff.name)}</div><div class="muted">${esc(content_default.formations[kk].use.split(".")[0])}</div></div></button>`).join("")}</div>
+    <div class="cols" style="margin-top:14px"><div class="flist" style="max-width:280px">${engine_default.PRESETS.map((kk) => [kk, engine_default.FORMATIONS[kk]]).map(([kk, ff]) => `<button class="${kk === k ? "on" : ""}" data-act="fpick" data-k="${kk}"><div><div style="font-size:13px;font-weight:600">${esc(ff.name)}</div><div class="muted">${esc(content_default.formations[kk].use.split(".")[0])}</div></div></button>`).join("")}</div>
     <div style="display:flex;flex-direction:column;gap:10px">${miniMap(k)}
       <div style="font-family:Cinzel,serif;font-size:22px">${esc(f.name)}</div><div class="muted">${esc(t.history)}</div>
       <div><div style="font-size:11px;letter-spacing:.1em;color:#1F4E8C;font-weight:600">USE WHEN</div><div class="serif" style="font-size:13px;line-height:1.5">${esc(t.use)}</div></div>
@@ -3220,7 +3327,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       return `<div class="kicker">SCOUT REPORT</div>
       <div class="serif" style="font-size:12px;line-height:1.55;margin-top:6px;color:#3B3830">${battleText().scout}</div>
       ${cannae ? `<div class="kicker sec">FORMATION</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">${Object.entries(engine_default.FORMATIONS).map(([k, f]) => `<button class="sm ${S.formation === k ? "on" : ""}" data-act="formation" data-k="${k}">${esc(f.name)}</button>`).join("")}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">${engine_default.PRESETS.map((k) => `<button class="sm ${S.formation === k ? "on" : ""}" data-act="formation" data-k="${k}">${esc(engine_default.FORMATIONS[k].name)}</button>`).join("")}</div>
       <button class="sm" style="width:100%;margin-top:6px" data-act="formations">Formations guide</button>` : ""}
       <div class="muted sec">${esc(battleText().deployTip)}</div>
       <button class="dark begin" data-act="begin">Begin battle</button>`;
