@@ -50,6 +50,6 @@ export function prebattleHTML() {
       <div class="pdocs">${docs}</div>
       <div class="kicker">LEGEND ABILITIES · CHOOSE TWO</div>
       <div class="pabs">${abil}</div>
-      <div class="pfoot"><button class="dark" data-act="preGo" ${P.picks.length === 2 ? '' : 'disabled'}>${esc(B.go)}</button><span class="muted">${P.picks.length} of 2 abilities chosen</span></div>
+      <div class="pfoot"><button class="dark" data-act="preGo" ${P.picks.length === 2 ? '' : 'disabled'}>${esc(B.go)}</button><span class="muted">${P.picks.length} of 2 abilities chosen</span>${P.life ? '<button class="sm" data-act="toMap" style="margin-left:auto">Back to the map</button>' : ''}</div>
     </div></div>`;
 }

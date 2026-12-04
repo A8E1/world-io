@@ -17,7 +17,7 @@ export const S = {
   tutorial: null, hideDispatch: false, dispatch: null, dSeen: new Set(), formation: 'line',
   replay: null, lastGame: null, endTab: 'yours', drag: null, mouse: { x: 0, y: 0 },
   lastOrder: null, panelSig: '', topSig: '', quitAsk: false, fKey: null, fReturn: null,
-  myth: null, pre: null, scn: 'cannae', progress: null, libSel: null, libShelf: 'campaign', chapterIdx: 0, chapterAnswer: null, debriefIdx: 0, practice: false, justOpened: null,
+  myth: null, pre: null, meta: null, life: null, report: null, legacy: null, mapSel: null, dec: null, scn: 'cannae', progress: null, libSel: null, libShelf: 'campaign', chapterIdx: 0, chapterAnswer: null, debriefIdx: 0, practice: false, justOpened: null,
 };
 try { const g = localStorage.getItem('worldio.last'); if (g) S.lastGame = JSON.parse(g); } catch (e) { /* storage unavailable */ }
 
@@ -38,6 +38,8 @@ export const ground = () => (B() ? B().T : E.groundOf(S.scn, S.myth ? S.myth.opt
 /** Names the painted battlefield: the battle and, for a Mythical battle, its ground. */
 export const groundKey = () => S.scn + ':' + ((B() ? B().opts.ground : S.myth && S.myth.opts.ground) || '');
 export const battleText = () => C.battles[S.scn];
+/** Enemy units the player has not scouted, shown as "?" while deploying (a life that never scouted sees less). */
+export const unscouted = () => (S.myth && S.myth.unscouted) || C.battles[S.scn].unscouted || [];
 /** The player's commander (Hannibal, or Caesar at Pharsalus). */
 export const myGeneral = () => byId(E.SCENARIOS[S.scn].player);
 
@@ -47,7 +49,7 @@ export const myGeneral = () => byId(E.SCENARIOS[S.scn].player);
  */
 export function canSee(u) {
   if (u.side === E.P) return true;
-  if (S.screen === 'deploy') return !(C.battles[S.scn].unscouted || []).includes(u.id); // e.g. their right wing at Cannae is unscouted before battle
+  if (S.screen === 'deploy') return !unscouted().includes(u.id); // e.g. their right wing at Cannae is unscouted before battle
   const b = B();
   return !b || !!u.seen;
 }

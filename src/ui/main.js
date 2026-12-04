@@ -15,6 +15,7 @@ import { draw } from './draw.js';
 import { installHook } from './hook.js';
 import './input.js';
 import { loadProgress, markFought } from './library.js';
+import { loadLife, battleOver } from './myth.js';
 import './actions.js';
 
 const DISPATCH_KEYS = { contact: 'contact', rear: 'rear', romanRout: 'romanRout', ourRout: 'ourRout', rally: 'rally', danger: 'danger', ambush: 'ambush', caught: 'caught', escaped: 'escaped', trampled: 'trampled' };
@@ -55,6 +56,7 @@ function frame(now) {
     const b = S.b;
     if (!S.tutorial) { // tutorial battles change outside the order log, so they can't be replayed
       markFought(b.scenario, b.over.win);
+      battleOver(b); // a Mythical life's battle: the life takes its result now
       S.lastGame = { scenario: b.scenario, opts: b.opts, setup: b.setup, log: b.log, tick: b.tick, over: b.over, final: E.fingerprint(b), events: b.events.filter((e) => e.kind !== 'fx').map((e) => ({ tick: e.tick, key: e.key })) };
       try { localStorage.setItem('worldio.last', JSON.stringify(S.lastGame)); } catch (e) { /* storage unavailable */ }
     }
@@ -74,7 +76,7 @@ function frame(now) {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.screen === 'battle') S.paused = true; });
 
-S.progress = loadProgress();
+S.progress = loadProgress(); loadLife();
 // Re-fit the battlefield whenever the screen changes: rotating the phone, the home-screen app
 // settling its safe areas after launch, Safari's toolbars, or a Mac window being resized.
 const refit = () => resize();

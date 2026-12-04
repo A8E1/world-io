@@ -5,6 +5,7 @@ import Render from '../render.js';
 import { $, S, FINE, esc, fmt, clock } from './state.js';
 import { campaignHTML, captainsHTML, chapterHTML, debriefHTML } from './library.js';
 import { prebattleHTML } from './prebattle.js';
+import { modeCardHTML, eraHTML, birthHTML, mapHTML, legacyHTML } from './myth.js';
 
 export function renderScreen() {
   const el = $('screen'), sc = S.screen;
@@ -13,11 +14,11 @@ export function renderScreen() {
     cls = 'sdark';
     h = `<div class="wrap" style="display:flex;flex-direction:column;gap:16px;min-height:100%;justify-content:center">
       <div class="kicker" style="color:#C9A27A">WORLD.IO</div>
-      <div style="font-family:Cinzel,serif;font-size:38px;line-height:1">Battles of the Ancient World</div>
-      <div class="serif" style="font-size:14px;line-height:1.6;color:#CFC6B4;max-width:560px">Read each battle as the ancient historians told it, then command it yourself. How it really ended, you learn only after you have fought it.</div>
+      <div style="font-family:Cinzel,serif;font-size:32px;line-height:1">Battles of the Ancient World</div>
       <div class="menugrid">
-        <button class="shelf" data-act="begin-campaign"><span class="kicker" style="color:#C9A27A">CAMPAIGN · 218–202 BC</span><span class="t">Hannibal’s War</span><span class="d">The Trebia, Lake Trasimene, Cannae, Zama</span></button>
-        <button class="shelf" data-act="openCaptains"><span class="kicker" style="color:#C9A27A">THE LIBRARY</span><span class="t">Great Captains</span><span class="d">Caesar at Pharsalus, and more to come</span></button>
+        <button class="shelf mode" data-act="begin-campaign"><span class="kicker" style="color:#C9A27A">HISTORY</span><span class="t">Read it, then fight it</span>
+          <span class="d serif">The sources decide where everyone stands. The truth about how it ended is told only after you have fought.</span><span class="g">Hannibal’s War · Great Captains</span></button>
+        ${modeCardHTML()}
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button data-act="tutorial" style="background:transparent;color:#F3EFE6;border-color:#4A4337">Tutorial</button>
@@ -39,6 +40,10 @@ export function renderScreen() {
     h = formationsHTML();
   } else if (sc === 'prebattle') {
     h = prebattleHTML(); cls = 'light lib';
+  } else if (sc === 'mythEra') { h = eraHTML(); cls = 'sdark myth';
+  } else if (sc === 'mythBirth') { h = birthHTML(); cls = 'sdark myth';
+  } else if (sc === 'mythMap') { h = mapHTML(); cls = 'light mapscr';
+  } else if (sc === 'mythLegacy') { h = legacyHTML(); cls = 'sdark myth';
   }
   el.className = 'screen show ' + cls; el.innerHTML = h;
 }
@@ -89,7 +94,13 @@ function endHTML() {
     <div><div class="kicker">YOUR GENERALSHIP</div><div class="card" style="margin-top:6px;background:#fff">${rows.map(([t, g]) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:13px"><span>${esc(t)}</span><b style="color:${g === 'C' ? '#7A2E0C' : '#1F4E8C'}">${g}</b></div>`).join('')}</div>
       ${S.tutorial ? '' : `<div class="muted" style="margin-top:10px">Open “What really happened” for the debrief: how ${esc(T.you)}’s day really went.</div>`}</div></div>`;
   return `<div class="wrap">${tabs}${S.endTab === 'yours' || S.tutorial ? yours : debriefHTML(true)}
-    <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">${S.tutorial ? '' : '<button class="dark" data-act="watchReplay">Watch replay</button>'}<button data-act="playAgain">Play again</button><button data-act="${C.campaign.includes(b.scenario) ? 'openCampaign' : 'openCaptains'}">Library</button><button data-act="menu">Menu</button></div></div>`;
+    <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">${endButtons(b)}</div></div>`;
+}
+/** A life's battle leads back to the map (it cannot be fought again); everything else can be. */
+function endButtons(b) {
+  if (S.myth && S.myth.life) return `<button class="dark" data-act="toMap">${S.legacy && !S.life ? 'Your legacy' : 'Back to the map'}</button><button data-act="watchReplay">Watch replay</button>`;
+  if (C.battles[b.scenario].mythical) return '<button class="dark" data-act="watchReplay">Watch replay</button><button data-act="playAgain">Play again</button><button data-act="menu">Menu</button>';
+  return `${S.tutorial ? '' : '<button class="dark" data-act="watchReplay">Watch replay</button>'}<button data-act="playAgain">Play again</button><button data-act="${C.campaign.includes(b.scenario) ? 'openCampaign' : 'openCaptains'}">Library</button><button data-act="menu">Menu</button>`;
 }
 function miniMap(key) {
   const f = E.FORMATIONS[key], sx = 0.3, sy = 0.42, ox = -10, oy = -18;

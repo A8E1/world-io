@@ -1,7 +1,7 @@
 // Draws the field every frame. Presentation only: never changes the battle.
 import E from '../engine.js';
 import Render from '../render.js';
-import { S, ctx, view, B, unitsNow, byId, canSee, hit, rallyWaves, volleysInFlight, nearHome, ground, battleText, scenario } from './state.js';
+import { S, ctx, view, B, unitsNow, byId, canSee, hit, rallyWaves, volleysInFlight, nearHome, ground, unscouted, scenario } from './state.js';
 
 function label(text, x, y, col, bold) {
   ctx.font = (bold ? '600 ' : '') + '10.5px Inter, sans-serif'; ctx.textAlign = 'center';
@@ -53,7 +53,7 @@ export function draw() {
       for (let x = D.x0 - (D.y1 - D.y0); x < D.x1; x += 8) { ctx.beginPath(); ctx.moveTo(x, D.y1); ctx.lineTo(x + (D.y1 - D.y0), D.y0); ctx.stroke(); }
       ctx.restore(); label('dead ground', (D.x0 + D.x1) / 2, Math.min(D.y1 + 12, E.H - 4), '#6E5634', false);
     }
-    for (const id of battleText().unscouted || []) {
+    for (const id of unscouted()) {
       const ac = U.find((u) => u.id === id); if (!ac) continue;
       ctx.setLineDash([4, 3]); ctx.strokeStyle = '#B07A55'; ctx.lineWidth = 1.5; ctx.strokeRect(ac.x - 28, ac.y - 11, 56, 22); ctx.setLineDash([]);
       label('?', ac.x, ac.y + 4, '#8A4A22', true); label('unscouted', ac.x, ac.y + 24, '#8A4A22', false);

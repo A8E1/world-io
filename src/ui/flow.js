@@ -49,7 +49,7 @@ export function go(screen) {
   $('timeline').style.display = screen === 'replay' ? '' : 'none';
   // toasts and the last messenger belong to the screen that raised them
   $('dispatch').innerHTML = ''; $('lesson').innerHTML = ''; $('toasts').innerHTML = ''; S.lastOrder = null;
-  if (['menu', 'campaign', 'captains', 'chapter', 'debrief', 'end', 'formations', 'prebattle'].includes(screen)) renderScreen();
+  if (['menu', 'campaign', 'captains', 'chapter', 'debrief', 'end', 'formations', 'prebattle', 'mythEra', 'mythBirth', 'mythMap', 'mythLegacy'].includes(screen)) renderScreen();
   setPanelOpen(); renderTop();
   if (screen === 'battle' && S.tutorial) renderLesson();
 }

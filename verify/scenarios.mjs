@@ -2,12 +2,40 @@
 // the player would see, and saves screenshots. docs/FEATURES.md maps features to scenarios.
 import { readFileSync } from 'node:fs';
 import E from '../src/engine.js';
+import * as K from '../src/campaign.js';
 import { expect, ROOT } from './harness.mjs';
 import { join } from 'node:path';
 
 const golden = JSON.parse(readFileSync(join(ROOT, 'test/fixtures/golden.json'), 'utf8'));
 const ABILITY_IDS = Object.keys(E.ABILITIES);
 const battlesGolden = JSON.parse(readFileSync(join(ROOT, 'test/fixtures/battles.json'), 'utf8'));
+
+/** Saves a Mythical life (or none) as the game would and reloads, as if the player came back later. */
+async function seedLife(g, saved) {
+  await g.page.evaluate((v) => { if (v) localStorage.setItem('worldio.myth', JSON.stringify(v)); else localStorage.removeItem('worldio.myth'); }, saved);
+  const u = new URL(g.page.url()); u.search = ''; // the game itself, not a preview link
+  await g.page.goto(u.href); await g.page.waitForFunction(() => !!window.__worldio);
+}
+/** A life that has won Chaeronea and has its next season to decide. */
+function lifeAfterChaeronea(name = 'Arion') {
+  const meta = K.newMeta(); let life = K.newLife(meta, { seed: 7, name });
+  life = K.afterBattle(life, { win: true, fell: false, survivors: Object.fromEntries(life.army.map((u) => [u.id, u.men * 0.85])), outnumbered: 1.1, ambush: false, routed: false, bold: false }).life;
+  return { meta, life };
+}
+/** Everyone in, again and again, until the battle is decided (the satraps never come to you). */
+const fightItOut = (g) => g.page.evaluate(() => {
+  const w = /** @type {any} */ (window).__worldio;
+  for (let i = 0; i < 900 && !w.state().over; i++) {
+    const U = w.units(), foes = U.filter((e) => e.side === 'rome' && e.state === 'ok' && e.type !== 'general');
+    for (const u of U) if (u.side === 'carthage' && u.type !== 'general' && u.state === 'ok' && !u.order && !u.pending) {
+      const t = foes.sort((a, c) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(c.x - u.x, c.y - u.y))[0];
+      if (t) w.order([u.id], { type: 'charge', target: t.id });
+    }
+    w.advance(60);
+  }
+  return w.state().over;
+});
+const savedLife = (g) => g.page.evaluate(() => JSON.parse(localStorage.getItem('worldio.myth') || 'null'));
 
 /** Starts a paused battle from deployment with the given formation. */
 async function battle(g, formation = 'line') {
@@ -187,6 +215,19 @@ export const scenarios = {
       await g.waitFor((st) => st.screen === 'deploy', 'deployment'); await check('chaeronea-legend-deploy');
       await g.press('begin'); await g.waitFor((st) => st.screen === 'battle', 'battle'); await g.press('closeDispatch'); await check('chaeronea-legend-battle');
       await g.tapAt(await g.screenOf('phalanxC')); await g.page.waitForTimeout(250); await check('chaeronea-legend-unit-panel');
+      // a Mythical life's screens
+      await seedLife(g, null); await check('menu-modes');
+      await g.press('mythStart'); await check('myth-era');
+      await g.press('mythBirth'); await g.page.locator('#mythName').fill('Arion'); await check('myth-birth');
+      await g.press('mythBegin'); await check('myth-map');
+      const later = lifeAfterChaeronea(); await seedLife(g, later);
+      await g.press('mythStart'); await g.page.locator('[data-act="decide"][data-k="approach"]').click(); await check('myth-map-approach');
+      const last = await g.page.locator('[data-act="choose"]').last().boundingBox();
+      if (!last) problems.push('myth-map: no route to choose');
+      await g.page.locator('[data-act="choose"][data-route="coast"]').click(); await g.press('toBattle'); await check('myth-prebattle-granicus');
+      later.life.age = 49; await seedLife(g, later);
+      await g.press('mythStart'); await g.page.locator('[data-act="decide"][data-k="rest"]').click(); await g.page.locator('[data-act="choose"]').first().click();
+      await g.waitFor((st) => st.screen === 'mythLegacy', 'the legacy'); await check('myth-legacy');
       expect(problems.length === 0, problems.join('\n'));
     },
   },
@@ -350,7 +391,7 @@ export const scenarios = {
       expect(await g.call('replayMatches'), 'the live battle equals the replay of its order log');
       await g.call('go', 'menu');
       const menu = await g.page.locator('#screen').innerText();
-      expect(!/Chaeronea/i.test(menu), 'Chaeronea is not on the menu yet');
+      expect(/Be born a legend/.test(menu) && !/Chaeronea/i.test(menu), 'the menu offers the Mythical General, not a preview battle');
       await g.page.goto(new URL('?play=chaeronea', g.page.url()).href);
       await g.page.waitForFunction(() => !!window.__worldio);
       await g.waitFor((st) => st.screen === 'prebattle', 'the pre-battle screen again');
@@ -395,23 +436,69 @@ export const scenarios = {
       await g.tapAt(await g.screenOf('phalanxC')); await g.page.waitForTimeout(200);
       await g.shot('in-the-mist');
       expect(await g.call('replayMatches'), 'the live battle equals the replay of its order log');
-      // the satraps never come down to you: everyone goes in, again and again, until it is decided
-      await g.page.evaluate(() => {
-        const w = /** @type {any} */ (window).__worldio;
-        for (let i = 0; i < 600 && !w.state().over; i++) {
-          const U = w.units(), foes = U.filter((e) => e.side === 'rome' && e.state === 'ok' && e.type !== 'general');
-          for (const u of U) if (u.side === 'carthage' && u.type !== 'general' && u.state === 'ok' && !u.order && !u.pending) {
-            const t = foes.sort((a, c) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(c.x - u.x, c.y - u.y))[0];
-            if (t) w.order([u.id], { type: 'charge', target: t.id });
-          }
-          w.advance(60);
-        }
-      });
+      await fightItOut(g);
       await g.waitFor((st) => st.screen === 'end', 'the after-action report', 8000);
       await g.press('endTab', 1);
       const text = await g.page.locator('#screen').innerText();
       expect(/ARRIAN 1\.15\.1/.test(text), 'the debrief cites Arrian');
       await g.shot('debrief');
+    },
+  },
+
+  'mythical-life': {
+    devices: ['phone', 'mac', 'iphone11'],
+    about: 'A Mythical General life from the menu: choose Macedon, name the child, march from the map to Chaeronea, fight, come back to the map with the result applied and saved; a season decision passes a year; reloading continues the life; at fifty the legacy screen gives an epithet and the real Alexander, and Be born again starts life two.',
+    async run(g) {
+      await seedLife(g, null);
+      await g.shot('menu');
+      await g.press('mythStart'); await g.waitFor((st) => st.screen === 'mythEra', 'the ages');
+      let text = await g.page.locator('#screen').innerText();
+      expect(/Macedon/.test(text) && (text.match(/Not built yet/g) || []).length === 3, 'Macedon is open, the other three ages are not built yet');
+      await g.shot('era');
+      await g.press('mythBirth'); await g.waitFor((st) => st.screen === 'mythBirth', 'the birth');
+      expect(await g.page.locator('[data-act="mythBegin"]').isDisabled(), 'no life without a name');
+      await g.page.locator('#mythName').fill('Arion');
+      expect(/Arion/.test(await g.page.locator('#namePreview').innerText()), 'the name appears as the world will remember it');
+      expect(/PLUTARCH TELLS IT · ALEXANDER 3/.test(await g.page.locator('#screen').innerText()), 'the birth story is credited to Plutarch');
+      await g.shot('birth');
+      await g.press('mythBegin'); await g.waitFor((st) => st.screen === 'mythMap', 'the map');
+      text = await g.page.locator('#screen').innerText();
+      expect(/Age 18 · 338 BC/.test(text) && /A BATTLE IS WAITING/.test(text) && /Chaeronea/.test(text), `the life starts at 18, on the eve of Chaeronea (${text.slice(0, 120)})`);
+      await g.shot('map-first');
+      await g.press('toBattle'); await g.waitFor((st) => st.screen === 'prebattle', 'the pre-battle screen');
+      expect(/Athens and Thebes/.test(await g.page.locator('#screen').innerText()), 'the stakes name the cities a win takes');
+      await g.press('preAbility', 0); await g.press('preAbility', 1); await g.press('preGo');
+      await g.waitFor((st) => st.screen === 'deploy' && st.scenario === 'chaeronea', 'the deployment');
+      await g.press('begin'); await g.waitFor((st) => st.screen === 'battle', 'the battle'); await g.press('closeDispatch');
+      const over = await fightItOut(g);
+      await g.waitFor((st) => st.screen === 'end', 'the report', 8000);
+      expect(!(await g.page.locator('[data-act="playAgain"]').count()), 'a life’s battle cannot be fought again');
+      await g.shot('report');
+      let saved = await savedLife(g);
+      expect(saved.life && !saved.life.pending && saved.life.age > 18 && (over.win ? saved.life.wins === 1 : saved.life.losses === 1), `the result is in the saved life (${JSON.stringify(over)}, age ${saved.life && saved.life.age})`);
+      await g.press('toMap'); await g.waitFor((st) => st.screen === 'mythMap', 'the map again');
+      text = await g.page.locator('.mside').innerText();
+      expect(over.win ? /You won at Chaeronea/.test(text) : /beaten at Chaeronea/.test(text), `the season's news (${text.slice(0, 120)})`);
+      await g.shot('map-after-battle');
+      // a season: Rest takes the year
+      const age = saved.life.age;
+      await g.page.locator('[data-act="decide"][data-k="rest"]').click(); await g.page.locator('[data-act="choose"]').first().click();
+      saved = await savedLife(g);
+      expect(saved.life.age === age + 1 && saved.life.army.every((u) => u.men === u.maxMen), 'Rest passed a year and brought the army back to strength');
+      await seedLife(g, saved); // a reload: the life carries on where it was
+      expect((await g.page.locator('[data-act="mythStart"]').innerText()).includes(`Continue: Arion, age ${age + 1}`), 'the menu offers to continue the life');
+      await g.press('mythStart'); await g.waitFor((st) => st.screen === 'mythMap', 'the map after a reload');
+      // the end of a life: fifty years old
+      saved.life.age = 49; saved.life.pending = null; await seedLife(g, saved);
+      await g.press('mythStart'); await g.page.locator('[data-act="decide"][data-k="rest"]').click(); await g.page.locator('[data-act="choose"]').first().click();
+      await g.waitFor((st) => st.screen === 'mythLegacy', 'the legacy screen');
+      text = await g.page.locator('#screen').innerText();
+      expect(/Arion the /.test(text) && /THE REAL ALEXANDER/.test(text) && /Lived to fifty/.test(text), `the legacy names an epithet and the real Alexander (${text.slice(0, 160)})`);
+      saved = await savedLife(g);
+      expect(saved.life === null && saved.meta.lives === 1 && saved.meta.abilities.length === 4, 'the life is over and earned a fourth ability for the next');
+      await g.shot('legacy');
+      await g.press('mythBirth'); await g.waitFor((st) => st.screen === 'mythBirth', 'a second birth');
+      expect(/Life 2\./.test(await g.page.locator('#screen').innerText()), 'the next life knows it is the second');
     },
   },
 

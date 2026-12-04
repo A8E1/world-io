@@ -90,6 +90,60 @@ button:disabled{opacity:.4;cursor:default}
 .shelf{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px 16px;min-height:96px;border-radius:12px;border:1px solid #4A4337;background:#221E17;color:#F3EFE6}
 .shelf .t{font-family:Cinzel,serif;font-size:22px}.shelf .d{font-size:12px;color:#CFC6B4}
 .light.lib{background:#E2D7B5}
+/* Mythical General (mockups M1–M3, M5, M7): dark ink screens with gold */
+.menugrid{max-width:780px}
+.shelf.mode{min-height:150px;padding:14px 18px;gap:6px}.shelf.mode .d{font-size:12.5px;line-height:1.55;max-width:340px}.shelf.mode .g{margin-top:auto;font-size:12px;color:#A89E8C}
+.shelf.gold{border-color:#9A6A2A;background:#2A2215}.shelf.gold .g{color:#D9A441}.shelf .new{font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;background:#D9A441;color:#1C1B19;letter-spacing:0}
+.sdark.myth{background:#1C1B19}
+.mwrap{max-width:980px;margin:0 auto;padding:18px 40px calc(18px + var(--sab));display:flex;flex-direction:column;gap:12px;min-height:100%;box-sizing:border-box}
+.mhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.kicker.gold,.gold2{color:#D9A441!important;font-weight:600}
+.mt{font-family:Cinzel,serif;font-size:24px;line-height:1.08}.mt.sm2{font-size:18px}
+.ghost{background:transparent!important;color:#F3EFE6!important;border-color:#4A4337!important}
+.goldbtn{min-height:44px;border-radius:22px;border:0;padding:0 22px;background:#D9A441;color:#1C1B19;font-weight:600}.goldbtn:disabled{opacity:.45}.goldbtn.wide{width:100%;margin-top:8px}
+.mfoot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:auto}.lightm{color:#A89E8C!important}
+.eras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:1 1 auto}
+.era{display:flex;flex-direction:column;gap:5px;padding:12px;border-radius:12px;border:1px solid #4A4337;background:#221E17}
+.era.on{border:2px solid #D9A441;background:#2A2215}.era.off{opacity:.5}
+.era .pl{font-family:Cinzel,serif;font-size:19px}.era .who{font-size:11.5px;font-weight:600;color:#D9A441}.era .bo{font-size:11.5px;line-height:1.5;color:#CFC6B4}
+.era .ft{font-size:10.5px;line-height:1.45;color:#A89E8C}.era .ft:first-of-type{margin-top:auto}.era .ns{font-size:10px;font-weight:600;letter-spacing:.1em;color:#C9A27A}
+.birth{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:30px;align-items:center}
+.birth .bl{display:flex;flex-direction:column;gap:10px}.birth .bl p{margin:0;font-size:12.5px;line-height:1.65;color:#E8E1D3}.birth .src{font-size:10.5px;letter-spacing:.1em;color:#A89E8C}
+.birth .br{display:flex;flex-direction:column;gap:12px}
+#mythName{font:500 22px 'Cormorant Garamond',serif;padding:8px 14px;min-height:48px;border-radius:10px;border:1px solid #9A6A2A;background:#221E17;color:#F3E3C8;box-sizing:border-box;width:100%}
+.namecard{padding:12px 14px;border-radius:12px;background:#221E17;border:1px solid #4A4337}.namecard .nm{font-family:'Cormorant Garamond',serif;font-size:30px;line-height:1.1;color:#F3E3C8;margin-top:4px}.namecard .blank{color:#6E6555}
+.legacy .lhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.legacy .ln{font-family:'Cormorant Garamond',serif;font-size:40px;line-height:1;color:#F3E3C8}
+.legacy .ltx{font-size:12.5px;line-height:1.6;color:#E8E1D3;max-width:680px}
+.lcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.lc{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;background:#221E17;border:1px solid #4A4337}.lc.on{border-color:#9A6A2A}.lc svg{width:100%;height:96px;border-radius:6px}
+/* the world map */
+.mapscr{background:#E4D9B8}
+.mm{display:flex;flex-direction:column;height:100%}
+.mmtop{display:flex;align-items:center;gap:16px;min-height:44px;padding:0 16px;background:#FBF9F4;border-bottom:1px solid #E2DCCF;flex-shrink:0}
+.mmtop .who{display:flex;flex-direction:column;line-height:1.15}.mmtop .who .nm{font-family:Cinzel,serif;font-size:15px}
+.mmtop .leg{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:14px;background:#1C1B19;color:#F3E3C8;font-size:12px;font-weight:600;white-space:nowrap}
+.mmtop .army{font-size:11.5px;color:#3B3830;white-space:nowrap}
+.mmtop .clock{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.mmtop .bar{position:relative;width:150px;height:5px;border-radius:3px;background:#E2DCCF}.mmtop .bar div{height:5px;border-radius:3px;background:#9A6A2A}.mmtop .bar span{position:absolute;top:-3px;width:2px;height:11px;background:#1C1B19}
+.mmbody{flex:1;display:flex;min-height:0}
+.mmfield{flex:1;min-width:0;position:relative}
+.mmsvg{position:absolute;inset:0;width:100%;height:100%}
+.mnode{cursor:pointer}.mnode:focus{outline:none}.mnode:focus-visible circle:nth-child(2){stroke:#1C1B19}
+.pulse{transform-box:fill-box;transform-origin:center;animation:mpulse 1.6s ease-out infinite}@keyframes mpulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+.mcard{position:absolute;left:12px;bottom:calc(12px + var(--sab));width:250px;box-sizing:border-box;padding:10px 12px;border-radius:12px;background:#FBF9F4;box-shadow:0 4px 16px rgba(28,27,25,0.16);display:flex;flex-direction:column;gap:4px}
+.mcard .mch{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.mcard .tag{font-size:9.5px;font-weight:600;letter-spacing:.08em;color:#7A4E14;text-align:right}
+.mcard .mtx{font-size:11.5px;line-height:1.5;color:#3B3830}
+.mside{width:270px;flex-shrink:0;overflow:auto;background:#FBF9F4;border-left:1px solid #E2DCCF;padding:12px 14px calc(12px + var(--sab));box-sizing:border-box;display:flex;flex-direction:column;gap:8px}
+.decs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.dec{min-height:40px;padding:0 4px;font-size:12px;font-weight:600}.dec.on{background:#1F4E8C;color:#fff;border-color:#1F4E8C}.dec:disabled{opacity:.4}
+.does{font-size:12px;line-height:1.45;color:#3B3830}.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:7px 10px;min-height:44px}.opt span:first-child{font-weight:600}
+.rep{padding:8px 10px;border-radius:9px;background:#1C1B19;color:#F3E3C8;font-size:12px;line-height:1.5}
+.mkey{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:auto;font-size:10.5px;color:#55524A}.mkey span{display:flex;align-items:center;gap:4px}.mkey i{width:9px;height:9px;border-radius:5px;display:inline-block}
+.mkey i.b{border:2px solid #9A6A2A;box-sizing:border-box}.mkey i.w{border:2px dashed #6E6555;box-sizing:border-box}
+@media (max-width:900px){.mside{width:230px;padding:10px}.mmtop{gap:10px;padding:0 10px}.mmtop .clock .muted{display:none}.mmtop .bar{width:90px}.mcard{width:210px}.eras{gap:8px}.mwrap{padding:14px 22px calc(14px + var(--sab))}}
+@media (max-height:360px){.mwrap{gap:8px;padding-top:10px}.lc svg{height:54px}.legacy .ln{font-size:28px}.mt{font-size:19px}}
+@media (max-height:460px){.mcard .mtx{display:none}.mt{font-size:21px}.legacy .ln{font-size:32px}.lc svg{height:70px}.birth{gap:18px}.shelf.mode{min-height:128px}}
 .libwrap{max-width:980px}
 .libhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .libcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:18px;align-items:start}
@@ -136,7 +190,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
 .pdoc.on{border:2px solid #1F4E8C;background:#FBF9F4}
 .pab.on{border:2px solid #D9A441;background:#1C1B19;color:#F3E3C8}.pab.on .nt{color:#CFC6B4}.pab.on .ct{color:#E8C47A}
 .pdoc:disabled,.pab:disabled{opacity:.5}
-.pfoot{display:flex;align-items:center;gap:12px;margin-top:4px;position:sticky;bottom:0;padding:6px 0 calc(6px + var(--sab));background:linear-gradient(rgba(226,215,181,0),#E2D7B5 30%)}.pfoot button{min-height:44px;border-radius:22px;padding:0 20px;background:#1F4E8C}
+.pfoot{display:flex;align-items:center;gap:12px;margin-top:4px;position:sticky;bottom:0;padding:6px 0 calc(6px + var(--sab));background:linear-gradient(rgba(226,215,181,0),#E2D7B5 30%)}.pfoot button.dark{min-height:44px;border-radius:22px;padding:0 20px;background:#1F4E8C}
 @media (max-width:720px){.pre{grid-template-columns:200px minmax(0,1fr);gap:12px;padding:12px 14px 0}.pab .ct{display:none}}
 @media (max-height:460px){.pre{padding-top:12px;padding-bottom:0}.ptitle{font-size:21px}.pab,.pdoc{padding:6px 8px;min-height:48px}.pab .nt,.pdoc .nt{font-size:10px}.pab .ct{font-size:9.5px}}
 #rotate{display:none;position:fixed;inset:0;z-index:50;background:#F3EFE6;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:15px}
@@ -698,9 +752,9 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   var alive = (u) => u.state !== "dead";
   var fighting = (u) => u.state === "ok";
   function inMist(u, T) {
-    for (const M of (T || CUR).mists) {
-      const dx = u.x - M.x, dy = u.y - M.y;
-      if (dx * dx + dy * dy < M.r * M.r) return true;
+    for (const M2 of (T || CUR).mists) {
+      const dx = u.x - M2.x, dy = u.y - M2.y;
+      if (dx * dx + dy * dy < M2.r * M2.r) return true;
     }
     return false;
   }
@@ -2589,8 +2643,99 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     },
     doctrines: {
       hammer: { note: "Phalanx holds; horse strikes the flank" },
-      oblique: { note: "Refuse one wing, mass on the other" },
+      oblique: { note: "Refuse one wing, mass on the other", unlock: "Unlock: Drill a season" },
+      deep: { note: "Fresh lines behind the first", unlock: "Unlock: Drill a season" },
       crescent: { note: "Centre forward, wings back to close in", unlock: "Unlock: win outnumbered 2 to 1" }
+    },
+    // ===== Mythical General: a life (src/campaign.js decides; this is what the screens say) =====
+    myth: {
+      eras: [
+        { id: "macedon", year: "356 BC", place: "Macedon", who: "In Alexander’s place", born: "Son of Philip II, who has made Macedon the strongest army in Greece.", enemy: "Athens and Thebes, then Persia", world: "Greece to the Indus" },
+        { id: "carthage", year: "247 BC", place: "Carthage", who: "In Hannibal’s place", born: "Son of Hamilcar Barca, at war with Rome in Sicily.", enemy: "Rome", world: "the whole Mediterranean" },
+        { id: "rome", year: "100 BC", place: "Rome", who: "In Caesar’s place", born: "Born to the Julii: an old name, and little money.", enemy: "Rome’s own rivals", world: "Gaul, Britain and the East" },
+        { id: "corsica", year: "1769", place: "Corsica", who: "In Napoleon’s place", born: "Muskets and cannon.", enemy: "the kings of Europe", world: "Europe" }
+      ],
+      // Plutarch, Alexander 3.5 and 3.8, retold
+      birth: {
+        kicker: "PELLA, MACEDON · SUMMER, 356 BC",
+        title: "A son for Philip",
+        story: ["King Philip has just taken the city of Potidaea when three messages reach him at once. His general Parmenio has beaten the Illyrians in a great battle. His racehorse has won at Olympia. And his queen, Olympias, has given him a son.", "On the day the boy was born, they say, the great temple of Artemis at Ephesus burned down."],
+        source: "THE STORY AS PLUTARCH TELLS IT · ALEXANDER 3"
+      },
+      decisions: {
+        approach: { name: "Approach", does: "March on the next battle. Your route decides the ground, who arrives first, and how tired you are." },
+        army: { name: "Army", does: "Raise troops from a city you hold. There is room for ten units." },
+        drill: { name: "Drill", does: "Spend the year teaching your army a new doctrine." },
+        scout: { name: "Scout", does: "Learn the enemy’s whole army and the ground before you march." },
+        rest: { name: "Rest", does: "Every unit back to strength, the fatigue gone, a wound healed." },
+        garrison: { name: "Garrison", does: "Leave a unit to hold a city you won so it stays loyal, or take everyone back." }
+      },
+      routes: {
+        again: { name: "To the plain", text: "Your father’s army is already on the march." },
+        coast: { name: "Along the coast", text: "Fast. You arrive first and choose the crossing." },
+        inland: { name: "Inland, at your ease", text: "Fresh, but the satraps arrive first and hold the bank." },
+        night: { name: "A night march", text: "You arrive first, worn out, in the morning mist." }
+      },
+      groundNames: { bank: "the steep bank", fords: "three fords", mist: "mist on the river" },
+      cities: { pella: "Pella", aegae: "Aegae", larissa: "Larissa", amphipolis: "Amphipolis", athens: "Athens", thebes: "Thebes", sardis: "Sardis", tyre: "Tyre", memphis: "Memphis", babylon: "Babylon", persepolis: "Persepolis" },
+      // the map's cards (setup only; what really happened is told in each battle's debrief)
+      nodes: {
+        pella: "Your capital: treasury, recruits, and your mother’s intrigues.",
+        aegae: "The old royal seat, where the kings of Macedon are buried.",
+        larissa: "Thessaly’s horse country.",
+        amphipolis: "The gold and timber of Thrace, and its javelinmen.",
+        athens: "Once the greatest city in Greece, and it has not forgotten.",
+        thebes: "Its hoplites beat Sparta within living memory.",
+        sardis: "The old capital of Lydia, and a Persian treasury.",
+        tyre: "An island city behind walls.",
+        memphis: "Egypt has no love for its Persian masters.",
+        babylon: "The greatest city in the world.",
+        persepolis: "The ceremonial heart of the Persian kings.",
+        chaeronea: "Athens and Thebes have joined against your father.",
+        granicus: "The satraps of Asia Minor wait behind a river with steep banks.",
+        issus: "The Great King himself, on a narrow plain between the mountains and the sea.",
+        gaugamela: "The Great King’s whole army, on a plain levelled for his chariots.",
+        hydaspes: "King Porus, his elephants, and a river in flood.",
+        rome: "History never took him west. Here a small, stubborn republic is rising in Italy.",
+        carthage: "The richest city in the west, with a fleet to match.",
+        arabia: "He was planning this campaign when he died. You might live long enough to fight it."
+      },
+      epithets: {
+        unconquered: { name: "the Unconquered", why: "earned by never losing a battle" },
+        swift: { name: "the Swift", why: "earned by winning the Granicus by the age of twenty" },
+        fox: { name: "the Fox", why: "earned by springing an ambush" },
+        patient: { name: "the Patient", why: "earned by preparing four years before you struck" },
+        bold: { name: "the Bold", why: "earned within a hair of death" },
+        young: { name: "the Young", why: "earned by falling before you were twenty-five" },
+        unlucky: { name: "the Unlucky", why: "earned by losing two battles" },
+        macedonian: { name: "the Macedonian", why: "the name every king of Macedon is owed" }
+      },
+      deeds: { heldTheLine: "for winning without a unit breaking", ambush: "for springing an ambush", fell: "for falling in battle" },
+      // the real Alexander, for the legacy screen (no battle's outcome is told here that its debrief has not)
+      real: { name: "THE REAL ALEXANDER", text: "Died at Babylon in 323 BC, aged 32. His empire ran from Greece to the Indus.", regions: ["Macedon", "Thessaly", "Thrace", "Greece", "Asia Minor", "Egypt", "Persia", "India"] },
+      notBuilt: "Issus, Tyre and Gaugamela are not built yet: your world waits for them.",
+      places: { issus: "Issus", tyre: "Tyre", gaugamela: "Gaugamela", hydaspes: "The Hydaspes", rome: "Rome", carthage: "Carthage", arabia: "Arabia" },
+      // a season's news; {city}, {battle}, {unit}, {route} and {doctrine} are filled in
+      report: {
+        march: "You march on {battle}: {route}.",
+        raised: "{city} raised {unit}.",
+        dismissed: "{unit} went home.",
+        drilled: "Your army learned the {doctrine}.",
+        scouted: "Your scouts have seen {battle}.",
+        rested: "Your army rested and is back to strength.",
+        healed: "A wound has healed.",
+        garrisoned: "A garrison holds {city}.",
+        recalled: "Your garrisons rejoined the army.",
+        revolt: "{city} rose against you.",
+        took: "{city} is yours.",
+        lostCity: "{city} went back to its old masters.",
+        lostBattle: "You were beaten at {battle} and wounded. A year is lost.",
+        won: "You won at {battle}.",
+        learned: "In the fighting your men learned the {doctrine}.",
+        fell: "You fell at {battle}.",
+        old: "You have reached fifty.",
+        complete: "You have fought every battle history has built so far."
+      }
     },
     // Great captains not built yet, shown so the shelf has a direction (setup only, never outcomes)
     comingSoon: [
@@ -2792,6 +2937,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         inHistory: { text: "Parmenio urged him to camp and cross at dawn. Alexander led his horsemen into the river at once, late in the day as it was.", source: "ARRIAN 1.13 · PLUTARCH, ALEXANDER 16.2" },
         stakes: { win: "Asia Minor lies open", lose: "wounded, a year lost from your life" },
         chips: [["A river between the armies", "cool"], ["Horsemen on the high bank", "warm"], ["Mercenaries held back", "earth"]],
+        unscoutedInLife: ["horseL", "mercsR", "mercsL"],
+        // what you do not see unless a season was spent scouting
         scout: "Persian horse lines the far bank in one long rank, densest on their left; Arrian puts it at about twenty thousand (1.14.4). Their Greek mercenaries stand on the rise behind.",
         grounds: {
           bank: "They arrived first: the horse waits at the very edge of the bank. Below it the water is deep. One ford, on your far left.",
@@ -2908,6 +3055,12 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     fReturn: null,
     myth: null,
     pre: null,
+    meta: null,
+    life: null,
+    report: null,
+    legacy: null,
+    mapSel: null,
+    dec: null,
     scn: "cannae",
     progress: null,
     libSel: null,
@@ -2933,9 +3086,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   var ground2 = () => B() ? B().T : engine_default.groundOf(S.scn, S.myth ? S.myth.opts.ground : void 0);
   var groundKey = () => S.scn + ":" + ((B() ? B().opts.ground : S.myth && S.myth.opts.ground) || "");
   var battleText = () => content_default.battles[S.scn];
+  var unscouted = () => S.myth && S.myth.unscouted || content_default.battles[S.scn].unscouted || [];
   function canSee(u) {
     if (u.side === engine_default.P) return true;
-    if (S.screen === "deploy") return !(content_default.battles[S.scn].unscouted || []).includes(u.id);
+    if (S.screen === "deploy") return !unscouted().includes(u.id);
     const b = B();
     return !b || !!u.seen;
   }
@@ -3041,14 +3195,14 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   function campaignHTML() {
     const sel = S.libSel && content_default.campaign.includes(S.libSel) ? S.libSel : content_default.campaign.find((id) => status(id) === "open" || status(id) === "ready" || status(id) === "fought") || content_default.campaign[0];
     S.libSel = sel;
-    const nodes = content_default.campaign.map((id, i) => {
+    const nodes2 = content_default.campaign.map((id, i) => {
       const st = status(id), on = id === sel, B2 = content_default.battles[id];
-      const fill = st === "done" ? "#1F4E8C" : st === "locked" ? "#E9E3D3" : "#FBF9F4", col = st === "done" ? "#FBF9F4" : st === "locked" ? "#8A8273" : "#1C1B19";
-      return `<button class="node ${on ? "on" : ""}" data-act="libPick" data-k="${id}" aria-pressed="${on}"><span class="dot" style="background:${fill};color:${col};border-color:${on ? "#0F2D57" : st === "locked" ? "#CFC6B4" : "#9A8A66"}">${st === "locked" ? LOCK : ROMAN[i]}</span><span class="nm">${esc(B2.title.replace(/^The /, ""))}</span><span class="muted">${esc(B2.year)}</span></button>`;
+      const fill2 = st === "done" ? "#1F4E8C" : st === "locked" ? "#E9E3D3" : "#FBF9F4", col = st === "done" ? "#FBF9F4" : st === "locked" ? "#8A8273" : "#1C1B19";
+      return `<button class="node ${on ? "on" : ""}" data-act="libPick" data-k="${id}" aria-pressed="${on}"><span class="dot" style="background:${fill2};color:${col};border-color:${on ? "#0F2D57" : st === "locked" ? "#CFC6B4" : "#9A8A66"}">${st === "locked" ? LOCK : ROMAN[i]}</span><span class="nm">${esc(B2.title.replace(/^The /, ""))}</span><span class="muted">${esc(B2.year)}</span></button>`;
     }).join("");
     return `<div class="wrap libwrap"><div class="libhead"><div><div class="kicker">CAMPAIGN · 218–202 BC</div><div style="font-family:Cinzel,serif;font-size:24px">Hannibal’s War</div></div><div style="display:flex;gap:6px"><button class="sm" data-act="openCaptains">Great Captains</button><button class="sm" data-act="menu">Menu</button></div></div>
     ${S.justOpened ? `<div class="newch">A new chapter is open: <b>${esc(content_default.battles[S.justOpened].title)}</b></div>` : ""}
-    <div class="libcols"><div style="display:flex;flex-direction:column;gap:12px;min-width:0"><div class="road">${nodes}</div>
+    <div class="libcols"><div style="display:flex;flex-direction:column;gap:12px;min-width:0"><div class="road">${nodes2}</div>
       <div class="serif" style="font-size:12.5px;line-height:1.55;color:#3B3830">Read each battle’s chapter before you fight it. Its debrief, how it really went, opens the next.</div></div>
     ${battleCard(sel)}</div></div>`;
   }
@@ -3181,8 +3335,644 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       <div class="pdocs">${docs}</div>
       <div class="kicker">LEGEND ABILITIES · CHOOSE TWO</div>
       <div class="pabs">${abil}</div>
-      <div class="pfoot"><button class="dark" data-act="preGo" ${P2.picks.length === 2 ? "" : "disabled"}>${esc(B2.go)}</button><span class="muted">${P2.picks.length} of 2 abilities chosen</span></div>
+      <div class="pfoot"><button class="dark" data-act="preGo" ${P2.picks.length === 2 ? "" : "disabled"}>${esc(B2.go)}</button><span class="muted">${P2.picks.length} of 2 abilities chosen</span>${P2.life ? '<button class="sm" data-act="toMap" style="margin-left:auto">Back to the map</button>' : ""}</div>
     </div></div>`;
+  }
+
+  // src/campaign.js
+  var BORN = 356;
+  var FIRST = { battle: "chaeronea", age: 18 };
+  var END_AGE = 50;
+  var ARMY_CAP = 10;
+  var ERAS = { macedon: { open: true }, carthage: { open: false }, rome: { open: false }, corsica: { open: false } };
+  var TROOPS = {
+    phalanx: { type: "phalanx", name: "Phalanx", men: 6e3, w: 70, d: 24 },
+    companions: { type: "companions", name: "Companion cavalry", men: 1500, w: 44, d: 16 },
+    thessalians: { type: "thessalians", name: "Thessalian horse", men: 1200, w: 40, d: 14 },
+    javelins: { type: "javelins", name: "Agrianian javelinmen", men: 1200, w: 64, d: 10 },
+    allies: { type: "lineInf", name: "Athenian allies", men: 5e3, w: 64, d: 18 },
+    hoplites: { type: "heavyInf", name: "Theban hoplites", men: 4e3, w: 56, d: 22 },
+    archers: { type: "archers", name: "Lydian archers", men: 1e3, w: 50, d: 10 }
+  };
+  var ROLES = {
+    phalanx: ["centre", "centreL", "centreR", "footL", "reserve1", "reserve2"],
+    hypaspists: ["footR", "footL", "reserve1", "reserve2"],
+    companions: ["horseL", "horseR", "reserve1", "reserve2"],
+    thessalians: ["horseR", "horseL", "reserve1", "reserve2"],
+    javelins: ["screenL", "screenR", "reserve1", "reserve2"],
+    archers: ["screenR", "screenL", "reserve1", "reserve2"],
+    lineInf: ["flankR", "footL", "reserve1", "reserve2"],
+    heavyInf: ["footL", "flankR", "reserve1", "reserve2"]
+  };
+  var CITIES = {
+    pella: { holder: "you", troops: "phalanx" },
+    aegae: { holder: "you", troops: "companions" },
+    larissa: { holder: "you", troops: "thessalians" },
+    amphipolis: { holder: "you", troops: "javelins" },
+    athens: { holder: "greeks", troops: "allies", wonAt: "chaeronea", loyalty: 3 },
+    thebes: { holder: "greeks", troops: "hoplites", wonAt: "chaeronea", loyalty: 2 },
+    sardis: { holder: "persia", troops: "archers", wonAt: "granicus", loyalty: 4 },
+    tyre: { holder: "persia" },
+    memphis: { holder: "persia" },
+    babylon: { holder: "persia" },
+    persepolis: { holder: "persia" }
+  };
+  var BATTLES = {
+    chaeronea: { built: true, legend: 20, growth: 0.04, opens: ["granicus"], loseCities: [], routes: [{ id: "again", fatigue: 0, first: "you" }] },
+    granicus: {
+      built: true,
+      legend: 30,
+      growth: 0.08,
+      opens: ["issus"],
+      loseCities: ["athens"],
+      routes: [
+        { id: "coast", fatigue: 15, ground: "fords", first: "you" },
+        // fast along the coast: you arrive first and choose the crossing
+        { id: "inland", fatigue: 0, ground: "bank", first: "enemy" },
+        // through Thrace at your ease: the satraps arrive first and hold the steep bank
+        { id: "night", fatigue: 35, ground: "mist", first: "you" }
+        // a forced march by night: you arrive first, worn out, in the morning mist
+      ]
+    },
+    issus: { built: false, opens: ["tyre", "gaugamela"] },
+    tyre: { built: false },
+    gaugamela: { built: false, opens: ["hydaspes"] },
+    hydaspes: { built: false },
+    rome: { built: false, whatIf: true },
+    carthage: { built: false, whatIf: true },
+    arabia: { built: false, whatIf: true }
+  };
+  var DOCTRINES = { hammer: { known: true }, oblique: { drill: true }, deep: { drill: true }, crescent: { deed: "outnumbered" } };
+  var FIRST_ABILITIES = ["wings", "eye", "sandals"];
+  var UNLOCKS = [{ id: "shield", deed: "heldTheLine" }, { id: "mist", deed: "ambush" }, { id: "oracle", deed: "fell" }];
+  var EPITHETS = [
+    { id: "unconquered", fits: (L) => L.wins >= 2 && L.losses === 0 },
+    { id: "swift", fits: (L) => !!L.done.granicus && L.done.granicus.age <= 20 },
+    { id: "fox", fits: (L) => !!L.deeds.ambush && L.wins > 0 },
+    { id: "patient", fits: (L) => L.preparedMost >= 4 && L.wins > 0 },
+    { id: "bold", fits: (L) => !!L.deeds.bold && L.wins > 0 },
+    { id: "young", fits: (L) => L.endedBy === "fell" && L.age < 25 },
+    { id: "unlucky", fits: (L) => L.losses >= 2 },
+    { id: "macedonian", fits: () => true }
+  ];
+  function newMeta() {
+    return { v: 1, lives: 0, abilities: FIRST_ABILITIES.slice(), doctrines: [], past: [] };
+  }
+  function newLife(meta, o) {
+    const cities = {};
+    for (const [id, c] of Object.entries(CITIES)) cities[id] = { holder: c.holder, loyalty: c.loyalty || 0, garrison: null };
+    const units = engine_default.SCENARIOS.chaeronea.setup().filter((u) => u.side === engine_default.P && u.type !== "general").map((u) => ({ id: u.id, role: u.role, type: u.type, name: u.name, men: u.men, maxMen: u.men, w: u.w, d: u.d }));
+    return {
+      v: 1,
+      seed: o.seed >>> 0,
+      name: o.name,
+      era: "macedon",
+      age: FIRST.age,
+      season: 0,
+      endedBy: null,
+      legend: 0,
+      wounds: 0,
+      wins: 0,
+      losses: 0,
+      deeds: {},
+      prepared: 0,
+      preparedMost: 0,
+      fatigue: 0,
+      army: units,
+      nextId: 1,
+      cities,
+      known: Object.keys(DOCTRINES).filter((d) => DOCTRINES[d].known || meta.doctrines.includes(d)),
+      scouted: {},
+      open: [FIRST.battle],
+      waited: { [FIRST.battle]: 0 },
+      done: {},
+      pending: { battle: FIRST.battle, route: null },
+      journal: [{ age: FIRST.age, text: "Your father gives you a wing of his army at Chaeronea." }]
+    };
+  }
+  var clone = (x) => JSON.parse(JSON.stringify(x));
+  var yearOf = (L) => BORN - L.age;
+  var held = (L) => Object.keys(L.cities).filter((c) => L.cities[c].holder === "you");
+  function nextBattle(L) {
+    return L.open.find((b) => BATTLES[b].built) || null;
+  }
+  function choices(L) {
+    const b = nextBattle(L), out = [];
+    const routes = b ? BATTLES[b].routes.map((r) => ({ route: r.id, fatigue: r.fatigue, first: r.first, ground: L.scouted[b] ? r.ground || null : null })) : [];
+    out.push({ id: "approach", battle: b, options: routes, why: !b ? "No battle is open" : L.pending ? "A battle is waiting" : null });
+    const raise = held(L).filter((c) => CITIES[c].troops).map((c) => ({ city: c, troops: CITIES[c].troops }));
+    out.push({ id: "army", options: raise, full: L.army.length >= ARMY_CAP, why: raise.length ? null : "You hold no city that raises troops" });
+    const drill = Object.keys(DOCTRINES).filter((d) => DOCTRINES[d].drill && !L.known.includes(d));
+    out.push({ id: "drill", options: drill.map((d) => ({ doctrine: d })), why: drill.length ? null : "Your army knows every doctrine drill can teach" });
+    out.push({ id: "scout", options: b && !L.scouted[b] ? [{ battle: b }] : [], why: !b ? "No battle is open" : L.scouted[b] ? "Already scouted" : null });
+    out.push({ id: "rest", options: [{}], why: null });
+    const towns = held(L).filter((c) => CITIES[c].wonAt), posts = towns.filter((c) => !L.cities[c].garrison);
+    out.push({ id: "garrison", options: posts.map((c) => ({ city: c })), recall: towns.some((c) => L.cities[c].garrison), why: towns.length ? null : "No conquered city to hold" });
+    for (const c of out) if (!c.why && !c.options.length && !c.recall) c.why = "Nothing to do";
+    return out;
+  }
+  function decide(L0, d) {
+    const L = clone(L0), report = [];
+    if (L.endedBy || L.pending) throw new Error("no season to decide: " + (L.endedBy || "a battle is waiting"));
+    const c = choices(L).find((x) => x.id === d.id);
+    if (!c || c.why) throw new Error(`cannot ${d.id}: ${c ? c.why : "unknown decision"}`);
+    if (d.id === "approach") {
+      const r = BATTLES[c.battle].routes.find((x) => x.id === d.route);
+      if (!r) throw new Error("no such route");
+      L.pending = { battle: c.battle, route: r.id };
+      L.fatigue = Math.min(60, L.fatigue + r.fatigue);
+      report.push({ key: "march", battle: c.battle, route: r.id });
+      return { life: L, report };
+    }
+    if (d.id === "army") {
+      const city2 = c.options.find((x) => x.city === d.city);
+      if (!city2) throw new Error("you cannot raise troops there");
+      const T = TROOPS[city2.troops];
+      if (L.army.length >= ARMY_CAP) {
+        const i = L.army.findIndex((u) => u.id === d.replace);
+        if (i < 0) throw new Error("your army is full: say which unit goes home");
+        report.push({ key: "dismissed", unit: L.army[i].name });
+        L.army.splice(i, 1);
+      }
+      const role = (ROLES[T.type] || ["reserve1", "reserve2"]).find((r) => !L.army.some((u) => u.role === r));
+      if (!role) throw new Error("no place in the line for them");
+      L.army.push({ id: "u" + L.nextId++, role, type: T.type, name: T.name, men: T.men, maxMen: T.men, w: T.w, d: T.d });
+      report.push({ key: "raised", unit: T.name, city: city2.city });
+    } else if (d.id === "drill") {
+      if (!c.options.some((x) => x.doctrine === d.doctrine)) throw new Error("nothing to drill there");
+      L.known.push(d.doctrine);
+      report.push({ key: "drilled", doctrine: d.doctrine });
+    } else if (d.id === "scout") {
+      L.scouted[c.options[0].battle] = true;
+      report.push({ key: "scouted", battle: c.options[0].battle });
+    } else if (d.id === "rest") {
+      for (const u of L.army) u.men = u.maxMen;
+      L.fatigue = 0;
+      if (L.wounds) {
+        L.wounds--;
+        report.push({ key: "healed" });
+      }
+      report.push({ key: "rested" });
+    } else if (d.id === "garrison") {
+      if (d.recall) {
+        for (const id of Object.keys(L.cities)) {
+          const g = L.cities[id].garrison;
+          if (g && L.army.length < ARMY_CAP) {
+            L.army.push(g);
+            L.cities[id].garrison = null;
+          }
+        }
+        report.push({ key: "recalled" });
+      } else {
+        if (!c.options.some((x) => x.city === d.city)) throw new Error("no such city to hold");
+        const i = L.army.findIndex((u) => u.id === d.unit);
+        if (i < 0) throw new Error("which unit holds it?");
+        L.cities[d.city].garrison = L.army.splice(i, 1)[0];
+        report.push({ key: "garrisoned", city: d.city });
+      }
+    }
+    L.prepared++;
+    L.preparedMost = Math.max(L.preparedMost, L.prepared);
+    passSeason(L, report);
+    return { life: L, report };
+  }
+  function passSeason(L, report) {
+    L.season++;
+    L.age++;
+    for (const b of L.open) L.waited[b] = (L.waited[b] || 0) + 1;
+    const rng = engine_default.mulberry32((L.seed ^ L.season * 2654435761) >>> 0);
+    for (const id of Object.keys(L.cities)) {
+      const c = L.cities[id], C = CITIES[id];
+      if (c.holder !== "you" || !C.wonAt || c.garrison) continue;
+      c.loyalty = Math.max(0, c.loyalty - 1);
+      if (c.loyalty === 0 && rng() < 0.5) {
+        c.holder = C.holder;
+        report.push({ key: "revolt", city: id });
+        L.journal.push({ age: L.age, text: `${id} rose against you.` });
+      }
+    }
+    if (L.age >= END_AGE && !L.endedBy) {
+      L.endedBy = "age";
+      report.push({ key: "old" });
+    }
+  }
+  var enemyScale = (L, b) => Math.round(Math.min(1.6, 1 + BATTLES[b].growth * (L.waited[b] || 0)) * 100) / 100;
+  function battleFor(L, meta) {
+    const p = L.pending;
+    if (!p) return null;
+    const r = p.route ? BATTLES[p.battle].routes.find((x) => x.id === p.route) : null;
+    const opts = { scenario: p.battle, name: L.name, army: clone(L.army), enemyScale: enemyScale(L, p.battle), fatigue: L.fatigue, wounds: L.wounds };
+    if (r && r.ground) opts.ground = r.ground;
+    return {
+      scenario: p.battle,
+      opts,
+      scouted: !!L.scouted[p.battle] || p.battle === FIRST.battle,
+      unlocked: { doctrines: L.known.slice(), abilities: meta.abilities.slice() },
+      stakes: { legend: BATTLES[p.battle].legend, take: Object.keys(CITIES).filter((c) => CITIES[c].wonAt === p.battle), lose: BATTLES[p.battle].loseCities }
+    };
+  }
+  function afterBattle(L0, res) {
+    const L = clone(L0), report = [], b = L.pending.battle, B2 = BATTLES[b];
+    L.pending = null;
+    L.prepared = 0;
+    L.army = L.army.map((u) => ({ ...u, men: Math.round(res.survivors[u.id] || 0) })).filter((u) => u.men > u.maxMen * 0.08);
+    if (res.ambush) L.deeds.ambush = 1;
+    if (res.bold) L.deeds.bold = 1;
+    if (res.fell) {
+      L.endedBy = "fell";
+      L.deeds.fell = 1;
+      report.push({ key: "fell", battle: b });
+      L.journal.push({ age: L.age, text: `You fell at ${b}.` });
+      return { life: L, report };
+    }
+    if (res.win) {
+      L.wins++;
+      L.legend += B2.legend;
+      L.done[b] = { win: true, age: L.age };
+      if (!res.routed) L.deeds.heldTheLine = 1;
+      if (res.outnumbered >= 2 && !L.known.includes("crescent")) {
+        L.known.push("crescent");
+        report.push({ key: "learned", doctrine: "crescent" });
+      }
+      for (const c of Object.keys(CITIES)) if (CITIES[c].wonAt === b) {
+        L.cities[c] = { holder: "you", loyalty: CITIES[c].loyalty, garrison: null };
+        L.legend += 10;
+        report.push({ key: "took", city: c });
+      }
+      L.open = L.open.filter((x) => x !== b).concat(B2.opens.filter((x) => !L.open.includes(x) && !L.done[x]));
+      for (const x of B2.opens) L.waited[x] = 0;
+      report.push({ key: "won", battle: b });
+      L.journal.push({ age: L.age, text: `You won at ${b}.` });
+    } else {
+      L.losses++;
+      L.wounds++;
+      L.age++;
+      for (const c of B2.loseCities) if (L.cities[c].holder === "you") {
+        L.cities[c] = { holder: CITIES[c].holder, loyalty: 0, garrison: null };
+        report.push({ key: "lost", city: c });
+      }
+      report.push({ key: "lost", battle: b });
+      L.journal.push({ age: L.age, text: `You were beaten at ${b}, and wounded.` });
+    }
+    L.fatigue = 10;
+    passSeason(L, report);
+    if (!L.endedBy && !nextBattle(L)) {
+      L.endedBy = "complete";
+      report.push({ key: "complete" });
+    }
+    return { life: L, report };
+  }
+  var REGIONS = [{ name: "Macedon", cities: ["pella", "aegae"] }, { name: "Thessaly", cities: ["larissa"] }, { name: "Thrace", cities: ["amphipolis"] }, { name: "Greece", cities: ["athens", "thebes"] }, { name: "Asia Minor", cities: ["sardis"] }];
+  function legacy(L) {
+    const ep = EPITHETS.find((e) => e.fits(L));
+    const mine = held(L);
+    const world = REGIONS.filter((r) => r.cities.every((c) => mine.includes(c))).map((r) => r.name);
+    return { name: L.name, epithet: ep.id, legend: L.legend + mine.length * 5, age: L.age, year: yearOf(L), endedBy: L.endedBy, world, wins: L.wins, losses: L.losses };
+  }
+  function endLife(meta0, L) {
+    const meta = clone(meta0), earned = [];
+    meta.lives++;
+    const next = UNLOCKS.filter((u) => !meta.abilities.includes(u.id));
+    const pick = next.find((u) => L.deeds[u.deed]) || next[0];
+    if (pick) {
+      meta.abilities.push(pick.id);
+      earned.push({ ability: pick.id, deed: L.deeds[pick.deed] ? pick.deed : null });
+    }
+    for (const d of L.known) if (DOCTRINES[d].drill && !meta.doctrines.includes(d)) {
+      meta.doctrines.push(d);
+      earned.push({ doctrine: d });
+    }
+    meta.past.push(legacy(L));
+    return { meta, earned };
+  }
+  function restore(saved) {
+    if (!saved || typeof saved !== "object" || !saved.meta || saved.meta.v !== 1) return null;
+    if (saved.life && (saved.life.v !== 1 || !Array.isArray(saved.life.army))) return { meta: saved.meta, life: null };
+    return { meta: saved.meta, life: saved.life || null };
+  }
+
+  // src/ui/myth.js
+  var M = content_default.myth;
+  var KEY2 = "worldio.myth";
+  function loadLife() {
+    let r = null;
+    try {
+      r = restore(JSON.parse(localStorage.getItem(KEY2) || "null"));
+    } catch (e) {
+      r = null;
+    }
+    S.meta = r ? r.meta : newMeta();
+    S.life = r ? r.life : null;
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY2, JSON.stringify({ meta: S.meta, life: S.life }));
+    } catch (e) {
+    }
+  }
+  var alive2 = () => !!S.life && !S.life.endedBy;
+  var city = (id) => M.cities[id] || id;
+  var place = (id) => content_default.battles[id] ? content_default.battles[id].title : M.places[id] || id;
+  var fill = (t, r) => t.replace(/\{(\w+)\}/g, (_, k) => k === "city" ? city(r.city) : k === "battle" ? place(r.battle) : k === "route" ? M.routes[r.route].name.toLowerCase() : k === "doctrine" ? engine_default.FORMATIONS[r.doctrine].name.toLowerCase() : r[k]);
+  var reportLine = (r) => fill(r.key === "lost" ? r.city ? M.report.lostCity : M.report.lostBattle : M.report[r.key], r);
+  function start() {
+    if (alive2()) go("mythMap");
+    else go("mythEra");
+  }
+  function beginLife(name) {
+    name = String(name || "").trim().slice(0, 18);
+    if (!name) return;
+    const seed = (Date.now() ^ Math.floor(performance.now() * 1e3)) >>> 0;
+    S.life = newLife(S.meta, { seed, name });
+    S.report = [];
+    S.legacy = null;
+    S.mapSel = null;
+    S.dec = null;
+    save();
+    go("mythMap");
+  }
+  function choose(d) {
+    const L = S.life;
+    if (!alive2() || L.pending) return;
+    const dec = S.dec || {};
+    let o = null;
+    if (dec.id === "approach" && d.route) o = { id: "approach", route: d.route };
+    else if (dec.id === "army" && d.city) {
+      if (L.army.length >= ARMY_CAP) {
+        S.dec = { ...dec, city: d.city };
+        return;
+      }
+      o = { id: "army", city: d.city };
+    } else if (dec.id === "army" && d.unit && dec.city) o = { id: "army", city: dec.city, replace: d.unit };
+    else if (dec.id === "drill" && d.doctrine) o = { id: "drill", doctrine: d.doctrine };
+    else if (dec.id === "scout") o = { id: "scout" };
+    else if (dec.id === "rest") o = { id: "rest" };
+    else if (dec.id === "garrison" && d.recall) o = { id: "garrison", recall: true };
+    else if (dec.id === "garrison" && d.city) {
+      S.dec = { ...dec, city: d.city };
+      return;
+    } else if (dec.id === "garrison" && d.unit && dec.city) o = { id: "garrison", city: dec.city, unit: d.unit };
+    if (!o) return;
+    const r = decide(L, o);
+    S.life = r.life;
+    S.report = r.report;
+    S.dec = null;
+    if (S.life.endedBy) finishLife();
+    else {
+      save();
+      go("mythMap");
+    }
+  }
+  function pickDecision(id) {
+    S.dec = S.dec && S.dec.id === id ? null : { id };
+  }
+  function toBattle() {
+    const L = S.life, bf = alive2() && battleFor(L, S.meta);
+    if (!bf) return;
+    const names = (ids) => ids.map(city).join(" and ");
+    const stakes = { win: `${bf.stakes.take.length ? names(bf.stakes.take) + " · " : ""}Legend +${bf.stakes.legend}`, lose: `wounded, a year lost${bf.stakes.lose.length ? ", " + names(bf.stakes.lose) + " lost" : ""}` };
+    prepare(bf.scenario, { name: L.name, age: L.age, year: yearOf(L) + " BC" }, bf.unlocked, stakes, bf.opts);
+    S.pre.life = true;
+    S.pre.unscouted = bf.scouted ? [] : content_default.battles[bf.scenario].unscoutedInLife || [];
+    go("prebattle");
+  }
+  function battleOver(b) {
+    if (!S.myth || !S.myth.life || S.myth.done || !alive2() || !S.life.pending || S.life.pending.battle !== b.scenario) return;
+    const survivors = {};
+    for (const u of b.units) if (u.side === engine_default.P && u.type !== "general") survivors[u.id] = u.state === "dead" ? 0 : u.state === "routing" ? u.men * 0.6 : u.men;
+    const g = engine_default.general(b, engine_default.P);
+    const r = afterBattle(S.life, {
+      win: !!b.over.win,
+      fell: !g || g.state === "dead",
+      survivors,
+      outnumbered: b.stats.roman0 / Math.max(1, b.stats.carth0),
+      ambush: b.events.some((e) => e.key === "ambush"),
+      routed: b.events.some((e) => e.key === "ourRout"),
+      bold: b.stats.hannibalMinHp < 35
+    });
+    S.life = r.life;
+    S.report = r.report;
+    S.myth.done = true;
+    if (S.life.endedBy) finishLife(false);
+    else save();
+  }
+  function finishLife(show = true) {
+    const lg = legacy(S.life), r = endLife(S.meta, S.life);
+    S.meta = r.meta;
+    S.legacy = { lg, earned: r.earned, last: S.life.pending ? S.life.pending.battle : null, journal: S.life.journal };
+    S.life = null;
+    save();
+    if (show) go("mythLegacy");
+  }
+  function toMap() {
+    go(S.legacy && !alive2() ? "mythLegacy" : "mythMap");
+  }
+  function modeCardHTML() {
+    const L = alive2() ? S.life : null;
+    return `<button class="shelf mode gold" data-act="mythStart"><span class="kicker"><span style="color:#D9A441">MYTHICAL GENERAL</span> <span class="new">NEW</span></span><span class="t">Be born a legend</span>
+    <span class="d serif">Take a great general’s place at birth. Choose your name. Face the same enemies, then go further than they ever did.</span>
+    <span class="g">${L ? `Continue: ${esc(L.name)}, age ${L.age}` : "Goal: conquer the known world"}</span></button>`;
+  }
+  function eraHTML() {
+    const cards = M.eras.map((e) => {
+      const open = ERAS[e.id] && ERAS[e.id].open;
+      return `<div class="era ${open ? "on" : "off"}"><span class="kicker">${esc(e.year)}</span><span class="pl">${esc(e.place)}</span><span class="who">${esc(e.who)}</span>
+      <span class="serif bo">${esc(e.born)}</span><span class="ft">First enemy: ${esc(e.enemy)}</span><span class="ft">Conquer: ${esc(e.world)}</span>${open ? "" : '<span class="ns">Not built yet</span>'}</div>`;
+    }).join("");
+    return `<div class="mwrap"><div class="mhead"><div><div class="kicker gold">MYTHICAL GENERAL</div><div class="mt">Choose the age you are born into</div></div><button class="sm ghost" data-act="menu">Back</button></div>
+    <div class="eras">${cards}</div>
+    <div class="mfoot"><button class="goldbtn" data-act="mythBirth">Be born in Macedon</button><span class="muted">Same family, same enemies, same world. What you do with them is yours.</span></div></div>`;
+  }
+  function birthHTML() {
+    const B2 = M.birth, n = S.meta.lives;
+    const earned = S.meta.abilities.filter((a) => !FIRST_ABILITIES.includes(a)).map((a) => content_default.abilities[a].name).concat(S.meta.doctrines.map((d) => engine_default.FORMATIONS[d].name));
+    return `<div class="mwrap birth"><div class="bl"><div class="kicker" style="color:#C9A27A">${esc(B2.kicker)}</div><div class="mt">${esc(B2.title)}</div>
+      ${B2.story.map((p) => `<p class="serif">${esc(p)}</p>`).join("")}<div class="src">${esc(B2.source)}</div></div>
+    <div class="br"><label for="mythName" class="mt sm2">The child is yours to name.</label>
+      <div class="muted lightm">This is the name the world will remember. Your epithet you will earn on the battlefield.</div>
+      <input id="mythName" maxlength="18" autocomplete="off" placeholder="Your name" value="">
+      <div class="namecard"><div class="kicker" style="color:#C9A27A">REMEMBER THE NAME</div><div class="nm"><span id="namePreview">Your name</span> <span class="blank">the ______</span></div></div>
+      ${n ? `<div class="muted lightm">Life ${n + 1}.${earned.length ? " Earned by your past lives: " + esc(earned.join(", ")) + "." : ""}</div>` : ""}
+      <div class="mfoot"><button class="goldbtn" data-act="mythBegin" id="mythBegin" disabled>Continue</button><button class="sm ghost" data-act="mythEra">Back</button></div></div></div>`;
+  }
+  document.addEventListener("input", (e) => {
+    const t = (
+      /** @type {HTMLInputElement} */
+      e.target
+    );
+    if (t.id !== "mythName") return;
+    const v = t.value.trim(), p = document.getElementById("namePreview"), b = (
+      /** @type {HTMLButtonElement} */
+      document.getElementById("mythBegin")
+    );
+    if (p) p.textContent = v || "Your name";
+    if (b) b.disabled = !v;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && /** @type {HTMLElement} */
+    e.target.id === "mythName") beginLife(
+      /** @type {HTMLInputElement} */
+      e.target.value
+    );
+  });
+  var AT = {
+    aegae: [250, 120],
+    pella: [310, 104],
+    amphipolis: [372, 92],
+    larissa: [270, 172],
+    chaeronea: [312, 214],
+    thebes: [356, 232],
+    athens: [372, 280],
+    granicus: [486, 120],
+    sardis: [500, 182],
+    issus: [612, 222],
+    tyre: [646, 274],
+    memphis: [560, 372],
+    gaugamela: [700, 160],
+    babylon: [716, 236],
+    persepolis: [846, 296],
+    hydaspes: [950, 170],
+    rome: [104, 200],
+    carthage: [90, 340],
+    arabia: [712, 372]
+  };
+  var GEO = `<rect width="1000" height="420" fill="#E4D9B8"/>
+  <path d="M452,96 C540,90 660,78 770,88 C870,94 950,100 1000,120 L1000,380 C910,360 850,346 810,336 C770,346 730,366 700,396 C660,376 640,346 630,346 C650,320 652,280 650,250 C620,226 580,226 540,220 C500,212 470,190 460,150 Z" fill="rgba(91,63,122,0.12)"/>
+  <path d="M226,92 C290,78 360,72 404,86 C406,118 392,138 360,148 C310,158 262,152 232,130 Z" fill="rgba(31,78,140,0.12)"/>
+  <g fill="#B9CDD4">
+    <path d="M0,292 C60,282 110,300 160,308 C200,314 230,296 250,300 C280,306 300,320 330,318 C360,314 380,300 400,306 C430,312 470,300 520,296 C560,292 590,250 616,234 C636,226 652,240 652,268 C654,300 648,330 630,346 C580,356 520,344 460,350 C400,356 330,346 270,352 C200,358 140,346 90,352 C50,356 20,348 0,352 Z"/>
+    <path d="M400,306 C406,262 404,218 416,168 C424,134 442,124 452,140 C460,170 452,214 462,252 C468,280 462,300 452,304 Z"/>
+    <path d="M150,110 C180,150 214,220 240,292 L222,296 C196,226 166,160 138,118 Z"/>
+    <path d="M0,140 C30,150 70,190 82,250 C86,270 70,290 0,292 Z"/>
+    <ellipse cx="530" cy="54" rx="92" ry="24"/><ellipse cx="458" cy="98" rx="22" ry="7"/><ellipse cx="800" cy="70" rx="22" ry="48"/>
+    <ellipse cx="812" cy="322" rx="56" ry="12" transform="rotate(28 812 322)"/><ellipse cx="664" cy="396" rx="60" ry="9" transform="rotate(58 664 396)"/>
+  </g>
+  <g fill="none" stroke="#9FBCC6" stroke-width="2.2" stroke-linecap="round">
+    <path d="M562,420 C568,398 556,374 564,350"/><path d="M620,150 C650,196 700,240 750,274 C770,288 790,304 800,312"/>
+    <path d="M670,128 C700,170 730,224 768,268 C780,284 792,298 800,308"/><path d="M972,110 C964,190 954,262 946,330 C942,370 938,400 936,420"/>
+  </g>
+  <g fill="none" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round">
+    <path d="M310,104 L486,120 L612,222 L700,160 L950,170" stroke="rgba(154,106,42,0.7)"/>
+    <path d="M250,120 C200,150 150,176 104,200" stroke="rgba(110,101,85,0.5)"/><path d="M372,280 C280,320 170,336 90,340" stroke="rgba(110,101,85,0.5)"/><path d="M716,236 C716,290 714,330 712,372" stroke="rgba(110,101,85,0.5)"/>
+  </g>
+  <g font-family="Inter, sans-serif" font-size="12" font-weight="600" letter-spacing="3" fill="rgba(60,52,40,0.42)">
+    <text x="262" y="72">MACEDON</text><text x="736" y="118">PERSIAN EMPIRE</text><text x="452" y="404">EGYPT</text><text x="752" y="410">ARABIA</text><text x="900" y="92">INDIA</text><text x="96" y="150">ITALY</text>
+  </g>`;
+  var HOLD = { you: ["#1F4E8C", "#0F2D57"], greeks: ["#C2551F", "#7A2E0C"], persia: ["#5B3F7A", "#34204D"] };
+  function nodes() {
+    const L = S.life, next = nextBattle(L), out = [];
+    for (const [id, c] of Object.entries(L.cities)) {
+      const T = CITIES[id].troops, g = c.garrison;
+      out.push({
+        id,
+        kind: "city",
+        holder: c.holder,
+        num: g ? Math.round(g.men / 1e3) : T ? Math.round(TROOPS[T].men / 1e3) : "",
+        garrison: !!g,
+        title: city(id),
+        tag: c.holder === "you" ? CITIES[id].wonAt ? g ? "YOURS · GARRISONED" : `YOURS · LOYAL ${c.loyalty} MORE ${c.loyalty === 1 ? "YEAR" : "YEARS"}` : "YOURS" : c.holder === "greeks" ? "GREEK" : "PERSIAN",
+        text: M.nodes[id],
+        stakes: T ? `Raises ${TROOPS[T].name} (${fmt(TROOPS[T].men)}).` : ""
+      });
+    }
+    for (const [id, B2] of Object.entries(BATTLES)) {
+      if (L.cities[id]) continue;
+      const done = L.done[id], isNext = id === next, wait = L.pending && L.pending.battle === id;
+      out.push({
+        id,
+        kind: B2.whatIf ? "whatif" : done ? "done" : "battle",
+        next: isNext,
+        title: place(id),
+        tag: B2.whatIf ? "WHAT IF?" : done ? `WON AT ${done.age}` : wait ? "WAITING FOR YOU" : isNext ? "NEXT" : B2.built ? "LATER" : "NOT BUILT YET",
+        text: M.nodes[id],
+        stakes: B2.built && !done ? `Win: ${Object.keys(CITIES).filter((c) => CITIES[c].wonAt === id).map(city).join(" and ") || "the road on"} · Legend +${B2.legend}${isNext && !wait && L.waited[id] ? ` · grown ${Math.round((enemyScale(L, id) - 1) * 100)}% while you waited` : ""}` : B2.whatIf ? "A truth-stretched battle. Not built yet." : ""
+      });
+    }
+    return out;
+  }
+  function nodeSVG(n, sel) {
+    const [x, y] = AT[n.id];
+    if (!x) return "";
+    const on = n.id === sel, r = 17;
+    let body;
+    if (n.kind === "city") {
+      const [f, e] = HOLD[n.holder];
+      body = `<circle r="${r}" fill="${f}" stroke="${n.garrison ? "#D9A441" : e}" stroke-width="${n.garrison ? 4 : 2.5}"/><text y="5" text-anchor="middle" font-size="14" font-weight="600" fill="#FBF9F4" font-family="Inter, sans-serif">${n.num}</text>`;
+    } else {
+      const ring = n.kind === "whatif" ? 'stroke="#6E6555" stroke-dasharray="5 4"' : n.kind === "done" ? 'stroke="#1F4E8C"' : 'stroke="#9A6A2A"';
+      const col = n.kind === "done" ? "#1F4E8C" : n.kind === "whatif" ? "#55524A" : "#7A4E14";
+      body = `<circle r="${r}" fill="${n.kind === "whatif" ? "rgba(251,249,244,0.75)" : "#FBF9F4"}" ${ring} stroke-width="2.5"/>
+      <path d="M-6,-6 L6,6 M6,-6 L-6,6 M-7,3 L-3,7 M7,3 L3,7" stroke="${col}" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+      ${n.next ? `<circle r="${r + 4}" fill="none" stroke="#D9A441" stroke-width="2.5" class="pulse"/>` : ""}`;
+    }
+    return `<g class="mnode" data-act="mapPick" data-k="${n.id}" transform="translate(${x} ${y})" role="button" aria-label="${esc(n.title)}" tabindex="0">
+    <circle r="30" fill="transparent"/>${on ? `<circle r="${r + 7}" fill="none" stroke="rgba(31,78,140,0.45)" stroke-width="5"/>` : ""}${body}
+    <text y="${r + 15}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#3B3830" font-family="Inter, sans-serif" class="ml">${esc(n.title)}</text></g>`;
+  }
+  function seasonHTML() {
+    const L = S.life;
+    const rep = (S.report || []).length ? `<div class="rep">${S.report.map((r) => `<div>${esc(reportLine(r))}</div>`).join("")}</div>` : "";
+    if (L.pending) {
+      const p = L.pending, r = p.route ? BATTLES[p.battle].routes.find((x) => x.id === p.route) : null;
+      const ground3 = r && r.ground && L.scouted[p.battle] ? ` · ${M.groundNames[r.ground]}` : "";
+      return `${rep}<div class="kicker gold2">A BATTLE IS WAITING</div><div class="mt sm2">${esc(place(p.battle))}</div>
+      <div class="muted">${r ? esc(M.routes[r.id].name) + ground3 + (L.fatigue ? ` · your army arrives ${L.fatigue >= 30 ? "worn out" : "tired"}` : "") : esc(M.routes.again.text)}</div>
+      <button class="goldbtn wide" data-act="toBattle">${esc(content_default.battles[p.battle].go)}</button>`;
+    }
+    const ch = choices(L), dec = S.dec;
+    const btns = ch.map((c2) => `<button class="dec ${dec && dec.id === c2.id ? "on" : ""}" data-act="decide" data-k="${c2.id}" ${c2.why ? "disabled" : ""} title="${esc(c2.why || M.decisions[c2.id].does)}">${esc(M.decisions[c2.id].name)}</button>`).join("");
+    let opts = "";
+    const c = dec && ch.find((x) => x.id === dec.id);
+    if (c) {
+      const o = (data, label2, sub) => `<button class="opt" data-act="choose" ${data}><span>${esc(label2)}</span>${sub ? `<span class="muted">${esc(sub)}</span>` : ""}</button>`;
+      const units = L.army.map((u) => o(`data-unit="${u.id}"`, u.name, `${fmt(u.men)} of ${fmt(u.maxMen)}`)).join("");
+      let list = "";
+      if (c.id === "approach") list = c.options.map((r) => o(`data-route="${r.route}"`, M.routes[r.route].name, `${M.routes[r.route].text}${r.ground ? " Ground: " + M.groundNames[r.ground] + "." : ""}${r.fatigue ? ` Fatigue ${r.fatigue}.` : ""}`)).join("");
+      else if (c.id === "army" && dec.city) list = `<div class="muted">Your army is full: who goes home?</div>${units}`;
+      else if (c.id === "army") list = c.options.map((x) => o(`data-city="${x.city}"`, city(x.city), `${TROOPS[x.troops].name} · ${fmt(TROOPS[x.troops].men)}`)).join("");
+      else if (c.id === "drill") list = c.options.map((x) => o(`data-doctrine="${x.doctrine}"`, engine_default.FORMATIONS[x.doctrine].name, content_default.doctrines[x.doctrine].note)).join("");
+      else if (c.id === "scout") list = o('data-go="1"', `Send scouts to ${place(c.options[0].battle)}`, "");
+      else if (c.id === "rest") list = o('data-go="1"', "Rest the army this year", L.wounds ? "A wound will heal." : "");
+      else if (c.id === "garrison" && dec.city) list = `<div class="muted">Who holds ${esc(city(dec.city))}?</div>${units}`;
+      else if (c.id === "garrison") list = c.options.map((x) => o(`data-city="${x.city}"`, city(x.city), `loyal ${L.cities[x.city].loyalty} more years without one`)).join("") + (c.recall ? o('data-recall="1"', "Take everyone back", "Garrisons rejoin the army") : "");
+      opts = `<div class="does">${esc(M.decisions[c.id].does)}</div><div class="opts">${list}</div>`;
+    }
+    return `${rep}<div class="kicker">THIS YEAR · ${yearOf(L)} BC</div><div class="decs">${btns}</div>${opts || `<div class="muted">Each decision takes the year. The enemy grows while you prepare, and conquered cities drift.</div>`}`;
+  }
+  function mapHTML() {
+    const L = S.life, ns = nodes(), sel = S.mapSel || nextBattle(L) || "pella", n = ns.find((x) => x.id === sel) || ns[0];
+    const men = L.army.reduce((t, u) => t + u.men, 0), life = (L.age - FIRST.age) / (END_AGE - FIRST.age), real = (32 - FIRST.age) / (END_AGE - FIRST.age);
+    return `<div class="mm">
+    <div class="mmtop"><div class="who"><span class="nm">${esc(L.name)}</span><span class="muted">Age ${L.age} · ${yearOf(L)} BC${L.wounds ? ` · ${L.wounds} ${L.wounds === 1 ? "wound" : "wounds"}` : ""}</span></div>
+      <div class="leg"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0.8 L7.5 4.3 L11.3 4.6 L8.4 7 L9.3 10.8 L6 8.8 L2.7 10.8 L3.6 7 L0.7 4.6 L4.5 4.3 Z" fill="#D9A441"/></svg>Legend ${L.legend}</div>
+      <div class="army">Army <b>${fmt(men)}</b> · ${L.army.length} of ${ARMY_CAP} units</div>
+      <div class="clock"><div class="muted">Lifetime · the real Alexander died at 32</div><div class="bar"><div style="width:${Math.round(life * 100)}%"></div><span style="left:${Math.round(real * 100)}%"></span></div></div>
+      <button class="sm" data-act="menu">Menu</button></div>
+    <div class="mmbody"><div class="mmfield"><svg class="mmsvg" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet" aria-label="The world">${GEO}${ns.map((x) => nodeSVG(x, sel)).join("")}</svg>
+      <div class="mcard"><div class="mch"><span class="mt sm2">${esc(n.title)}</span><span class="tag">${esc(n.tag)}</span></div><div class="serif mtx">${esc(n.text || "")}</div>${n.stakes ? `<div class="muted">${esc(n.stakes)}</div>` : ""}</div></div>
+      <div class="mside">${seasonHTML()}<div class="mkey"><span><i style="background:#1F4E8C"></i>Yours</span><span><i style="background:#C2551F"></i>Greek</span><span><i style="background:#5B3F7A"></i>Persian</span><span><i class="b"></i>Battle</span><span><i class="w"></i>What if?</span></div></div></div></div>`;
+  }
+  function worldSVG(held2) {
+    const cities = Object.keys(AT).filter((id) => CITIES[id]);
+    return `<svg viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${GEO.replace(/<g fill="none" stroke-width="2" stroke-dasharray[\s\S]*?<\/g>/, "")}
+    ${cities.map((id) => `<circle cx="${AT[id][0]}" cy="${AT[id][1]}" r="${held2.includes(id) ? 15 : 9}" fill="${held2.includes(id) ? "#1F4E8C" : "rgba(110,101,85,0.35)"}"/>`).join("")}</svg>`;
+  }
+  function legacyHTML() {
+    const V = S.legacy || { lg: S.meta.past[S.meta.past.length - 1], earned: [], last: null };
+    const lg = V.lg;
+    if (!lg) return eraHTML();
+    const ep = M.epithets[lg.epithet];
+    const how = lg.endedBy === "fell" ? `Fell at ${place(V.last || "granicus")} in ${lg.year} BC, aged ${lg.age}.` : lg.endedBy === "age" ? `Lived to fifty, and died in ${lg.year} BC.` : `By ${lg.year} BC, aged ${lg.age}, you had fought every battle history has built so far. ${M.notBuilt}`;
+    const world = lg.world.length ? `Your world: ${lg.world.join(", ")}.` : "You held no more than you were born to.";
+    const earned = V.earned.map((e) => e.ability ? `${content_default.abilities[e.ability].name}${e.deed ? " " + M.deeds[e.deed] : ""}` : `the ${engine_default.FORMATIONS[e.doctrine].name.toLowerCase()}`);
+    const mine = Object.keys(CITIES).filter((c) => REGIONS.some((r) => lg.world.includes(r.name) && r.cities.includes(c)));
+    return `<div class="mwrap legacy"><div class="kicker" style="color:#C9A27A">YOUR LEGACY · ${lg.year} BC</div>
+    <div class="lhead"><span class="ln">${esc(lg.name)} ${esc(ep.name)}</span><span class="muted lightm">${esc(ep.why)}</span></div>
+    <div class="serif ltx">${esc(how)} ${lg.wins} ${lg.wins === 1 ? "battle" : "battles"} won, ${lg.losses} lost. ${esc(world)}</div>
+    <div class="lcols"><div class="lc on"><div class="kicker gold2">YOUR WORLD</div>${worldSVG(mine)}<div class="muted lightm">${esc(lg.world.join(", ") || "Macedon was never wholly yours")}</div></div>
+      <div class="lc"><div class="kicker" style="color:#C9A27A">${esc(M.real.name)}</div>${worldSVG(Object.keys(CITIES))}<div class="muted lightm">${esc(M.real.text)}</div></div></div>
+    <div class="mfoot"><button class="goldbtn" data-act="mythBirth">Be born again</button><button class="sm ghost" data-act="mythEra">Choose another age</button>
+      <span class="muted lightm" style="margin-left:auto">${earned.length ? "Earned for every life after this one: " + esc(earned.join(", ")) + " · " : ""}Legend ${fmt(lg.legend)} · lived ${lg.age} years</span></div></div>`;
   }
 
   // src/ui/screens.js
@@ -3193,11 +3983,11 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       cls = "sdark";
       h = `<div class="wrap" style="display:flex;flex-direction:column;gap:16px;min-height:100%;justify-content:center">
       <div class="kicker" style="color:#C9A27A">WORLD.IO</div>
-      <div style="font-family:Cinzel,serif;font-size:38px;line-height:1">Battles of the Ancient World</div>
-      <div class="serif" style="font-size:14px;line-height:1.6;color:#CFC6B4;max-width:560px">Read each battle as the ancient historians told it, then command it yourself. How it really ended, you learn only after you have fought it.</div>
+      <div style="font-family:Cinzel,serif;font-size:32px;line-height:1">Battles of the Ancient World</div>
       <div class="menugrid">
-        <button class="shelf" data-act="begin-campaign"><span class="kicker" style="color:#C9A27A">CAMPAIGN · 218–202 BC</span><span class="t">Hannibal’s War</span><span class="d">The Trebia, Lake Trasimene, Cannae, Zama</span></button>
-        <button class="shelf" data-act="openCaptains"><span class="kicker" style="color:#C9A27A">THE LIBRARY</span><span class="t">Great Captains</span><span class="d">Caesar at Pharsalus, and more to come</span></button>
+        <button class="shelf mode" data-act="begin-campaign"><span class="kicker" style="color:#C9A27A">HISTORY</span><span class="t">Read it, then fight it</span>
+          <span class="d serif">The sources decide where everyone stands. The truth about how it ended is told only after you have fought.</span><span class="g">Hannibal’s War · Great Captains</span></button>
+        ${modeCardHTML()}
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button data-act="tutorial" style="background:transparent;color:#F3EFE6;border-color:#4A4337">Tutorial</button>
@@ -3224,6 +4014,18 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     } else if (sc === "prebattle") {
       h = prebattleHTML();
       cls = "light lib";
+    } else if (sc === "mythEra") {
+      h = eraHTML();
+      cls = "sdark myth";
+    } else if (sc === "mythBirth") {
+      h = birthHTML();
+      cls = "sdark myth";
+    } else if (sc === "mythMap") {
+      h = mapHTML();
+      cls = "light mapscr";
+    } else if (sc === "mythLegacy") {
+      h = legacyHTML();
+      cls = "sdark myth";
     }
     el.className = "screen show " + cls;
     el.innerHTML = h;
@@ -3290,7 +4092,12 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     <div><div class="kicker">YOUR GENERALSHIP</div><div class="card" style="margin-top:6px;background:#fff">${rows.map(([t, g]) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:13px"><span>${esc(t)}</span><b style="color:${g === "C" ? "#7A2E0C" : "#1F4E8C"}">${g}</b></div>`).join("")}</div>
       ${S.tutorial ? "" : `<div class="muted" style="margin-top:10px">Open “What really happened” for the debrief: how ${esc(T.you)}’s day really went.</div>`}</div></div>`;
     return `<div class="wrap">${tabs}${S.endTab === "yours" || S.tutorial ? yours : debriefHTML(true)}
-    <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">${S.tutorial ? "" : '<button class="dark" data-act="watchReplay">Watch replay</button>'}<button data-act="playAgain">Play again</button><button data-act="${content_default.campaign.includes(b.scenario) ? "openCampaign" : "openCaptains"}">Library</button><button data-act="menu">Menu</button></div></div>`;
+    <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">${endButtons(b)}</div></div>`;
+  }
+  function endButtons(b) {
+    if (S.myth && S.myth.life) return `<button class="dark" data-act="toMap">${S.legacy && !S.life ? "Your legacy" : "Back to the map"}</button><button data-act="watchReplay">Watch replay</button>`;
+    if (content_default.battles[b.scenario].mythical) return '<button class="dark" data-act="watchReplay">Watch replay</button><button data-act="playAgain">Play again</button><button data-act="menu">Menu</button>';
+    return `${S.tutorial ? "" : '<button class="dark" data-act="watchReplay">Watch replay</button>'}<button data-act="playAgain">Play again</button><button data-act="${content_default.campaign.includes(b.scenario) ? "openCampaign" : "openCaptains"}">Library</button><button data-act="menu">Menu</button>`;
   }
   function miniMap(key) {
     const f = engine_default.FORMATIONS[key], sx = 0.3, sy = 0.42, ox = -10, oy = -18;
@@ -3420,9 +4227,9 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     $("dispatch").innerHTML = `<div class="dcard"><div class="t"><span>DISPATCH · ${esc(d.title.toUpperCase())}</span><button data-act="closeDispatch" aria-label="Close dispatch">✕</button></div>
     ${d.quote ? `<div class="q">${esc(d.quote)}</div>` : ""}${d.text ? `<div class="q">${esc(d.text)}</div>` : ""}
     ${d.source ? `<div class="src">${esc(d.source)}</div>` : ""}${d.note ? `<div class="muted" style="margin-top:5px">${esc(d.note)}</div>` : ""}</div>`;
-    place();
+    place2();
   }
-  function place() {
+  function place2() {
     const el = $("dispatch"), card = (
       /** @type {HTMLElement | null} */
       el.firstElementChild
@@ -3514,7 +4321,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     $("lesson").innerHTML = "";
     $("toasts").innerHTML = "";
     S.lastOrder = null;
-    if (["menu", "campaign", "captains", "chapter", "debrief", "end", "formations", "prebattle"].includes(screen)) renderScreen();
+    if (["menu", "campaign", "captains", "chapter", "debrief", "end", "formations", "prebattle", "mythEra", "mythBirth", "mythMap", "mythLegacy"].includes(screen)) renderScreen();
     setPanelOpen();
     renderTop();
     if (screen === "battle" && S.tutorial) renderLesson();
@@ -3959,7 +4766,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         ctx.restore();
         label("dead ground", (D.x0 + D.x1) / 2, Math.min(D.y1 + 12, engine_default.H - 4), "#6E5634", false);
       }
-      for (const id of battleText().unscouted || []) {
+      for (const id of unscouted()) {
         const ac = U.find((u) => u.id === id);
         if (!ac) continue;
         ctx.setLineDash([4, 3]);
@@ -4391,8 +5198,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         openReplay(S.lastGame);
         break;
       case "playAgain":
-        if (content_default.battles[S.scn].mythical && S.pre) go("prebattle");
-        else startDeploy(S.scn === "cannae" ? S.formation : null);
+        if (content_default.battles[S.scn].mythical && S.pre && !S.pre.life) go("prebattle");
+        else if (!content_default.battles[S.scn].mythical) startDeploy(S.scn === "cannae" ? S.formation : null);
         break;
       case "preDoctrine":
         pickDoctrine(el.dataset.k);
@@ -4403,7 +5210,45 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         renderScreen();
         break;
       case "preGo":
-        if (S.pre.picks.length === 2) startDeploy(null, S.pre.scn, { name: S.pre.you.name, legend: S.pre.picks.slice(), doctrine: S.pre.doctrine, opts: S.pre.opts });
+        if (S.pre.picks.length === 2) startDeploy(null, S.pre.scn, { name: S.pre.you.name, legend: S.pre.picks.slice(), doctrine: S.pre.doctrine, opts: S.pre.opts, life: !!S.pre.life, unscouted: S.pre.unscouted });
+        break;
+      // Mythical General: a life
+      case "mythStart":
+        start();
+        break;
+      case "mythEra":
+        go("mythEra");
+        break;
+      case "mythBirth":
+        go("mythBirth");
+        setTimeout(() => {
+          const i = $("mythName");
+          if (i && !("ontouchstart" in window)) i.focus();
+        }, 50);
+        break;
+      case "mythBegin":
+        beginLife(
+          /** @type {HTMLInputElement} */
+          $("mythName").value
+        );
+        break;
+      case "mapPick":
+        S.mapSel = el.dataset.k;
+        renderScreen();
+        break;
+      case "decide":
+        pickDecision(el.dataset.k);
+        renderScreen();
+        break;
+      case "choose":
+        choose(el.dataset);
+        if (S.screen === "mythMap") renderScreen();
+        break;
+      case "toBattle":
+        toBattle();
+        break;
+      case "toMap":
+        toMap();
         break;
       case "ability": {
         const id = el.dataset.k, A = engine_default.ABILITIES[id];
@@ -4752,6 +5597,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       const b = S.b;
       if (!S.tutorial) {
         markFought(b.scenario, b.over.win);
+        battleOver(b);
         S.lastGame = { scenario: b.scenario, opts: b.opts, setup: b.setup, log: b.log, tick: b.tick, over: b.over, final: engine_default.fingerprint(b), events: b.events.filter((e) => e.kind !== "fx").map((e) => ({ tick: e.tick, key: e.key })) };
         try {
           localStorage.setItem("worldio.last", JSON.stringify(S.lastGame));
@@ -4787,6 +5633,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     if (document.hidden && S.screen === "battle") S.paused = true;
   });
   S.progress = loadProgress();
+  loadLife();
   var refit = () => resize();
   window.addEventListener("resize", refit);
   window.addEventListener("orientationchange", () => {

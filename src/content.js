@@ -22,8 +22,85 @@ export const CONTENT = {
   },
   doctrines: {
     hammer: { note: 'Phalanx holds; horse strikes the flank' },
-    oblique: { note: 'Refuse one wing, mass on the other' },
+    oblique: { note: 'Refuse one wing, mass on the other', unlock: 'Unlock: Drill a season' },
+    deep: { note: 'Fresh lines behind the first', unlock: 'Unlock: Drill a season' },
     crescent: { note: 'Centre forward, wings back to close in', unlock: 'Unlock: win outnumbered 2 to 1' },
+  },
+  // ===== Mythical General: a life (src/campaign.js decides; this is what the screens say) =====
+  myth: {
+    eras: [
+      { id: 'macedon', year: '356 BC', place: 'Macedon', who: 'In Alexander’s place', born: 'Son of Philip II, who has made Macedon the strongest army in Greece.', enemy: 'Athens and Thebes, then Persia', world: 'Greece to the Indus' },
+      { id: 'carthage', year: '247 BC', place: 'Carthage', who: 'In Hannibal’s place', born: 'Son of Hamilcar Barca, at war with Rome in Sicily.', enemy: 'Rome', world: 'the whole Mediterranean' },
+      { id: 'rome', year: '100 BC', place: 'Rome', who: 'In Caesar’s place', born: 'Born to the Julii: an old name, and little money.', enemy: 'Rome’s own rivals', world: 'Gaul, Britain and the East' },
+      { id: 'corsica', year: '1769', place: 'Corsica', who: 'In Napoleon’s place', born: 'Muskets and cannon.', enemy: 'the kings of Europe', world: 'Europe' },
+    ],
+    // Plutarch, Alexander 3.5 and 3.8, retold
+    birth: {
+      kicker: 'PELLA, MACEDON · SUMMER, 356 BC', title: 'A son for Philip',
+      story: ['King Philip has just taken the city of Potidaea when three messages reach him at once. His general Parmenio has beaten the Illyrians in a great battle. His racehorse has won at Olympia. And his queen, Olympias, has given him a son.', 'On the day the boy was born, they say, the great temple of Artemis at Ephesus burned down.'],
+      source: 'THE STORY AS PLUTARCH TELLS IT · ALEXANDER 3',
+    },
+    decisions: {
+      approach: { name: 'Approach', does: 'March on the next battle. Your route decides the ground, who arrives first, and how tired you are.' },
+      army: { name: 'Army', does: 'Raise troops from a city you hold. There is room for ten units.' },
+      drill: { name: 'Drill', does: 'Spend the year teaching your army a new doctrine.' },
+      scout: { name: 'Scout', does: 'Learn the enemy’s whole army and the ground before you march.' },
+      rest: { name: 'Rest', does: 'Every unit back to strength, the fatigue gone, a wound healed.' },
+      garrison: { name: 'Garrison', does: 'Leave a unit to hold a city you won so it stays loyal, or take everyone back.' },
+    },
+    routes: {
+      again: { name: 'To the plain', text: 'Your father’s army is already on the march.' },
+      coast: { name: 'Along the coast', text: 'Fast. You arrive first and choose the crossing.' },
+      inland: { name: 'Inland, at your ease', text: 'Fresh, but the satraps arrive first and hold the bank.' },
+      night: { name: 'A night march', text: 'You arrive first, worn out, in the morning mist.' },
+    },
+    groundNames: { bank: 'the steep bank', fords: 'three fords', mist: 'mist on the river' },
+    cities: { pella: 'Pella', aegae: 'Aegae', larissa: 'Larissa', amphipolis: 'Amphipolis', athens: 'Athens', thebes: 'Thebes', sardis: 'Sardis', tyre: 'Tyre', memphis: 'Memphis', babylon: 'Babylon', persepolis: 'Persepolis' },
+    // the map's cards (setup only; what really happened is told in each battle's debrief)
+    nodes: {
+      pella: 'Your capital: treasury, recruits, and your mother’s intrigues.',
+      aegae: 'The old royal seat, where the kings of Macedon are buried.',
+      larissa: 'Thessaly’s horse country.',
+      amphipolis: 'The gold and timber of Thrace, and its javelinmen.',
+      athens: 'Once the greatest city in Greece, and it has not forgotten.',
+      thebes: 'Its hoplites beat Sparta within living memory.',
+      sardis: 'The old capital of Lydia, and a Persian treasury.',
+      tyre: 'An island city behind walls.',
+      memphis: 'Egypt has no love for its Persian masters.',
+      babylon: 'The greatest city in the world.',
+      persepolis: 'The ceremonial heart of the Persian kings.',
+      chaeronea: 'Athens and Thebes have joined against your father.',
+      granicus: 'The satraps of Asia Minor wait behind a river with steep banks.',
+      issus: 'The Great King himself, on a narrow plain between the mountains and the sea.',
+      gaugamela: 'The Great King’s whole army, on a plain levelled for his chariots.',
+      hydaspes: 'King Porus, his elephants, and a river in flood.',
+      rome: 'History never took him west. Here a small, stubborn republic is rising in Italy.',
+      carthage: 'The richest city in the west, with a fleet to match.',
+      arabia: 'He was planning this campaign when he died. You might live long enough to fight it.',
+    },
+    epithets: {
+      unconquered: { name: 'the Unconquered', why: 'earned by never losing a battle' },
+      swift: { name: 'the Swift', why: 'earned by winning the Granicus by the age of twenty' },
+      fox: { name: 'the Fox', why: 'earned by springing an ambush' },
+      patient: { name: 'the Patient', why: 'earned by preparing four years before you struck' },
+      bold: { name: 'the Bold', why: 'earned within a hair of death' },
+      young: { name: 'the Young', why: 'earned by falling before you were twenty-five' },
+      unlucky: { name: 'the Unlucky', why: 'earned by losing two battles' },
+      macedonian: { name: 'the Macedonian', why: 'the name every king of Macedon is owed' },
+    },
+    deeds: { heldTheLine: 'for winning without a unit breaking', ambush: 'for springing an ambush', fell: 'for falling in battle' },
+    // the real Alexander, for the legacy screen (no battle's outcome is told here that its debrief has not)
+    real: { name: 'THE REAL ALEXANDER', text: 'Died at Babylon in 323 BC, aged 32. His empire ran from Greece to the Indus.', regions: ['Macedon', 'Thessaly', 'Thrace', 'Greece', 'Asia Minor', 'Egypt', 'Persia', 'India'] },
+    notBuilt: 'Issus, Tyre and Gaugamela are not built yet: your world waits for them.',
+    places: { issus: 'Issus', tyre: 'Tyre', gaugamela: 'Gaugamela', hydaspes: 'The Hydaspes', rome: 'Rome', carthage: 'Carthage', arabia: 'Arabia' },
+    // a season's news; {city}, {battle}, {unit}, {route} and {doctrine} are filled in
+    report: {
+      march: 'You march on {battle}: {route}.', raised: '{city} raised {unit}.', dismissed: '{unit} went home.', drilled: 'Your army learned the {doctrine}.',
+      scouted: 'Your scouts have seen {battle}.', rested: 'Your army rested and is back to strength.', healed: 'A wound has healed.',
+      garrisoned: 'A garrison holds {city}.', recalled: 'Your garrisons rejoined the army.', revolt: '{city} rose against you.', took: '{city} is yours.',
+      lostCity: '{city} went back to its old masters.', lostBattle: 'You were beaten at {battle} and wounded. A year is lost.', won: 'You won at {battle}.',
+      learned: 'In the fighting your men learned the {doctrine}.', fell: 'You fell at {battle}.', old: 'You have reached fifty.', complete: 'You have fought every battle history has built so far.',
+    },
   },
   // Great captains not built yet, shown so the shelf has a direction (setup only, never outcomes)
   comingSoon: [
@@ -177,6 +254,7 @@ export const CONTENT = {
       inHistory: { text: 'Parmenio urged him to camp and cross at dawn. Alexander led his horsemen into the river at once, late in the day as it was.', source: 'ARRIAN 1.13 · PLUTARCH, ALEXANDER 16.2' },
       stakes: { win: 'Asia Minor lies open', lose: 'wounded, a year lost from your life' },
       chips: [['A river between the armies', 'cool'], ['Horsemen on the high bank', 'warm'], ['Mercenaries held back', 'earth']],
+      unscoutedInLife: ['horseL', 'mercsR', 'mercsL'], // what you do not see unless a season was spent scouting
       scout: 'Persian horse lines the far bank in one long rank, densest on their left; Arrian puts it at about twenty thousand (1.14.4). Their Greek mercenaries stand on the rise behind.',
       grounds: {
         bank: 'They arrived first: the horse waits at the very edge of the bank. Below it the water is deep. One ford, on your far left.',
