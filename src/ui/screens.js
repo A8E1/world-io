@@ -61,6 +61,8 @@ function gradeRows(b) {
     case 'trasimene': { const esc2 = (s.escaped || 0) / s.roman0; return [['The trap stayed shut', esc2 < 0.05 ? 'A' : esc2 < 0.2 ? 'B' : 'C'], flank, cost, risk]; }
     case 'zama': return [['Elephants kept off your own men', ev('trampled') ? 'C' : 'A'], ['Veterans held for the decisive moment', U.filter((u) => u.id.startsWith('vet')).every((u) => u.state === 'ok') ? 'A' : 'B'], flank, risk];
     case 'chaeronea': { const sb = U.find((u) => u.id === 'sacredBand'); return [['The Sacred Band broken', sb && sb.state !== 'ok' ? 'A' : 'C'], ['Skirmishers kept alive', U.filter((u) => u.side === E.P && E.TYPES[u.type].ranged).every((u) => u.state !== 'dead') ? 'A' : 'B'], flank, risk]; }
+    case 'issus': return [['Darius driven from the field', ev('fled') ? 'A' : 'C'], flank, cost, risk];
+    case 'gaugamela': { const ch = U.filter((u) => u.side === E.R && u.type === 'chariots'); return [['The chariots stopped', ch.every((u) => u.state !== 'ok') ? 'A' : 'B'], ['Darius driven from the field', ev('fled') ? 'A' : 'C'], flank, risk]; }
     case 'granicus': { const horse = U.filter((u) => u.side === E.R && E.isCav(u)), broke = horse.filter((u) => u.state !== 'ok').length; return [['The satraps’ horse broken', broke === horse.length ? 'A' : broke >= horse.length / 2 ? 'B' : 'C'], flank, cost, risk]; }
     case 'pharsalus': { const lab = U.find((u) => u.id === 'labienus'); return [['Pompey’s cavalry broken', lab && lab.state !== 'ok' ? 'A' : 'C'], ['Fourth line kept hidden until needed', ev('ambush') && s.firstRear !== null ? 'A' : ev('ambush') ? 'B' : 'C'], flank, risk]; }
     default: {
@@ -76,6 +78,8 @@ const VERDICT = {
   zama: (win) => win ? 'You beat the general who had studied you.' : 'Watch the Roman horse: if it leaves the field, it will be back.',
   pharsalus: (win) => win ? 'The horsemen broke on the cohorts, as Caesar planned.' : 'Hold the fourth line hidden until Pompey’s horse commits to your flank.',
   chaeronea: (win) => win ? 'The phalanx held them, and the horse found the gap.' : 'Let the pikes hold the front; send the horse where the hoplites cannot turn.',
+  issus: (win) => win ? 'The river did not stop you, and the Great King did not wait to be taken.' : 'Cross where there are no stockades, hold the horse by the sea, and strike at the king.',
+  gaugamela: (win) => win ? 'The chariots spent themselves, and a gap opened where the Great King stood.' : 'Meet the chariots with javelins, keep your flanks, and wait for their line to open.',
   granicus: (win) => win ? 'You got across, and the horse on the bank could not hold you.' : 'Find firm footing, soften the bank with arrows, and strike where the phalanx has them pinned.',
 };
 function endHTML() {

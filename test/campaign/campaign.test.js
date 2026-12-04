@@ -129,9 +129,15 @@ test('the epithet is earned by how you lived', () => {
   assert.equal(K.legacy(young).epithet, 'young');
 });
 
-test('the slice: after the Granicus there is no battle left to build, so the life is complete', () => {
-  let L = won(born()); L = K.decide(L, { id: 'approach', route: 'inland' }).life; L = won(L);
+test('a life that wins every battle it can reach is complete once no built battle is left open', () => {
+  let L = won(born());
+  for (let i = 0; i < 20 && !K.isOver(L); i++) {
+    const b = K.nextBattle(L); if (!b) break;
+    L = won(K.decide(L, { id: 'approach', battle: b, route: K.BATTLES[b].routes[0].id }).life);
+  }
   assert.equal(L.endedBy, 'complete');
+  assert.ok(L.done.granicus && L.done.issus, 'it went past the Granicus');
+  assert.ok(Object.keys(K.BATTLES).filter((b) => K.BATTLES[b].built && L.open.includes(b)).length === 0);
   assert.ok(K.legacy(L).world.includes('Asia Minor'));
 });
 

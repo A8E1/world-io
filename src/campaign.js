@@ -89,9 +89,9 @@ export const BATTLES = {
       { id: 'night', fatigue: 35, ground: 'mist', first: 'you' }, // a forced march by night: you arrive first, worn out, in the morning mist
     ],
   },
-  issus: { built: false, legend: 40, growth: 0.1, opens: ['tyre'], loseCities: ['sardis'], routes: MARCH },
+  issus: { built: true, legend: 40, growth: 0.1, opens: ['tyre'], loseCities: ['sardis'], routes: MARCH },
   tyre: { built: false, legend: 40, growth: 0.06, opens: ['gaugamela', 'carthage'], loseCities: [], routes: MARCH },
-  gaugamela: { built: false, legend: 60, growth: 0.1, opens: ['persianGate', 'arabia'], loseCities: ['tyre', 'memphis'], routes: MARCH },
+  gaugamela: { built: true, legend: 60, growth: 0.1, opens: ['persianGate', 'arabia'], loseCities: ['tyre', 'memphis'], routes: MARCH },
   persianGate: { built: false, legend: 40, growth: 0.06, opens: ['jaxartes'], loseCities: ['babylon'], routes: MARCH },
   jaxartes: { built: false, legend: 40, growth: 0.06, opens: ['hydaspes'], loseCities: ['persepolis'], routes: MARCH },
   hydaspes: { built: false, legend: 60, growth: 0.08, opens: [], loseCities: ['maracanda'], routes: MARCH },

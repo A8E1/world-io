@@ -681,6 +681,98 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   function granicusSetup(o) {
     return mythSetup(GRANICUS_ARMIES, o);
   }
+  var ISSUS_RIVER = { kind: "stream", name: "PINARUS", x0: -50, x1: W + 50, y0: 200, y1: 224 };
+  var issusGround = (o) => ground(Object.assign({
+    id: "issus",
+    missiles: true,
+    riverX: 64,
+    routeMinX: 0,
+    hills: [{ x: 880, y: 300, rx: 120, ry: 150 }],
+    deploy: { x0: 80, x1: 770, y0: 240, y1: 406 },
+    sight: [240, 260],
+    reveal: 56,
+    ai: { rear: [0, -1], holdInf: true, patience: 1e9, standFast: true, flees: 110 },
+    // the horse by the sea comes across; the foot waits
+    enemyBroke: "The Great King’s army has broken"
+  }, o));
+  var ISSUS_T = issusGround({ areas: [{ kind: "bank", x0: 250, x1: 640, y0: 182, y1: 200 }, ISSUS_RIVER, { kind: "rough", x0: 800, x1: 900, y0: 150, y1: 420 }] });
+  var ISSUS_ARMIES = {
+    you: [
+      // Arrian 2.8–9: the Thessalians moved to the sea; the Agrianians and archers face the hill on the right
+      { id: "thessalians", role: "horseL", type: "thessalians", name: "Thessalian horse", men: 1800, w: 44, d: 16 },
+      { id: "cretans", role: "screenL", type: "archers", name: "Cretan archers", men: 1e3, w: 54, d: 10 },
+      { id: "phalanxL", role: "centreL", type: "phalanx", name: "Phalanx (left)", men: 6e3, w: 70, d: 24 },
+      { id: "phalanxC", role: "centre", type: "phalanx", name: "Phalanx (centre)", men: 6e3, w: 70, d: 24 },
+      { id: "phalanxR", role: "centreR", type: "phalanx", name: "Phalanx (right)", men: 6e3, w: 70, d: 24 },
+      { id: "hypaspists", role: "footR", type: "hypaspists", name: "Hypaspists", men: 3e3, w: 52, d: 20 },
+      { id: "agrianians", role: "flankR", type: "javelins", name: "Agrianians", men: 1e3, w: 56, d: 10 },
+      { id: "companions", role: "horseR", type: "companions", name: "Companion cavalry", men: 1800, w: 46, d: 16 },
+      { id: "mercs", role: "reserve1", type: "heavyInf", name: "Greek mercenaries", men: 3e3, w: 54, d: 20 }
+    ],
+    at: { horseL: [108, 296], screenL: [210, 252], centreL: [230, 296], centre: [360, 296], centreR: [490, 296], footR: [606, 296], flankR: [720, 276], horseR: [720, 330], screenR: [610, 252], footL: [140, 350], reserve1: [360, 360], reserve2: [560, 360] },
+    general: [520, 362],
+    enemy: [
+      { id: "horseSea", type: "persianHorse", name: "Persian horse by the sea", men: 3200, x: 150, y: 146, w: 88, d: 22 },
+      { id: "kardakesR", type: "lineInf", name: "Kardakes (right)", men: 7e3, x: 290, y: 154, w: 86, d: 22 },
+      { id: "mercsR", type: "heavyInf", name: "Greek mercenaries", men: 6e3, x: 404, y: 154, w: 80, d: 24 },
+      { id: "mercsL", type: "heavyInf", name: "Greek mercenaries (left)", men: 6e3, x: 520, y: 154, w: 80, d: 24 },
+      { id: "kardakesL", type: "lineInf", name: "Kardakes (left)", men: 6e3, x: 640, y: 154, w: 86, d: 22 },
+      { id: "horseL", type: "persianHorse", name: "Persian horse (left)", men: 2500, x: 760, y: 150, w: 56, d: 16 },
+      { id: "bowmen", type: "archers", name: "Persian archers", men: 2e3, x: 640, y: 184, w: 70, d: 10 },
+      { id: "spur", type: "javelins", name: "Light troops on the spur", men: 1500, x: 856, y: 300, w: 60, d: 12, a: LEFT },
+      { id: "darius", type: "general", name: "Darius", men: 1, x: 560, y: 88, w: 18, d: 18 }
+    ],
+    shift: { early: -26 }
+  };
+  function issusSetup(o) {
+    return mythSetup(ISSUS_ARMIES, o);
+  }
+  var gaugamelaGround = (o) => ground(Object.assign({
+    id: "gaugamela",
+    missiles: true,
+    beasts: true,
+    lanes: true,
+    hills: [{ x: 860, y: 400, rx: 120, ry: 60 }],
+    deploy: { x0: 170, x1: 730, y0: 246, y1: 406 },
+    sight: [250, 270],
+    reveal: 60,
+    ai: { rear: [0, -1], holdInf: true, patience: 40, flees: 70 },
+    // the horse and chariots come on; the foot waits a little
+    enemyBroke: "The Great King’s army has broken"
+  }, o));
+  var GAUGAMELA_T = gaugamelaGround({});
+  var GAUGAMELA_ARMIES = {
+    you: [
+      // Arrian 3.11–12: Companions on the right with the king, Thessalians on the left, a second line behind
+      { id: "thessalians", role: "horseL", type: "thessalians", name: "Thessalian horse", men: 2e3, w: 46, d: 16 },
+      { id: "thracians", role: "screenL", type: "javelins", name: "Thracian javelinmen", men: 1200, w: 60, d: 10 },
+      { id: "phalanxL", role: "centreL", type: "phalanx", name: "Phalanx (left)", men: 6e3, w: 70, d: 24 },
+      { id: "phalanxC", role: "centre", type: "phalanx", name: "Phalanx (centre)", men: 6e3, w: 70, d: 24 },
+      { id: "phalanxR", role: "centreR", type: "phalanx", name: "Phalanx (right)", men: 6e3, w: 70, d: 24 },
+      { id: "agrianians", role: "screenR", type: "javelins", name: "Agrianians", men: 1200, w: 60, d: 10 },
+      { id: "hypaspists", role: "footR", type: "hypaspists", name: "Hypaspists", men: 3e3, w: 52, d: 20 },
+      { id: "companions", role: "horseR", type: "companions", name: "Companion cavalry", men: 2e3, w: 48, d: 16 },
+      { id: "second", role: "reserve1", type: "heavyInf", name: "Second line", men: 4e3, w: 70, d: 20 }
+    ],
+    at: { horseL: [196, 300], screenL: [300, 256], centreL: [300, 300], centre: [420, 300], centreR: [540, 300], screenR: [560, 256], footR: [640, 300], horseR: [712, 304], flankR: [700, 340], footL: [220, 350], reserve1: [440, 362], reserve2: [600, 362] },
+    general: [560, 360],
+    enemy: [
+      { id: "mazaeus", type: "persianHorse", name: "Mazaeus’s horse", men: 7e3, x: 104, y: 150, w: 96, d: 22 },
+      { id: "chariotsR", type: "chariots", name: "Scythed chariots (right)", men: 700, x: 270, y: 186, w: 64, d: 12 },
+      { id: "chariotsC", type: "chariots", name: "Scythed chariots", men: 700, x: 450, y: 186, w: 64, d: 12 },
+      { id: "chariotsL", type: "chariots", name: "Scythed chariots (left)", men: 700, x: 640, y: 186, w: 64, d: 12 },
+      { id: "elephants", type: "elephant", name: "Elephants", men: 800, beasts: 15, x: 450, y: 148, w: 40, d: 14 },
+      { id: "footR", type: "lineInf", name: "Persian foot", men: 9e3, x: 300, y: 118, w: 110, d: 22 },
+      { id: "guard", type: "heavyInf", name: "Royal guard and Greek mercenaries", men: 5e3, x: 450, y: 112, w: 80, d: 22 },
+      { id: "footL", type: "lineInf", name: "Persian foot (left)", men: 9e3, x: 600, y: 118, w: 110, d: 22 },
+      { id: "bactrians", type: "persianHorse", name: "Bactrian and Scythian horse", men: 7e3, x: 800, y: 152, w: 96, d: 22 },
+      { id: "darius", type: "general", name: "Darius", men: 1, x: 450, y: 64, w: 18, d: 18 }
+    ],
+    shift: { early: -24 }
+  };
+  function gaugamelaSetup(o) {
+    return mythSetup(GAUGAMELA_ARMIES, o);
+  }
   var SCENARIOS = {
     cannae: { id: "cannae", T: CANNAE_T, setup: cannaeSetup, player: "hannibal", enemy: "consul" },
     trebia: { id: "trebia", T: TREBIA_T, setup: trebiaSetup, player: "hannibal", enemy: "sempronius" },
@@ -688,7 +780,9 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     zama: { id: "zama", T: ZAMA_T, setup: zamaSetup, player: "hannibal", enemy: "scipio" },
     pharsalus: { id: "pharsalus", T: PHARSALUS_T, setup: pharsalusSetup, player: "caesar", enemy: "pompey" },
     chaeronea: { id: "chaeronea", T: CHAERONEA_T, setup: chaeroneaSetup, player: "you", enemy: "chares" },
-    granicus: { id: "granicus", T: GRANICUS_T, grounds: GRANICUS_GROUNDS, setup: granicusSetup, player: "you", enemy: "satraps" }
+    granicus: { id: "granicus", T: GRANICUS_T, grounds: GRANICUS_GROUNDS, setup: granicusSetup, player: "you", enemy: "satraps" },
+    issus: { id: "issus", T: ISSUS_T, grounds: { early: issusGround({ areas: [ISSUS_RIVER, { kind: "rough", x0: 800, x1: 900, y0: 150, y1: 420 }] }) }, setup: issusSetup, player: "you", enemy: "darius" },
+    gaugamela: { id: "gaugamela", T: GAUGAMELA_T, grounds: { early: GAUGAMELA_T }, setup: gaugamelaSetup, player: "you", enemy: "darius" }
   };
   var FORMATIONS = {
     line: { name: "Straight line", pos: { horseL: [112, 262], footL: [250, 262], centreL: [345, 262], centre: [443, 262], centreR: [541, 262], footR: [636, 262], horseR: [720, 262], general: [443, 320], screenL: [345, 238], screenR: [541, 238], flankR: [790, 280] } },
@@ -698,7 +792,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     anchored: { name: "Anchored flank", pos: { horseL: [96, 252], footL: [176, 262], centreL: [262, 262], centre: [350, 262], centreR: [438, 262], footR: [524, 262], horseR: [640, 290], general: [350, 322], screenL: [262, 238], screenR: [438, 238], flankR: [730, 300] } },
     reserve: { name: "Hidden reserve", pos: { horseL: [112, 262], centreL: [330, 262], centre: [430, 262], centreR: [530, 262], footL: [250, 300], footR: [800, 290], horseR: [640, 262], general: [430, 322], screenL: [330, 238], screenR: [530, 238], flankR: [700, 300] } },
     // Mythical General doctrine: the phalanx holds them in front while the horse waits to strike a flank
-    hammer: { name: "Hammer and anvil", doctrineOnly: true, pos: { horseL: [110, 306], footL: [180, 300], centreL: [230, 272], centre: [350, 272], centreR: [470, 272], footR: [580, 272], flankR: [690, 280], horseR: [800, 306], general: [350, 344], screenL: [290, 240], screenR: [530, 240] } }
+    hammer: { name: "Hammer and anvil", doctrineOnly: true, pos: { horseL: [110, 306], footL: [180, 300], centreL: [230, 272], centre: [350, 272], centreR: [470, 272], footR: [580, 272], flankR: [690, 280], horseR: [800, 306], general: [350, 344], screenL: [290, 240], screenR: [530, 240], reserve1: [200, 356], reserve2: [520, 356] } }
   };
   var PRESETS = Object.keys(FORMATIONS).filter((k) => !FORMATIONS[k].doctrineOnly);
   function applyFormation(units, key) {
@@ -1552,6 +1646,12 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       if (u.side !== R || u.state !== "ok") continue;
       if (u.type === "general") {
         if (!mine.length) continue;
+        if (A.flees && foes.some((f) => dist(f, u) < A.flees)) {
+          u.state = "dead";
+          say(b, `${u.name} flees the field!`, "good", "fled");
+          for (const f of U) if (f.side === R && fighting(f)) f.morale -= 30;
+          continue;
+        }
         let cx = 0, cy = 0;
         for (const l of mine) {
           cx += l.x;
@@ -1712,7 +1812,9 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         zama: { base: "#E8D6AE", patches: ["rgba(222,196,146,0.7)", "rgba(206,196,150,0.5)"], grass: "rgba(130,120,70,0.45)", trees: "#A3A06E" },
         pharsalus: { base: "#E3D8B4", patches: ["rgba(198,206,160,0.7)", "rgba(226,212,166,0.7)"], grass: "rgba(96,110,62,0.5)", trees: "#8FA273" },
         chaeronea: { base: "#E4D8B0", patches: ["rgba(204,206,156,0.7)", "rgba(228,210,160,0.7)"], grass: "rgba(104,112,66,0.5)", trees: "#869A6C" },
-        granicus: { base: "#E2DAB4", patches: ["rgba(196,206,150,0.7)", "rgba(222,212,168,0.7)"], grass: "rgba(96,110,62,0.5)", trees: "#7F9468" }
+        granicus: { base: "#E2DAB4", patches: ["rgba(196,206,150,0.7)", "rgba(222,212,168,0.7)"], grass: "rgba(96,110,62,0.5)", trees: "#7F9468" },
+        issus: { base: "#E3D9B2", patches: ["rgba(200,204,150,0.7)", "rgba(226,210,164,0.7)"], grass: "rgba(100,112,66,0.5)", trees: "#7E9266" },
+        gaugamela: { base: "#E8D9AE", patches: ["rgba(222,200,150,0.7)", "rgba(214,204,160,0.5)"], grass: "rgba(130,120,74,0.4)", trees: "#A09A6A" }
       }[id];
       g.fillStyle = look.base;
       g.fillRect(0, 0, engine_default.W, engine_default.H);
@@ -1949,8 +2051,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         trees(500, 410, 4, 10);
         trees(880, 300, 3, 10);
       }
-      if (id === "granicus") {
-        const Z = T.areas.find((A) => A.kind === "stream"), K = T.areas.find((A) => A.kind === "bank"), F = T.areas.filter((A) => A.kind === "ford");
+      const streamAcross = (name, stakes) => {
+        const Z = T.areas.find((A) => A.kind === "stream"), Ks = T.areas.filter((A) => A.kind === "bank"), F = T.areas.filter((A) => A.kind === "ford");
         const mid = (Z.y0 + Z.y1) / 2, wide = Z.y1 - Z.y0;
         const river = () => {
           g.beginPath();
@@ -1959,20 +2061,32 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
           g.bezierCurveTo(740, mid - 8, 840, mid + 5, 910, mid);
         };
         g.lineCap = "butt";
-        const bg = g.createLinearGradient(0, K.y0, 0, K.y1);
-        bg.addColorStop(0, "rgba(150,126,86,0)");
-        bg.addColorStop(1, "rgba(120,96,62,0.42)");
-        g.fillStyle = bg;
-        g.fillRect(0, K.y0, engine_default.W, K.y1 - K.y0);
-        g.strokeStyle = "rgba(96,76,48,0.45)";
-        g.lineWidth = 1;
-        for (let x = 4; x < engine_default.W; x += 7) {
-          if (F.some((A) => x > A.x0 - 2 && x < A.x1 + 2)) continue;
-          const l = 6 + rnd() * 8, y = K.y1 - 6 - rnd() * (K.y1 - K.y0 - 18);
-          g.beginPath();
-          g.moveTo(x, y - l);
-          g.lineTo(x + 1, y);
-          g.stroke();
+        for (const K of Ks) {
+          const bg = g.createLinearGradient(0, K.y0, 0, K.y1);
+          bg.addColorStop(0, "rgba(150,126,86,0)");
+          bg.addColorStop(1, "rgba(120,96,62,0.42)");
+          g.fillStyle = bg;
+          g.fillRect(Math.max(0, K.x0), K.y0, Math.min(engine_default.W, K.x1) - Math.max(0, K.x0), K.y1 - K.y0);
+          g.strokeStyle = "rgba(96,76,48,0.45)";
+          g.lineWidth = 1;
+          for (let x = Math.max(4, K.x0); x < Math.min(engine_default.W, K.x1); x += 7) {
+            if (F.some((A) => x > A.x0 - 2 && x < A.x1 + 2)) continue;
+            const l = 6 + rnd() * Math.min(8, K.y1 - K.y0 - 12), y = K.y1 - 4 - rnd() * Math.max(2, K.y1 - K.y0 - 18);
+            g.beginPath();
+            g.moveTo(x, y - l);
+            g.lineTo(x + 1, y);
+            g.stroke();
+          }
+          if (stakes) {
+            g.strokeStyle = "#6E5634";
+            g.lineWidth = 1.6;
+            for (let x = Math.max(4, K.x0) + 3; x < Math.min(engine_default.W, K.x1); x += 6) {
+              g.beginPath();
+              g.moveTo(x, K.y0 + 1);
+              g.lineTo(x + 2, K.y0 - 6);
+              g.stroke();
+            }
+          }
         }
         g.strokeStyle = "#D6CDB2";
         g.lineWidth = wide + 14;
@@ -2000,8 +2114,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
           g.beginPath();
           g.ellipse((A.x0 + A.x1) / 2, mid, (A.x1 - A.x0) / 2, wide / 2 + 3, 0, 0, 6.3);
           g.fill();
-          g.fillStyle = "rgba(206,190,146,0.6)";
-          g.fillRect(A.x0 + 6, K.y0 + 4, A.x1 - A.x0 - 12, K.y1 - K.y0);
+          if (Ks[0]) {
+            g.fillStyle = "rgba(206,190,146,0.6)";
+            g.fillRect(A.x0 + 6, Ks[0].y0 + 4, A.x1 - A.x0 - 12, Ks[0].y1 - Ks[0].y0);
+          }
           for (let i = 0; i < 26; i++) {
             g.fillStyle = `rgba(150,136,104,${0.35 + rnd() * 0.3})`;
             g.beginPath();
@@ -2010,10 +2126,61 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
           }
           label2("ford", (A.x0 + A.x1) / 2 - 10, Z.y1 + 14, "#5C6E78", 0);
         }
-        label2("G R A N I C U S", 300, mid + 4, "#3D5A6C", 0);
+        label2(name.split("").join(" "), 300, mid + 4, "#3D5A6C", 0);
         for (let i = 0; i < 9; i++) trees(30 + i * 104 + rnd() * 30, Z.y1 + 10, 2, 8);
+      };
+      if (id === "granicus") {
+        streamAcross("GRANICUS", false);
         trees(860, 400, 4, 12);
         trees(60, 400, 3, 10);
+      }
+      if (id === "issus") {
+        streamAcross("PINARUS", true);
+        const sx = T.riverX;
+        const sea = g.createLinearGradient(0, 0, sx + 10, 0);
+        sea.addColorStop(0, "#97B5C3");
+        sea.addColorStop(1, "#B7CDD6");
+        g.fillStyle = "#D6CCAA";
+        g.fillRect(0, 0, sx + 8, engine_default.H);
+        g.fillStyle = sea;
+        g.beginPath();
+        g.moveTo(0, 0);
+        for (let y = 0; y <= engine_default.H; y += 30) g.lineTo(sx - 4 + Math.sin(y / 41) * 3, y);
+        g.lineTo(0, engine_default.H);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = "#E4EEF2";
+        g.lineWidth = 1.1;
+        for (let i = 0; i < 10; i++) {
+          const x = 6 + rnd() * (sx - 24), y = rnd() * engine_default.H;
+          g.beginPath();
+          g.moveTo(x, y);
+          g.quadraticCurveTo(x + 6, y + 3, x + 12, y);
+          g.stroke();
+        }
+        label2("G U L F   O F   I S S U S", 22, 330, "#3D5A6C", -1.5708);
+        label2("A M A N U S", 846, 412, "#6E5634", 0);
+        trees(760, 60, 5, 12);
+        trees(860, 120, 6, 14);
+      }
+      if (id === "gaugamela") {
+        g.strokeStyle = "rgba(176,156,112,0.18)";
+        g.lineWidth = 2;
+        for (let i = 0; i < 9; i++) {
+          const y = 150 + i * 14 + rnd() * 6;
+          g.beginPath();
+          g.moveTo(140, y);
+          g.lineTo(760, y + rnd() * 4 - 2);
+          g.stroke();
+        }
+        for (let i = 0; i < 40; i++) {
+          g.fillStyle = "rgba(150,132,96,0.35)";
+          g.beginPath();
+          g.arc(rnd() * engine_default.W, 20 + rnd() * 120, 1 + rnd() * 2, 0, 6.3);
+          g.fill();
+        }
+        trees(40, 400, 3, 10);
+        trees(880, 40, 3, 10);
       }
       g.strokeStyle = look.grass;
       g.lineWidth = 1.1;
@@ -2979,6 +3146,89 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
           danger: { title: "In the press", text: "You are in the fighting, and every satrap knows your helmet. If you fall, the army falls with you. Pull back." },
           ambush: { title: "Out of the mist", text: "They crossed unseen. The satraps’ horse finds them on the bank before it knows where they came from." }
         }
+      },
+      // Darius on the Pinarus: Arrian 2.7–12 (Mythical General mode)
+      issus: {
+        teaser: "The Great King has come down to the coast behind you, and waits across a little river.",
+        title: "Issus",
+        short: "ISSUS · 333 BC",
+        year: "333 BC",
+        date: "November 333 BC",
+        you: "the king of Macedon",
+        against: "Darius",
+        sides: { carthage: "Macedon", rome: "Persia" },
+        palette: { rome: "senate" },
+        mythical: true,
+        go: "Across the Pinarus",
+        setting: "A narrow plain between the sea and the mountains, the river Pinarus between the armies, and the Great King in the middle of his line.",
+        inHistory: { text: "Darius marched round behind Alexander and came down to the coast; Alexander turned back to meet him on the narrow plain.", source: "ARRIAN 2.7–8" },
+        stakes: { win: "Phoenicia lies open", lose: "wounded, a year lost from your life" },
+        chips: [["The sea on your left", "cool"], ["Stockades on the bank", "warm"], ["Troops on the hill behind you", "earth"]],
+        unscoutedInLife: ["horseSea", "spur"],
+        scout: "Darius has set Greek mercenaries opposite your phalanx, Kardakes on either side, and massed his horse by the sea (Arrian 2.8). Light troops hold a spur of the mountain behind your right.",
+        grounds: {
+          steady: "Where the bank is easy to climb, he has built stockades. The river can be waded anywhere else.",
+          early: "A forced march: you are here before the stockades are built and before his line is formed. Your men are tired."
+        },
+        deployTip: "Drag units anywhere in the blue zone. The stockaded bank is bad footing; the open river is not. Watch the hill behind your right.",
+        chapter: [],
+        debrief: [
+          { kicker: "WHAT REALLY HAPPENED", title: "Into the river at a run", body: "Alexander led the right wing across the Pinarus at a run and broke the Persian left. In the centre the phalanx lost its line climbing the bank, and Darius’s Greek mercenaries drove into the gaps.", quote: "“attacked the Macedonians at the point where they saw their phalanx especially disordered”", source: "ARRIAN 2.10", after: "Then the victorious right wing turned in on the mercenaries’ flank." },
+          { kicker: "THE GREAT KING", title: "Darius flees", body: "When his left gave way, Darius turned his chariot and fled, leaving his mother, his wife and his children in the camp. Alexander treated them as royalty.", source: "after ARRIAN 2.11–12" },
+          { kicker: "WHY IT MATTERED", title: "The coast lies open", body: "With the Great King’s army gone, the road south along the Phoenician coast lay open, and Darius wrote to offer terms (Arrian 2.14)." }
+        ],
+        dispatches: {
+          start: { title: "The stockades", quote: "“where it seemed more easy to ascend, he extended a stockade along it”", source: "ARRIAN 2.10 · Darius on the bank of the Pinarus", note: "In the game: the stockaded bank is bad footing, and pikes lose their hedge on it. Darius commands from behind his centre." },
+          contact: { title: "Into the river", quote: "“advanced first into the river with a run”", source: "ARRIAN 2.10 · Alexander and the right wing" },
+          rear: { title: "Behind their line", text: "Your men are behind the Persian line. Men packed deep by nations cannot turn to meet them." },
+          romanRout: { title: "A Persian line breaks", text: "The Kardakes give way, and the crowd behind them cannot stop them running." },
+          ourRout: { title: "Your line is giving way", text: "Your men are breaking at the river. Ride to them, select the wavering unit and Rally to the Standard." },
+          rally: { title: "The king among them", text: "You ride into the water beside them. They see you, and they hold." },
+          danger: { title: "In the press", text: "You are in the fighting. If you fall, the army falls with you. Pull back." },
+          fled: { title: "The Great King flees", text: "His chariot turns away from the fighting. Men who see it go lose heart all along the line." }
+        }
+      },
+      // Darius's last army: Arrian 3.8–15 (Mythical General mode)
+      gaugamela: {
+        teaser: "The Great King’s whole army, on a plain he has levelled for his chariots.",
+        title: "Gaugamela",
+        short: "GAUGAMELA · 331 BC",
+        year: "331 BC",
+        date: "October 331 BC",
+        you: "the king of Macedon",
+        against: "Darius",
+        sides: { carthage: "Macedon", rome: "Persia" },
+        palette: { rome: "senate" },
+        mythical: true,
+        go: "Onto the plain",
+        setting: "Open ground as far as the eye can see, levelled for chariots, and a Persian line far longer than yours.",
+        inHistory: { text: "Parmenio urged an attack by night. Alexander answered that he would not steal a victory.", source: "ARRIAN 3.10" },
+        stakes: { win: "Babylon is yours", lose: "wounded, a year lost from your life" },
+        chips: [["Outflanked at both ends", "warm"], ["Scythed chariots", "warm"], ["Ground levelled flat", "earth"]],
+        unscoutedInLife: ["bactrians", "mazaeus"],
+        scout: "Scythed chariots in front of his line and about fifteen elephants; Bactrian and Scythian horse beyond your right, Mazaeus’s horse beyond your left (Arrian 3.8, 3.11). His line overlaps yours at both ends.",
+        grounds: {
+          steady: "They have stood under arms all night, waiting for you.",
+          early: "A forced march: you arrive before his line is formed. Your men are tired."
+        },
+        deployTip: "Drag units anywhere in the blue zone. Javelinmen kill chariot drivers, and open ranks of foot let chariots through. Keep something back for horsemen who come round your flanks.",
+        chapter: [],
+        debrief: [
+          { kicker: "WHAT REALLY HAPPENED", title: "The chariots", body: "The chariots charged first. The Agrianians and javelinmen met them with javelins and pulled drivers down; where they reached the line, the men stepped aside and let them through.", quote: "“The men stood apart and opened their ranks”", source: "ARRIAN 3.13", after: "Most of the chariots that got through were taken behind the line." },
+          { kicker: "THE GAP", title: "Straight at the king", body: "As the Persian horse rode out to get round his right, a gap opened in their line. Alexander led the Companions through it, straight toward Darius, and Darius fled.", source: "after ARRIAN 3.14" },
+          { kicker: "WHY IT MATTERED", title: "The empire changes hands", body: "Darius escaped into the mountains with what horse he could gather. Babylon opened its gates to the victor (Arrian 3.16)." }
+        ],
+        dispatches: {
+          start: { title: "The Great King’s army", quote: "“40,000 cavalry, 1,000,000 infantry, and 200 scythe-bearing chariots”", source: "ARRIAN 3.8 · as it was reported, surely too many", note: "In the game: chariots strike once and hard. Javelins kill their drivers, open ranks of foot let them through, and beasts that panic trample both sides." },
+          contact: { title: "The chariots come on", quote: "“others they seized by the reins and pulled the drivers off”", source: "ARRIAN 3.13 · the Agrianians and javelinmen" },
+          rear: { title: "Behind their line", text: "Your men are behind the Persian line. A line this long cannot turn round quickly." },
+          romanRout: { title: "A Persian line breaks", text: "The gap runs along their line. The men beside it look over their shoulders." },
+          ourRout: { title: "Your line is giving way", text: "They are coming round you. Ride to the wavering unit and Rally to the Standard." },
+          rally: { title: "The king among them", text: "You ride into their ranks. Men who see you among them stop looking over their shoulders." },
+          danger: { title: "In the press", text: "You are in the fighting. If you fall, the army falls with you. Pull back." },
+          trampled: { title: "Runaway teams", text: "Panicked horses drag their chariots back through the ranks, their own side’s included." },
+          fled: { title: "The Great King flees", text: "His chariot turns away from the fighting. Men who see it go lose heart all along the line." }
+        }
       }
     },
     dispatches: {
@@ -3433,9 +3683,9 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         // a forced march by night: you arrive first, worn out, in the morning mist
       ]
     },
-    issus: { built: false, legend: 40, growth: 0.1, opens: ["tyre"], loseCities: ["sardis"], routes: MARCH },
+    issus: { built: true, legend: 40, growth: 0.1, opens: ["tyre"], loseCities: ["sardis"], routes: MARCH },
     tyre: { built: false, legend: 40, growth: 0.06, opens: ["gaugamela", "carthage"], loseCities: [], routes: MARCH },
-    gaugamela: { built: false, legend: 60, growth: 0.1, opens: ["persianGate", "arabia"], loseCities: ["tyre", "memphis"], routes: MARCH },
+    gaugamela: { built: true, legend: 60, growth: 0.1, opens: ["persianGate", "arabia"], loseCities: ["tyre", "memphis"], routes: MARCH },
     persianGate: { built: false, legend: 40, growth: 0.06, opens: ["jaxartes"], loseCities: ["babylon"], routes: MARCH },
     jaxartes: { built: false, legend: 40, growth: 0.06, opens: ["hydaspes"], loseCities: ["persepolis"], routes: MARCH },
     hydaspes: { built: false, legend: 60, growth: 0.08, opens: [], loseCities: ["maracanda"], routes: MARCH },
@@ -4127,6 +4377,12 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         const sb = U.find((u) => u.id === "sacredBand");
         return [["The Sacred Band broken", sb && sb.state !== "ok" ? "A" : "C"], ["Skirmishers kept alive", U.filter((u) => u.side === engine_default.P && engine_default.TYPES[u.type].ranged).every((u) => u.state !== "dead") ? "A" : "B"], flank, risk];
       }
+      case "issus":
+        return [["Darius driven from the field", ev("fled") ? "A" : "C"], flank, cost, risk];
+      case "gaugamela": {
+        const ch = U.filter((u) => u.side === engine_default.R && u.type === "chariots");
+        return [["The chariots stopped", ch.every((u) => u.state !== "ok") ? "A" : "B"], ["Darius driven from the field", ev("fled") ? "A" : "C"], flank, risk];
+      }
       case "granicus": {
         const horse = U.filter((u) => u.side === engine_default.R && engine_default.isCav(u)), broke = horse.filter((u) => u.state !== "ok").length;
         return [["The satraps’ horse broken", broke === horse.length ? "A" : broke >= horse.length / 2 ? "B" : "C"], flank, cost, risk];
@@ -4148,6 +4404,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     zama: (win) => win ? "You beat the general who had studied you." : "Watch the Roman horse: if it leaves the field, it will be back.",
     pharsalus: (win) => win ? "The horsemen broke on the cohorts, as Caesar planned." : "Hold the fourth line hidden until Pompey’s horse commits to your flank.",
     chaeronea: (win) => win ? "The phalanx held them, and the horse found the gap." : "Let the pikes hold the front; send the horse where the hoplites cannot turn.",
+    issus: (win) => win ? "The river did not stop you, and the Great King did not wait to be taken." : "Cross where there are no stockades, hold the horse by the sea, and strike at the king.",
+    gaugamela: (win) => win ? "The chariots spent themselves, and a gap opened where the Great King stood." : "Meet the chariots with javelins, keep your flanks, and wait for their line to open.",
     granicus: (win) => win ? "You got across, and the horse on the bank could not hold you." : "Find firm footing, soften the bank with arrows, and strike where the phalanx has them pinned."
   };
   function endHTML() {
@@ -4576,7 +4834,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       }
       const cannae = S.scn === "cannae";
       return `<div class="kicker">SCOUT REPORT</div>
-      <div class="serif" style="font-size:12px;line-height:1.55;margin-top:6px;color:#3B3830">${battleText().scout}${battleText().grounds ? " " + esc(battleText().grounds[S.myth && S.myth.opts.ground || "bank"]) : ""}</div>
+      <div class="serif" style="font-size:12px;line-height:1.55;margin-top:6px;color:#3B3830">${battleText().scout}${battleText().grounds ? " " + esc(battleText().grounds[S.myth && S.myth.opts.ground || Object.keys(battleText().grounds)[0]]) : ""}</div>
       ${cannae ? `<div class="kicker sec">FORMATION</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">${engine_default.PRESETS.map((k) => `<button class="sm ${S.formation === k ? "on" : ""}" data-act="formation" data-k="${k}">${esc(engine_default.FORMATIONS[k].name)}</button>`).join("")}</div>
       <button class="sm" style="width:100%;margin-top:6px" data-act="formations">Formations guide</button>` : ""}
@@ -5609,7 +5867,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   });
 
   // src/ui/main.js
-  var DISPATCH_KEYS = { contact: "contact", rear: "rear", romanRout: "romanRout", ourRout: "ourRout", rally: "rally", danger: "danger", ambush: "ambush", caught: "caught", escaped: "escaped", trampled: "trampled" };
+  var DISPATCH_KEYS = { contact: "contact", rear: "rear", romanRout: "romanRout", ourRout: "ourRout", rally: "rally", danger: "danger", ambush: "ambush", caught: "caught", escaped: "escaped", trampled: "trampled", fled: "fled" };
   function processEvents() {
     const b = S.b;
     if (!b || S.screen !== "battle") return;

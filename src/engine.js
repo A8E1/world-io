@@ -416,6 +416,93 @@ const GRANICUS_ARMIES = {
 /** @param {BattleOpts} [o] */
 function granicusSetup(o) { return mythSetup(GRANICUS_ARMIES, o); }
 
+// Issus, November 333 BC (Mythical General mode). A narrow plain between the sea (your left) and the
+// mountains (your right); Darius behind the river Pinarus, his Greek mercenaries facing your phalanx, Kardakes
+// on either side, his horse massed by the sea, light troops on a spur of the mountain behind your right
+// (Arrian 2.8). Where the bank was easy he built stockades (Arrian 2.10); the 'early' ground, after a forced
+// march, is the same river before he has built them. The course of the river and the spur are invented.
+const ISSUS_RIVER = { kind: 'stream', name: 'PINARUS', x0: -50, x1: W + 50, y0: 200, y1: 224 };
+const issusGround = (o) => ground(Object.assign({
+  id: 'issus', missiles: true, riverX: 64, routeMinX: 0,
+  hills: [{ x: 880, y: 300, rx: 120, ry: 150 }],
+  deploy: { x0: 80, x1: 770, y0: 240, y1: 406 }, sight: [240, 260], reveal: 56,
+  ai: { rear: [0, -1], holdInf: true, patience: 1e9, standFast: true, flees: 110 }, // the horse by the sea comes across; the foot waits
+  enemyBroke: 'The Great King’s army has broken',
+}, o));
+const ISSUS_T = issusGround({ areas: [{ kind: 'bank', x0: 250, x1: 640, y0: 182, y1: 200 }, ISSUS_RIVER, { kind: 'rough', x0: 800, x1: 900, y0: 150, y1: 420 }] });
+const ISSUS_ARMIES = {
+  you: [ // Arrian 2.8–9: the Thessalians moved to the sea; the Agrianians and archers face the hill on the right
+    { id: 'thessalians', role: 'horseL', type: 'thessalians', name: 'Thessalian horse', men: 1800, w: 44, d: 16 },
+    { id: 'cretans', role: 'screenL', type: 'archers', name: 'Cretan archers', men: 1000, w: 54, d: 10 },
+    { id: 'phalanxL', role: 'centreL', type: 'phalanx', name: 'Phalanx (left)', men: 6000, w: 70, d: 24 },
+    { id: 'phalanxC', role: 'centre', type: 'phalanx', name: 'Phalanx (centre)', men: 6000, w: 70, d: 24 },
+    { id: 'phalanxR', role: 'centreR', type: 'phalanx', name: 'Phalanx (right)', men: 6000, w: 70, d: 24 },
+    { id: 'hypaspists', role: 'footR', type: 'hypaspists', name: 'Hypaspists', men: 3000, w: 52, d: 20 },
+    { id: 'agrianians', role: 'flankR', type: 'javelins', name: 'Agrianians', men: 1000, w: 56, d: 10 },
+    { id: 'companions', role: 'horseR', type: 'companions', name: 'Companion cavalry', men: 1800, w: 46, d: 16 },
+    { id: 'mercs', role: 'reserve1', type: 'heavyInf', name: 'Greek mercenaries', men: 3000, w: 54, d: 20 },
+  ],
+  at: { horseL: [108, 296], screenL: [210, 252], centreL: [230, 296], centre: [360, 296], centreR: [490, 296], footR: [606, 296], flankR: [720, 276], horseR: [720, 330], screenR: [610, 252], footL: [140, 350], reserve1: [360, 360], reserve2: [560, 360] },
+  general: [520, 362],
+  enemy: [
+    { id: 'horseSea', type: 'persianHorse', name: 'Persian horse by the sea', men: 3200, x: 150, y: 146, w: 88, d: 22 },
+    { id: 'kardakesR', type: 'lineInf', name: 'Kardakes (right)', men: 7000, x: 290, y: 154, w: 86, d: 22 },
+    { id: 'mercsR', type: 'heavyInf', name: 'Greek mercenaries', men: 6000, x: 404, y: 154, w: 80, d: 24 },
+    { id: 'mercsL', type: 'heavyInf', name: 'Greek mercenaries (left)', men: 6000, x: 520, y: 154, w: 80, d: 24 },
+    { id: 'kardakesL', type: 'lineInf', name: 'Kardakes (left)', men: 6000, x: 640, y: 154, w: 86, d: 22 },
+    { id: 'horseL', type: 'persianHorse', name: 'Persian horse (left)', men: 2500, x: 760, y: 150, w: 56, d: 16 },
+    { id: 'bowmen', type: 'archers', name: 'Persian archers', men: 2000, x: 640, y: 184, w: 70, d: 10 },
+    { id: 'spur', type: 'javelins', name: 'Light troops on the spur', men: 1500, x: 856, y: 300, w: 60, d: 12, a: LEFT },
+    { id: 'darius', type: 'general', name: 'Darius', men: 1, x: 560, y: 88, w: 18, d: 18 },
+  ],
+  shift: { early: -26 },
+};
+/** @param {BattleOpts} [o] */
+function issusSetup(o) { return mythSetup(ISSUS_ARMIES, o); }
+
+// Gaugamela, October 331 BC (Mythical General mode). The Great King's whole army on a plain he had levelled
+// for his scythed chariots, his line far longer than yours: chariots in front, a few elephants, Bactrian and
+// Scythian horse on his left, Mazaeus's horse on his right (Arrian 3.8, 3.11). Open ranks let the chariots
+// through, and javelins kill the drivers (Arrian 3.13). After a forced march ('early') they are not yet formed.
+const gaugamelaGround = (o) => ground(Object.assign({
+  id: 'gaugamela', missiles: true, beasts: true, lanes: true,
+  hills: [{ x: 860, y: 400, rx: 120, ry: 60 }],
+  deploy: { x0: 170, x1: 730, y0: 246, y1: 406 }, sight: [250, 270], reveal: 60,
+  ai: { rear: [0, -1], holdInf: true, patience: 40, flees: 70 }, // the horse and chariots come on; the foot waits a little
+  enemyBroke: 'The Great King’s army has broken',
+}, o));
+const GAUGAMELA_T = gaugamelaGround({});
+const GAUGAMELA_ARMIES = {
+  you: [ // Arrian 3.11–12: Companions on the right with the king, Thessalians on the left, a second line behind
+    { id: 'thessalians', role: 'horseL', type: 'thessalians', name: 'Thessalian horse', men: 2000, w: 46, d: 16 },
+    { id: 'thracians', role: 'screenL', type: 'javelins', name: 'Thracian javelinmen', men: 1200, w: 60, d: 10 },
+    { id: 'phalanxL', role: 'centreL', type: 'phalanx', name: 'Phalanx (left)', men: 6000, w: 70, d: 24 },
+    { id: 'phalanxC', role: 'centre', type: 'phalanx', name: 'Phalanx (centre)', men: 6000, w: 70, d: 24 },
+    { id: 'phalanxR', role: 'centreR', type: 'phalanx', name: 'Phalanx (right)', men: 6000, w: 70, d: 24 },
+    { id: 'agrianians', role: 'screenR', type: 'javelins', name: 'Agrianians', men: 1200, w: 60, d: 10 },
+    { id: 'hypaspists', role: 'footR', type: 'hypaspists', name: 'Hypaspists', men: 3000, w: 52, d: 20 },
+    { id: 'companions', role: 'horseR', type: 'companions', name: 'Companion cavalry', men: 2000, w: 48, d: 16 },
+    { id: 'second', role: 'reserve1', type: 'heavyInf', name: 'Second line', men: 4000, w: 70, d: 20 },
+  ],
+  at: { horseL: [196, 300], screenL: [300, 256], centreL: [300, 300], centre: [420, 300], centreR: [540, 300], screenR: [560, 256], footR: [640, 300], horseR: [712, 304], flankR: [700, 340], footL: [220, 350], reserve1: [440, 362], reserve2: [600, 362] },
+  general: [560, 360],
+  enemy: [
+    { id: 'mazaeus', type: 'persianHorse', name: 'Mazaeus’s horse', men: 7000, x: 104, y: 150, w: 96, d: 22 },
+    { id: 'chariotsR', type: 'chariots', name: 'Scythed chariots (right)', men: 700, x: 270, y: 186, w: 64, d: 12 },
+    { id: 'chariotsC', type: 'chariots', name: 'Scythed chariots', men: 700, x: 450, y: 186, w: 64, d: 12 },
+    { id: 'chariotsL', type: 'chariots', name: 'Scythed chariots (left)', men: 700, x: 640, y: 186, w: 64, d: 12 },
+    { id: 'elephants', type: 'elephant', name: 'Elephants', men: 800, beasts: 15, x: 450, y: 148, w: 40, d: 14 },
+    { id: 'footR', type: 'lineInf', name: 'Persian foot', men: 9000, x: 300, y: 118, w: 110, d: 22 },
+    { id: 'guard', type: 'heavyInf', name: 'Royal guard and Greek mercenaries', men: 5000, x: 450, y: 112, w: 80, d: 22 },
+    { id: 'footL', type: 'lineInf', name: 'Persian foot (left)', men: 9000, x: 600, y: 118, w: 110, d: 22 },
+    { id: 'bactrians', type: 'persianHorse', name: 'Bactrian and Scythian horse', men: 7000, x: 800, y: 152, w: 96, d: 22 },
+    { id: 'darius', type: 'general', name: 'Darius', men: 1, x: 450, y: 64, w: 18, d: 18 },
+  ],
+  shift: { early: -24 },
+};
+/** @param {BattleOpts} [o] */
+function gaugamelaSetup(o) { return mythSetup(GAUGAMELA_ARMIES, o); }
+
 /** Every playable battle: its ground, its armies, and the ids of the two commanders. */
 const SCENARIOS = {
   cannae: { id: 'cannae', T: CANNAE_T, setup: cannaeSetup, player: 'hannibal', enemy: 'consul' },
@@ -425,6 +512,8 @@ const SCENARIOS = {
   pharsalus: { id: 'pharsalus', T: PHARSALUS_T, setup: pharsalusSetup, player: 'caesar', enemy: 'pompey' },
   chaeronea: { id: 'chaeronea', T: CHAERONEA_T, setup: chaeroneaSetup, player: 'you', enemy: 'chares' },
   granicus: { id: 'granicus', T: GRANICUS_T, grounds: GRANICUS_GROUNDS, setup: granicusSetup, player: 'you', enemy: 'satraps' },
+  issus: { id: 'issus', T: ISSUS_T, grounds: { early: issusGround({ areas: [ISSUS_RIVER, { kind: 'rough', x0: 800, x1: 900, y0: 150, y1: 420 }] }) }, setup: issusSetup, player: 'you', enemy: 'darius' },
+  gaugamela: { id: 'gaugamela', T: GAUGAMELA_T, grounds: { early: GAUGAMELA_T }, setup: gaugamelaSetup, player: 'you', enemy: 'darius' },
 };
 
 // Formations place your units by role, not by name, so the same presets serve any army laid out
@@ -439,7 +528,7 @@ const FORMATIONS = {
   anchored: { name: 'Anchored flank', pos: { horseL: [96, 252], footL: [176, 262], centreL: [262, 262], centre: [350, 262], centreR: [438, 262], footR: [524, 262], horseR: [640, 290], general: [350, 322], screenL: [262, 238], screenR: [438, 238], flankR: [730, 300] } },
   reserve: { name: 'Hidden reserve', pos: { horseL: [112, 262], centreL: [330, 262], centre: [430, 262], centreR: [530, 262], footL: [250, 300], footR: [800, 290], horseR: [640, 262], general: [430, 322], screenL: [330, 238], screenR: [530, 238], flankR: [700, 300] } },
   // Mythical General doctrine: the phalanx holds them in front while the horse waits to strike a flank
-  hammer: { name: 'Hammer and anvil', doctrineOnly: true, pos: { horseL: [110, 306], footL: [180, 300], centreL: [230, 272], centre: [350, 272], centreR: [470, 272], footR: [580, 272], flankR: [690, 280], horseR: [800, 306], general: [350, 344], screenL: [290, 240], screenR: [530, 240] } },
+  hammer: { name: 'Hammer and anvil', doctrineOnly: true, pos: { horseL: [110, 306], footL: [180, 300], centreL: [230, 272], centre: [350, 272], centreR: [470, 272], footR: [580, 272], flankR: [690, 280], horseR: [800, 306], general: [350, 344], screenL: [290, 240], screenR: [530, 240], reserve1: [200, 356], reserve2: [520, 356] } },
 };
 /** The presets History mode offers (Cannae's deployment and the formations guide). */
 const PRESETS = Object.keys(FORMATIONS).filter((k) => !FORMATIONS[k].doctrineOnly);
@@ -1071,6 +1160,7 @@ function trample(b, U, dmg, mor, dt) {
 // direction behind its own lines, `march` keeps a column on the road until it is attacked,
 // `holdInf` keeps the infantry standing to receive a charge, `holdCav` the horsemen too; with
 // `standFast` they keep their ground even when the enemy comes close, and fight where they stand.
+// `flees`: the commander leaves the field when enemies come this close, and his army loses heart.
 function enemyAI(b) {
   const A = CUR.ai, U = b.units;
   const foes = U.filter((u) => u.side === P && fighting(u) && u.type !== 'general' && !concealed(b, u));
@@ -1085,6 +1175,11 @@ function enemyAI(b) {
     if (u.side !== R || u.state !== 'ok') continue;
     if (u.type === 'general') {
       if (!mine.length) continue;
+      if (A.flees && foes.some((f) => dist(f, u) < A.flees)) { // a king who will not be taken: he leaves the field, and his army knows it
+        u.state = 'dead'; say(b, `${u.name} flees the field!`, 'good', 'fled');
+        for (const f of U) if (f.side === R && fighting(f)) f.morale -= 30;
+        continue;
+      }
       let cx = 0, cy = 0; for (const l of mine) { cx += l.x; cy += l.y; } cx /= mine.length; cy /= mine.length;
       const danger = foes.find((f) => dist(f, u) < 120);
       u.order = danger ? { type: 'move', x: u.x + (u.x - danger.x), y: u.y + (u.y - danger.y) }

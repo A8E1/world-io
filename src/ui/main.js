@@ -18,7 +18,7 @@ import { loadProgress, markFought } from './library.js';
 import { loadLife, battleOver } from './myth.js';
 import './actions.js';
 
-const DISPATCH_KEYS = { contact: 'contact', rear: 'rear', romanRout: 'romanRout', ourRout: 'ourRout', rally: 'rally', danger: 'danger', ambush: 'ambush', caught: 'caught', escaped: 'escaped', trampled: 'trampled' };
+const DISPATCH_KEYS = { contact: 'contact', rear: 'rear', romanRout: 'romanRout', ourRout: 'ourRout', rally: 'rally', danger: 'danger', ambush: 'ambush', caught: 'caught', escaped: 'escaped', trampled: 'trampled', fled: 'fled' };
 function processEvents() {
   const b = S.b; if (!b || S.screen !== 'battle') return;
   while (S.evIdx < b.events.length) {

@@ -290,6 +290,73 @@ export const CONTENT = {
         ambush: { title: 'Out of the mist', text: 'They crossed unseen. The satraps’ horse finds them on the bank before it knows where they came from.' },
       },
     },
+
+    // Darius on the Pinarus: Arrian 2.7–12 (Mythical General mode)
+    issus: {
+      teaser: 'The Great King has come down to the coast behind you, and waits across a little river.', title: 'Issus', short: 'ISSUS · 333 BC', year: '333 BC', date: 'November 333 BC', you: 'the king of Macedon', against: 'Darius',
+      sides: { carthage: 'Macedon', rome: 'Persia' }, palette: { rome: 'senate' }, mythical: true, go: 'Across the Pinarus',
+      setting: 'A narrow plain between the sea and the mountains, the river Pinarus between the armies, and the Great King in the middle of his line.',
+      inHistory: { text: 'Darius marched round behind Alexander and came down to the coast; Alexander turned back to meet him on the narrow plain.', source: 'ARRIAN 2.7–8' },
+      stakes: { win: 'Phoenicia lies open', lose: 'wounded, a year lost from your life' },
+      chips: [['The sea on your left', 'cool'], ['Stockades on the bank', 'warm'], ['Troops on the hill behind you', 'earth']],
+      unscoutedInLife: ['horseSea', 'spur'],
+      scout: 'Darius has set Greek mercenaries opposite your phalanx, Kardakes on either side, and massed his horse by the sea (Arrian 2.8). Light troops hold a spur of the mountain behind your right.',
+      grounds: {
+        steady: 'Where the bank is easy to climb, he has built stockades. The river can be waded anywhere else.',
+        early: 'A forced march: you are here before the stockades are built and before his line is formed. Your men are tired.',
+      },
+      deployTip: 'Drag units anywhere in the blue zone. The stockaded bank is bad footing; the open river is not. Watch the hill behind your right.',
+      chapter: [],
+      debrief: [
+        { kicker: 'WHAT REALLY HAPPENED', title: 'Into the river at a run', body: 'Alexander led the right wing across the Pinarus at a run and broke the Persian left. In the centre the phalanx lost its line climbing the bank, and Darius’s Greek mercenaries drove into the gaps.', quote: '“attacked the Macedonians at the point where they saw their phalanx especially disordered”', source: 'ARRIAN 2.10', after: 'Then the victorious right wing turned in on the mercenaries’ flank.' },
+        { kicker: 'THE GREAT KING', title: 'Darius flees', body: 'When his left gave way, Darius turned his chariot and fled, leaving his mother, his wife and his children in the camp. Alexander treated them as royalty.', source: 'after ARRIAN 2.11–12' },
+        { kicker: 'WHY IT MATTERED', title: 'The coast lies open', body: 'With the Great King’s army gone, the road south along the Phoenician coast lay open, and Darius wrote to offer terms (Arrian 2.14).' },
+      ],
+      dispatches: {
+        start: { title: 'The stockades', quote: '“where it seemed more easy to ascend, he extended a stockade along it”', source: 'ARRIAN 2.10 · Darius on the bank of the Pinarus', note: 'In the game: the stockaded bank is bad footing, and pikes lose their hedge on it. Darius commands from behind his centre.' },
+        contact: { title: 'Into the river', quote: '“advanced first into the river with a run”', source: 'ARRIAN 2.10 · Alexander and the right wing' },
+        rear: { title: 'Behind their line', text: 'Your men are behind the Persian line. Men packed deep by nations cannot turn to meet them.' },
+        romanRout: { title: 'A Persian line breaks', text: 'The Kardakes give way, and the crowd behind them cannot stop them running.' },
+        ourRout: { title: 'Your line is giving way', text: 'Your men are breaking at the river. Ride to them, select the wavering unit and Rally to the Standard.' },
+        rally: { title: 'The king among them', text: 'You ride into the water beside them. They see you, and they hold.' },
+        danger: { title: 'In the press', text: 'You are in the fighting. If you fall, the army falls with you. Pull back.' },
+        fled: { title: 'The Great King flees', text: 'His chariot turns away from the fighting. Men who see it go lose heart all along the line.' },
+      },
+    },
+
+    // Darius's last army: Arrian 3.8–15 (Mythical General mode)
+    gaugamela: {
+      teaser: 'The Great King’s whole army, on a plain he has levelled for his chariots.', title: 'Gaugamela', short: 'GAUGAMELA · 331 BC', year: '331 BC', date: 'October 331 BC', you: 'the king of Macedon', against: 'Darius',
+      sides: { carthage: 'Macedon', rome: 'Persia' }, palette: { rome: 'senate' }, mythical: true, go: 'Onto the plain',
+      setting: 'Open ground as far as the eye can see, levelled for chariots, and a Persian line far longer than yours.',
+      inHistory: { text: 'Parmenio urged an attack by night. Alexander answered that he would not steal a victory.', source: 'ARRIAN 3.10' },
+      stakes: { win: 'Babylon is yours', lose: 'wounded, a year lost from your life' },
+      chips: [['Outflanked at both ends', 'warm'], ['Scythed chariots', 'warm'], ['Ground levelled flat', 'earth']],
+      unscoutedInLife: ['bactrians', 'mazaeus'],
+      scout: 'Scythed chariots in front of his line and about fifteen elephants; Bactrian and Scythian horse beyond your right, Mazaeus’s horse beyond your left (Arrian 3.8, 3.11). His line overlaps yours at both ends.',
+      grounds: {
+        steady: 'They have stood under arms all night, waiting for you.',
+        early: 'A forced march: you arrive before his line is formed. Your men are tired.',
+      },
+      deployTip: 'Drag units anywhere in the blue zone. Javelinmen kill chariot drivers, and open ranks of foot let chariots through. Keep something back for horsemen who come round your flanks.',
+      chapter: [],
+      debrief: [
+        { kicker: 'WHAT REALLY HAPPENED', title: 'The chariots', body: 'The chariots charged first. The Agrianians and javelinmen met them with javelins and pulled drivers down; where they reached the line, the men stepped aside and let them through.', quote: '“The men stood apart and opened their ranks”', source: 'ARRIAN 3.13', after: 'Most of the chariots that got through were taken behind the line.' },
+        { kicker: 'THE GAP', title: 'Straight at the king', body: 'As the Persian horse rode out to get round his right, a gap opened in their line. Alexander led the Companions through it, straight toward Darius, and Darius fled.', source: 'after ARRIAN 3.14' },
+        { kicker: 'WHY IT MATTERED', title: 'The empire changes hands', body: 'Darius escaped into the mountains with what horse he could gather. Babylon opened its gates to the victor (Arrian 3.16).' },
+      ],
+      dispatches: {
+        start: { title: 'The Great King’s army', quote: '“40,000 cavalry, 1,000,000 infantry, and 200 scythe-bearing chariots”', source: 'ARRIAN 3.8 · as it was reported, surely too many', note: 'In the game: chariots strike once and hard. Javelins kill their drivers, open ranks of foot let them through, and beasts that panic trample both sides.' },
+        contact: { title: 'The chariots come on', quote: '“others they seized by the reins and pulled the drivers off”', source: 'ARRIAN 3.13 · the Agrianians and javelinmen' },
+        rear: { title: 'Behind their line', text: 'Your men are behind the Persian line. A line this long cannot turn round quickly.' },
+        romanRout: { title: 'A Persian line breaks', text: 'The gap runs along their line. The men beside it look over their shoulders.' },
+        ourRout: { title: 'Your line is giving way', text: 'They are coming round you. Ride to the wavering unit and Rally to the Standard.' },
+        rally: { title: 'The king among them', text: 'You ride into their ranks. Men who see you among them stop looking over their shoulders.' },
+        danger: { title: 'In the press', text: 'You are in the fighting. If you fall, the army falls with you. Pull back.' },
+        trampled: { title: 'Runaway teams', text: 'Panicked horses drag their chariots back through the ranks, their own side’s included.' },
+        fled: { title: 'The Great King flees', text: 'His chariot turns away from the fighting. Men who see it go lose heart all along the line.' },
+      },
+    },
   },
 
   dispatches: {

@@ -119,6 +119,37 @@ export const plans = {
     for (const id of ['hypaspists', 'lancers']) { const u = mine(id); if (idle(u) && (s.pinned || foes(b).some((e) => E.dist(e, u) < 80))) charge(b, id, nearest(b, u)); }
     if (b.t > 120) for (const u of b.units) if (u.side === E.P && u.type !== 'general' && idle(u) && !(E.TYPES[u.type].ranged && u.ammo > 0)) charge(b, u.id, nearest(b, u));
   },
+  /** Issus: archers and Agrianians keep the spur and the river busy; the phalanx wades in; the Thessalians and
+   *  the mercenaries hold the horse by the sea; the Companions break the Persian left, then ride for Darius. */
+  issus: (b, o) => {
+    const s = b._s || (b._s = {}), mine = (id) => f(b, id), horse = (u) => E.isCav(u);
+    for (const id of ['cretans', 'agrianians']) { const u = mine(id); if (idle(u) && u.ammo > 0) { const t = id === 'agrianians' && ok(f(b, 'spur')) ? f(b, 'spur') : nearest(b, u); if (t) charge(b, id, t); } }
+    if (b.t > 6) for (const id of ['phalanxL', 'phalanxC', 'phalanxR']) { const u = mine(id); if (idle(u)) charge(b, id, nearest(b, u, E.isInf) || nearest(b, u)); }
+    for (const id of ['thessalians', 'mercs']) { const u = mine(id); if (idle(u)) { const t = nearest(b, u, horse); if (t && E.dist(t, u) < 150) charge(b, id, t); } }
+    const pr = mine('phalanxR'), c = mine('companions');
+    if (!s.pinned && ok(pr) && pr.engagedTime > 0) s.pinned = b.t;
+    if (s.pinned && b.t >= s.pinned + (o.hammer || 0) && idle(c)) {
+      const d = f(b, 'darius'), kl = f(b, 'kardakesL');
+      charge(b, 'companions', ok(kl) ? kl : d && d.state !== 'dead' ? d : nearest(b, c));
+    }
+    const h = mine('hypaspists'); if (idle(h) && s.pinned) charge(b, 'hypaspists', ok(f(b, 'kardakesL')) ? f(b, 'kardakesL') : nearest(b, h));
+    if (b.t > 120) for (const u of b.units) if (u.side === E.P && u.type !== 'general' && idle(u) && !(E.TYPES[u.type].ranged && u.ammo > 0)) charge(b, u.id, nearest(b, u));
+  },
+  /** Gaugamela: javelins meet the chariots; the line waits for them to spend themselves, then goes in; the
+   *  Thessalians hold the left; the Companions ride out to the right and turn in where the line has thinned.
+   *  `wait`: seconds the line waits for the chariots before it goes in. */
+  gaugamela: (b, o) => {
+    const s = b._s || (b._s = {}), mine = (id) => f(b, id), beast = (u) => E.TYPES[u.type].cls === 'beast';
+    for (const id of ['thracians', 'agrianians']) { const u = mine(id); if (idle(u) && u.ammo > 0) { const t = nearest(b, u, beast) || nearest(b, u); if (t) charge(b, id, t); } }
+    const chariots = foes(b).filter(beast);
+    if (!s.go && (b.t > (o.wait || 45) || !chariots.length)) s.go = b.t;
+    if (s.go) for (const id of ['phalanxL', 'phalanxC', 'phalanxR', 'hypaspists']) { const u = mine(id); if (idle(u)) charge(b, id, nearest(b, u, (e) => !beast(e)) || nearest(b, u)); }
+    for (const id of ['thessalians', 'second']) { const u = mine(id); if (idle(u)) { const t = nearest(b, u); if (t && E.dist(t, u) < 120) charge(b, id, t); } }
+    const c = mine('companions');
+    if (!s.ride && ok(c) && b.t > 8) { s.ride = 1; E.issueOrder(b, 'companions', { type: 'move', x: 800, y: 286 }); }
+    if (s.ride && s.go && idle(c)) { const d = f(b, 'darius'); charge(b, 'companions', d && d.state !== 'dead' && E.dist(d, c) < 260 ? d : nearest(b, c, E.isInf) || nearest(b, c)); }
+    if (b.t > 150) for (const u of b.units) if (u.side === E.P && u.type !== 'general' && idle(u) && !(E.TYPES[u.type].ranged && u.ammo > 0)) charge(b, u.id, nearest(b, u));
+  },
   /** The Granicus with missiles only. */
   granicusShootOnly: (b) => {
     for (const id of ['archers', 'thracians']) { const u = f(b, id); if (idle(u) && u.ammo > 0) { const t = nearest(b, u); if (t) charge(b, id, t); } }

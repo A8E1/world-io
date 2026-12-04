@@ -140,9 +140,9 @@ export const scenarios = {
   },
 
   'every-battle-plays': {
-    about: 'Trebia, Trasimene, Zama and Pharsalus each deploy, fight, draw both armies and replay exactly.',
+    about: 'Trebia, Trasimene, Zama, Pharsalus and the Mythical battles each deploy, fight, draw both armies and replay exactly.',
     async run(g) {
-      for (const id of ['trebia', 'trasimene', 'zama', 'pharsalus']) {
+      for (const id of ['trebia', 'trasimene', 'zama', 'pharsalus', 'issus', 'gaugamela']) {
         await g.call('deployBattle', id);
         let s = await g.state();
         expect(s.screen === 'deploy' && s.scenario === id, `${id} deploys`);
