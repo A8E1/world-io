@@ -128,12 +128,13 @@ const TERRAIN = {
   gate: { label: 'Gate', speed: 0.5, noCharge: true, footing: 0.75 }, // the one way through a wall
   mountain: { label: 'Mountainside', blocks: true }, // no way across for formed troops, but by a path
   path: { label: 'Mountain path', speed: 0.55, tire: 0.25, noCharge: true }, // a shepherd's way round
+  clay: { label: 'Wet clay', slows: { chariots: 0.25 } }, // after rain: chariots bog down in it (Arrian 5.15)
 };
 // a volley: casualties per man shooting, and how hard it shakes the men it lands on
 const K_SHOT = 0.0055, K_SHOCK = 700;
 /** The kind of ground a unit stands in (an `areas` entry), or null. @param {Unit} u @param {any} [T] @returns {string | null} */
 function areaAt(u, T) { for (const A of (T || CUR).areas) if (u.x >= A.x0 && u.x <= A.x1 && u.y >= A.y0 && u.y <= A.y1) return A.kind; return null; }
-function groundSpeed(u) { const k = areaAt(u); return k && TERRAIN[k].speed ? TERRAIN[k].speed : 1; }
+function groundSpeed(u) { const k = areaAt(u); if (!k) return 1; const T = TERRAIN[k]; return (T.speed || 1) * ((T.slows && T.slows[u.type]) || 1); }
 const K_CAS = 0.0011, K_MOR = 1.0, ROUT_AT = 12, RALLY_AT = 45;
 const RALLY_COOLDOWN = 90 * 30, RALLY_BOOST = 10 * 30;
 
@@ -554,6 +555,51 @@ const JAXARTES_ARMIES = {
 /** @param {BattleOpts} [o] */
 function jaxartesSetup(o) { return mythSetup(JAXARTES_ARMIES, o); }
 
+// The Hydaspes, 326 BC (Mythical General mode). You have crossed upstream by night and come down the
+// bank to King Porus, who has drawn up his elephants a plethrum apart in front of his foot, with horse and
+// chariots on both wings (Arrian 5.15); the rain has turned the plain to clay, and the chariots bog down in it.
+// The river guards your left. After a forced march ('early') you catch him before his line is formed.
+const hydaspesGround = (o) => ground(Object.assign({
+  id: 'hydaspes', riverX: RIVER_X, routeMinX: 0, missiles: true, beasts: true, areas: [{ kind: 'clay', x0: 54, x1: W + 50, y0: 120, y1: 330 }],
+  deploy: { x0: 80, x1: 860, y0: 282, y1: 404 }, sight: [250, 270], reveal: 60, // out of the elephants' reach
+  ai: { rear: [0, -1], holdInf: true, holdCav: true, holdBeasts: true, patience: 90 },
+  breaks: 0.35, // hemmed in by horsemen on every side, the Indians fled through the gaps between them (Arrian 5.17)
+  enemyBroke: 'Porus’s army has broken',
+}, o));
+const HYDASPES_T = hydaspesGround({});
+const HYDASPES_ARMIES = {
+  you: [ // Arrian 5.12–16: the Dahae horse archers, the Companions, Coenus's horse, the hypaspists, two brigades, light troops
+    { id: 'coenus', role: 'horseL', type: 'companions', name: 'Coenus’s horse', men: 1200, w: 40, d: 16 },
+    { id: 'agrianians', role: 'screenL', type: 'javelins', name: 'Agrianians', men: 1000, w: 50, d: 10 },
+    { id: 'phalanxL', role: 'centreL', type: 'phalanx', name: 'Phalanx (left)', men: 2500, w: 56, d: 20 },
+    { id: 'hypaspists', role: 'centre', type: 'hypaspists', name: 'Hypaspists', men: 2500, w: 52, d: 20 },
+    { id: 'phalanxR', role: 'centreR', type: 'phalanx', name: 'Phalanx (right)', men: 2500, w: 56, d: 20 },
+    { id: 'archers', role: 'screenR', type: 'archers', name: 'Archers', men: 1000, w: 46, d: 10 },
+    { id: 'dahae', role: 'flankR', type: 'horseArchers', name: 'Dahae horse archers', men: 1000, w: 40, d: 14 },
+    { id: 'companions', role: 'horseR', type: 'companions', name: 'Companion cavalry', men: 1800, w: 46, d: 16 },
+  ],
+  at: { horseL: [140, 330], screenL: [300, 290], centreL: [330, 320], centre: [450, 320], centreR: [570, 320], screenR: [600, 290], footR: [650, 334], flankR: [700, 300], horseR: [790, 330], footL: [220, 350], reserve1: [400, 370], reserve2: [520, 370] },
+  general: [450, 380],
+  enemy: [
+    { id: 'horseL', type: 'heavyCav', name: 'Indian horse (left)', men: 1600, x: 770, y: 150, w: 50, d: 16 },
+    { id: 'chariotsL', type: 'chariots', name: 'Chariots (left)', men: 600, x: 770, y: 196, w: 50, d: 14 },
+    { id: 'eleA', type: 'elephant', name: 'Elephants', men: 600, beasts: 8, x: 620, y: 196, w: 40, d: 14 },
+    { id: 'eleB', type: 'elephant', name: 'Elephants', men: 600, beasts: 8, x: 500, y: 196, w: 40, d: 14 },
+    { id: 'eleC', type: 'elephant', name: 'Elephants', men: 600, beasts: 8, x: 380, y: 196, w: 40, d: 14 },
+    { id: 'eleD', type: 'elephant', name: 'Elephants', men: 600, beasts: 8, x: 260, y: 196, w: 40, d: 14 },
+    { id: 'footA', type: 'lineInf', name: 'Indian foot', men: 3500, x: 620, y: 150, w: 100, d: 20 },
+    { id: 'footB', type: 'lineInf', name: 'Indian foot', men: 3500, x: 500, y: 150, w: 100, d: 20 },
+    { id: 'footC', type: 'lineInf', name: 'Indian foot', men: 3500, x: 380, y: 150, w: 100, d: 20 },
+    { id: 'footD', type: 'lineInf', name: 'Indian foot', men: 3500, x: 260, y: 150, w: 100, d: 20 },
+    { id: 'chariotsR', type: 'chariots', name: 'Chariots (right)', men: 600, x: 130, y: 196, w: 50, d: 14 },
+    { id: 'horseR', type: 'heavyCav', name: 'Indian horse (right)', men: 1600, x: 130, y: 150, w: 50, d: 16 },
+    { id: 'porus', type: 'general', name: 'King Porus', men: 1, x: 450, y: 100, w: 18, d: 18 },
+  ],
+  shift: { early: -30 },
+};
+/** @param {BattleOpts} [o] */
+function hydaspesSetup(o) { return mythSetup(HYDASPES_ARMIES, o); }
+
 // Tyre, summer 332 BC (Mythical General mode). After seven months (Diodorus) the wall of the island city is breached; the
 // Tyrians hold the gap and line the rampart with slingers (Arrian 2.23–24 tells the assault from the ships; here
 // you go in by land, across the mole). After a forced march ('early') the engines have opened a second breach.
@@ -643,6 +689,7 @@ const SCENARIOS = {
   granicus: { id: 'granicus', T: GRANICUS_T, grounds: GRANICUS_GROUNDS, setup: granicusSetup, player: 'you', enemy: 'satraps' },
   issus: { id: 'issus', T: ISSUS_T, grounds: { early: issusGround({ areas: [ISSUS_RIVER, { kind: 'rough', x0: 800, x1: 900, y0: 150, y1: 420 }] }) }, setup: issusSetup, player: 'you', enemy: 'darius' },
   gaugamela: { id: 'gaugamela', T: GAUGAMELA_T, grounds: { early: GAUGAMELA_T }, setup: gaugamelaSetup, player: 'you', enemy: 'darius' },
+  hydaspes: { id: 'hydaspes', T: HYDASPES_T, grounds: { early: HYDASPES_T }, setup: hydaspesSetup, player: 'you', enemy: 'porus' },
   jaxartes: { id: 'jaxartes', T: JAXARTES_T, grounds: { early: JAXARTES_T }, setup: jaxartesSetup, player: 'you', enemy: 'satraces' },
   tyre: { id: 'tyre', T: TYRE_T, grounds: { early: tyreGround({ areas: [TYRE_BREACH, { kind: 'breach', x0: 640, x1: 704, y0: 146, y1: 192 }, TYRE_WALL] }) }, setup: tyreSetup, player: 'you', enemy: 'azemilcus' },
   persianGate: { id: 'persianGate', T: GATE_T, grounds: { early: gateGround({ areas: [...PASS_PATH, { kind: 'wall', x0: 300, x1: 370, y0: 150, y1: 190 }, { kind: 'wall', x0: 530, x1: 600, y0: 150, y1: 190 }, ...PASS_MOUNTAINS] }) }, setup: gateSetup, player: 'you', enemy: 'ariobarzanes' },
@@ -1317,8 +1364,8 @@ function trample(b, U, dmg, mor, dt) {
 // The enemy commander for every battle but Cannae (Cannae keeps romanAI, unchanged, so its
 // committed replays stay exact). Its habits come from the battle's ground: `rear` is the
 // direction behind its own lines, `march` keeps a column on the road until it is attacked,
-// `holdInf` keeps the infantry standing to receive a charge, `holdCav` the horsemen too; with
-// `standFast` they keep their ground even when the enemy comes close, and fight where they stand.
+// `holdInf` keeps the infantry standing to receive a charge, `holdCav` the horsemen too, `holdBeasts` elephants and
+// chariots; with `standFast` they keep their ground even when the enemy comes close, and fight where they stand.
 // `flees`: the commander leaves the field when enemies come this close, and his army loses heart.
 // `wary`: missile troops shoot only at men the enemy's own missile troops do not cover. `refill`: empty-handed, they
 // fill their quivers again at their commander's side (the steppe peoples' spare horses and arrows).
@@ -1365,7 +1412,7 @@ function enemyAI(b) {
     const near = foes.filter((f) => dist(u, f) < 75);
     // caught in a trap, men with no enemy close by try to get out the way they came
     if (A.escapeW && !foes.some((f) => dist(u, f) < 140)) { u.order = { type: 'move', x: A.escapeW.x, y: A.escapeW.y }; continue; }
-    if ((A.holdInf && isInf(u) || A.holdCav && isCav(u)) && (b.t < A.patience || b.stats.firstContact !== null) && (A.standFast || !near.length)) { if (u.order && u.order.type === 'charge') u.order = null; continue; }
+    if ((A.holdInf && isInf(u) || A.holdCav && isCav(u) || A.holdBeasts && TYPES[u.type].cls === 'beast') && (b.t < A.patience || b.stats.firstContact !== null) && (A.standFast || !near.length)) { if (u.order && u.order.type === 'charge') u.order = null; continue; }
     let best = null, bs = 1e9;
     for (const f of foes) {
       let s = dist(u, f);

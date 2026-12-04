@@ -44,6 +44,7 @@ export const Render = (function () {
       granicus: { base: '#E2DAB4', patches: ['rgba(196,206,150,0.7)', 'rgba(222,212,168,0.7)'], grass: 'rgba(96,110,62,0.5)', trees: '#7F9468' },
       issus: { base: '#E3D9B2', patches: ['rgba(200,204,150,0.7)', 'rgba(226,210,164,0.7)'], grass: 'rgba(100,112,66,0.5)', trees: '#7E9266' },
       gaugamela: { base: '#E8D9AE', patches: ['rgba(222,200,150,0.7)', 'rgba(214,204,160,0.5)'], grass: 'rgba(130,120,74,0.4)', trees: '#A09A6A' },
+      hydaspes: { base: '#DED6B4', patches: ['rgba(196,190,150,0.7)', 'rgba(186,176,140,0.6)'], grass: 'rgba(96,110,62,0.5)', trees: '#7D9266' },
       jaxartes: { base: '#E7DDB6', patches: ['rgba(214,206,150,0.6)', 'rgba(226,214,170,0.6)'], grass: 'rgba(120,118,70,0.5)', trees: '#94A070' },
       tyre: { base: '#E6DABA', patches: ['rgba(214,200,160,0.7)', 'rgba(200,204,170,0.5)'], grass: 'rgba(110,112,80,0.35)', trees: '#8A9670' },
       persianGate: { base: '#DCD6C2', patches: ['rgba(196,196,176,0.7)', 'rgba(214,206,180,0.6)'], grass: 'rgba(100,104,84,0.4)', trees: '#6F7F62', snow: true },
@@ -221,6 +222,13 @@ export const Render = (function () {
       label('G U L F   O F   I S S U S', 22, 330, '#3D5A6C', -1.5708);
       label('A M A N U S', 846, 412, '#6E5634', 0);
       trees(760, 60, 5, 12); trees(860, 120, 6, 14);
+    }
+    if (id === 'hydaspes') {
+      // the river on your left; the plain turned to clay by the rain: dark wet patches and puddles (where is invented)
+      edgeRiver('H Y D A S P E S');
+      for (let i = 0; i < 14; i++) patch(90 + rnd() * 780, 130 + rnd() * 190, 40 + rnd() * 50, 14 + rnd() * 16, 'rgba(150,132,96,0.35)');
+      g.fillStyle = 'rgba(176,200,208,0.55)'; for (let i = 0; i < 18; i++) { g.beginPath(); g.ellipse(90 + rnd() * 780, 130 + rnd() * 190, 4 + rnd() * 7, 1.5 + rnd() * 2, 0, 0, 6.3); g.fill(); }
+      trees(840, 40, 4, 12); trees(120, 400, 3, 10);
     }
     if (id === 'jaxartes') {
       // the river behind you and the open steppe beyond, its far edge a skyline the Scythians ride over

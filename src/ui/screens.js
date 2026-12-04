@@ -63,6 +63,7 @@ function gradeRows(b) {
     case 'chaeronea': { const sb = U.find((u) => u.id === 'sacredBand'); return [['The Sacred Band broken', sb && sb.state !== 'ok' ? 'A' : 'C'], ['Skirmishers kept alive', U.filter((u) => u.side === E.P && E.TYPES[u.type].ranged).every((u) => u.state !== 'dead') ? 'A' : 'B'], flank, risk]; }
     case 'issus': return [['Darius driven from the field', ev('fled') ? 'A' : 'C'], flank, cost, risk];
     case 'gaugamela': { const ch = U.filter((u) => u.side === E.R && u.type === 'chariots'); return [['The chariots stopped', ch.every((u) => u.state !== 'ok') ? 'A' : 'B'], ['Darius driven from the field', ev('fled') ? 'A' : 'C'], flank, risk]; }
+    case 'hydaspes': { const ele = U.filter((u) => u.side === E.R && u.type === 'elephant'); return [['Kept your horse away from the elephants', ev('trampled') ? 'C' : U.some((u) => u.side === E.P && E.isCav(u) && u.state === 'dead') ? 'B' : 'A'], ['The elephants turned', ele.filter((u) => u.state !== 'ok').length >= ele.length / 2 ? 'A' : 'C'], flank, risk]; }
     case 'jaxartes': { const ha = U.filter((u) => u.side === E.R && u.type === 'horseArchers'), caught = ha.filter((u) => u.state !== 'ok').length; return [['Horse archers caught', caught >= 3 ? 'A' : caught ? 'B' : 'C'], cost, risk]; }
     case 'tyre': { const sl = U.filter((u) => u.side === E.R && E.TYPES[u.type].ranged), quiet = sl.filter((u) => u.state !== 'ok' || u.ammo <= 0).length; return [['The rampart cleared', quiet === sl.length ? 'A' : quiet ? 'B' : 'C'], flank, cost, risk]; }
     case 'persianGate': return [['Came down behind the wall', U.some((u) => u.side === E.R && u.rearHits > 0) ? 'A' : 'C'], ['Ariobarzanes driven from the field', ev('fled') ? 'A' : 'C'], cost, risk];
@@ -83,6 +84,7 @@ const VERDICT = {
   chaeronea: (win) => win ? 'The phalanx held them, and the horse found the gap.' : 'Let the pikes hold the front; send the horse where the hoplites cannot turn.',
   issus: (win) => win ? 'The river did not stop you, and the Great King did not wait to be taken.' : 'Cross where there are no stockades, hold the horse by the sea, and strike at the king.',
   gaugamela: (win) => win ? 'The chariots spent themselves, and a gap opened where the Great King stood.' : 'Meet the chariots with javelins, keep your flanks, and wait for their line to open.',
+  hydaspes: (win) => win ? 'You went round the elephants, and they turned on their own side.' : 'Do not charge the elephants with horses. Beat the Indian horse on a wing, and let javelins madden the beasts.',
   jaxartes: (win) => win ? 'Your archers held them, and your horsemen caught them.' : 'Horsemen alone cannot catch them. Keep the archers with the horse, and charge whatever their volleys check.',
   tyre: (win) => win ? 'The rampart was cleared, and your best men went in first.' : 'Clear the rampart with missiles, send your best men into the breach, and feed the rest in behind them.',
   persianGate: (win) => win ? 'They were watching the wall when you came down behind it.' : 'The wall will not fall from the front alone. Find another way, and strike from both sides at once.',

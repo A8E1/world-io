@@ -358,6 +358,39 @@ export const CONTENT = {
       },
     },
 
+    // King Porus on the Hydaspes: Arrian 5.9–19 (Mythical General mode)
+    hydaspes: {
+      teaser: 'King Porus, his elephants, and a river between you.', title: 'The Hydaspes', short: 'HYDASPES · 326 BC', year: '326 BC', date: 'Spring 326 BC', you: 'the king of Macedon', against: 'Porus',
+      sides: { carthage: 'Macedon', rome: 'India' }, palette: { rome: 'senate' }, mythical: true, go: 'Against Porus',
+      setting: 'A plain by the river, turned to clay by the rain. King Porus has his elephants out in front of his foot, with horse and chariots on both wings.',
+      inHistory: { text: 'Porus held the far bank with his elephants. Night after night Alexander raised a clamour along the river, until Porus no longer marched to meet it; then he slipped across upstream.', source: 'ARRIAN 5.10–13' },
+      stakes: { win: 'Taxila and the Indus are yours', lose: 'wounded, a year lost from your life' },
+      chips: [['Elephants in front', 'warm'], ['Wet clay', 'earth'], ['The river on your left', 'cool']],
+      unscoutedInLife: ['horseR', 'chariotsR'],
+      scout: 'Elephants in front, each a plethrum from the next, and the foot in a second line behind them; horse on both wings with chariots before them (Arrian 5.15). The plain is clay after the rain.',
+      grounds: {
+        steady: 'Porus has drawn up his whole army to meet you.',
+        early: 'A forced march: you catch him before his line is formed. Your men are tired.',
+      },
+      deployTip: 'Horses fear elephants: keep your cavalry away from them. Javelins and arrows bring the beasts down or drive them mad, and a panicked elephant tramples both sides. Chariots bog down in the clay.',
+      chapter: [],
+      debrief: [
+        { kicker: 'WHAT REALLY HAPPENED', title: 'Not at the elephants', body: 'Alexander would not attack the centre, where the elephants stood. He sent his horse archers and the Companions against the Indian horse on the left, and Coenus round the other wing to come up behind it.', quote: '“driven to the elephants, as to a friendly wall, for refuge”', source: 'ARRIAN 5.17 · the Indian horse', after: 'Javelins killed most of the drivers, and the beasts, hemmed in, hurt their own side as much as the enemy.' },
+        { kicker: 'THE KING', title: 'Porus', body: 'Porus did not set his men an example of flight, as Darius had. He fought on while any body of Indians held together, and only turned his elephant away when he was wounded in the right shoulder. Asked how he wished to be treated, he answered:', quote: '“Treat me, Alexander, in a kingly way!”', source: 'ARRIAN 5.18–19' },
+        { kicker: 'WHY IT MATTERED', title: 'The edge of the march', body: 'Alexander gave Porus back his kingdom and more. His army went on as far as the Hyphasis, and there refused to go further (Arrian 5.19, 5.25–29).' },
+      ],
+      dispatches: {
+        start: { title: 'A wall of elephants', quote: '“each animal being not less than a plethrum apart”', source: 'ARRIAN 5.15 · Porus’s line', note: 'In the game: horses fear elephants. Javelins and arrows drive the beasts mad, and a panicked elephant tramples both sides. Chariots bog down in the wet clay.' },
+        contact: { title: 'The drivers', quote: '“Most of the keepers of the elephants had been killed by the javelins”', source: 'ARRIAN 5.17' },
+        rear: { title: 'Behind their line', text: 'Your horsemen are behind the Indian line. Men in a second line, behind their own elephants, cannot turn.' },
+        romanRout: { title: 'The Indian line gives way', text: 'Men caught between your horse and their own beasts begin to run.' },
+        ourRout: { title: 'Your men are giving way', text: 'The beasts are among them. Ride to the wavering unit and Rally to the Standard.' },
+        rally: { title: 'The king among them', text: 'You ride into their ranks among the elephants. They see you, and they hold.' },
+        danger: { title: 'In the press', text: 'You are in the fighting. If you fall, the army falls with you. Pull back.' },
+        trampled: { title: 'Panicked beasts', text: 'Wounded elephants turn and trample whatever is near them, their own side included.' },
+      },
+    },
+
     // The Scythians on the Jaxartes: Arrian 4.4 (Mythical General mode; the lancers are invented)
     jaxartes: {
       teaser: 'Scythian horsemen on the far bank, at the edge of the empire.', title: 'The Jaxartes', short: 'JAXARTES · 329 BC', year: '329 BC', date: 'Summer 329 BC', you: 'the king of Macedon', against: 'the Scythians',

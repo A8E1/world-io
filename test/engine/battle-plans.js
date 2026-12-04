@@ -203,6 +203,20 @@ export const plans = {
       if (E.dist(u, post) > 25) E.issueOrder(b, id, { type: 'move', x: post.x, y: post.y });
     }
   },
+  /** The Hydaspes (Arrian 5.16–17): not at the elephants. The Dahae and the Companions go at the Indian horse on the
+   *  right, the Companions round its flank; Coenus waits on the left until the Indian horse there moves, then rides
+   *  round behind it; the archers and Agrianians shoot down the elephants as they come; `wait` seconds in, the foot
+   *  advance. */
+  hydaspes: (b, o) => {
+    const s = b._s || (b._s = {}), mine = (id) => f(b, id), shooter = (u) => !!E.TYPES[u.type].ranged;
+    if (!s.go) { s.go = 1; E.issueOrder(b, 'companions', { type: 'path', pts: /** @type {[number, number][]} */ ([[860, 250], [860, 110]]) }); }
+    const hr = f(b, 'horseR');
+    if (!s.coenus && (!ok(hr) || E.dist(hr, { x: 130, y: 150 }) > 60 || b.t >= (o.wait || 0))) { s.coenus = 1; E.issueOrder(b, 'coenus', { type: 'path', pts: /** @type {[number, number][]} */ ([[90, 250], [90, 90]]) }); }
+    const d = mine('dahae'); if (idle(d) && d.ammo > 0) charge(b, 'dahae', ok(f(b, 'horseL')) ? f(b, 'horseL') : nearest(b, d));
+    for (const id of ['companions', 'coenus']) { const u = mine(id); if (idle(u) && (id !== 'coenus' || s.coenus)) charge(b, id, nearest(b, u, (e) => E.isCav(e) || e.type === 'chariots') || nearest(b, u)); }
+    for (const id of ['archers', 'agrianians']) { const u = mine(id); if (idle(u) && u.ammo > 0) { const t = nearest(b, u, (e) => e.type === 'elephant'); if (t && E.dist(t, u) < 150) charge(b, id, t); } }
+    if (b.t >= (o.wait || 0)) for (const id of ['phalanxL', 'hypaspists', 'phalanxR']) { const u = mine(id); if (idle(u)) charge(b, id, nearest(b, u, (e) => !shooter(e))); }
+  },
   /** The Granicus with missiles only. */
   granicusShootOnly: (b) => {
     for (const id of ['archers', 'thracians']) { const u = f(b, id); if (idle(u) && u.ammo > 0) { const t = nearest(b, u); if (t) charge(b, id, t); } }

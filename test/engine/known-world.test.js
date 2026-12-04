@@ -1,13 +1,13 @@
 // The Mythical battles of the known world beyond the Granicus: each one's grounds (the forced march, 'early',
 // finds the enemy unformed), each with a balance contract, and the rules each brings: the Great King who flees,
-// chariots, walls nobody climbs and the paths round them, horse archers. Goldens and the main contract are in battles.test.js.
+// chariots, walls nobody climbs and the paths round them, horse archers, elephants in a line. Goldens and the main contract are in battles.test.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import E from '../../src/engine.js';
 import * as K from '../../src/campaign.js';
 import { plans, playBattle, outcome } from './battle-plans.js';
 
-const PLANS = { issus: ['hammer', 6], gaugamela: ['wait', 35], tyre: ['hammer', 10], persianGate: ['signal', 10], jaxartes: ['wait', 10] };
+const PLANS = { issus: ['hammer', 6], gaugamela: ['wait', 35], tyre: ['hammer', 10], persianGate: ['signal', 10], jaxartes: ['wait', 10], hydaspes: ['wait', 40] };
 
 for (const [id, [k, v]] of Object.entries(PLANS)) {
   test(`${id}: built, on the map, and every route leads to ground the engine has`, () => {
@@ -95,4 +95,17 @@ test('the Jaxartes: doing nothing never wins, a charge without archers costs dea
   const b = playBattle('jaxartes', plans.jaxartes, { wait: 10, rally: true });
   assert.equal(outcome(b).win, true);
   assert.ok(E.strength(b, E.R) > 0.22, 'they rode away before they were destroyed');
+});
+
+test('the Hydaspes: Porus holds his elephants in line, chariots bog down in the clay, and the plan wins without charging the beasts', () => {
+  const b = E.newBattle(E.SCENARIOS.hydaspes.setup(), { scenario: 'hydaspes' });
+  for (let i = 0; i < 30 * 20; i++) E.step(b);
+  assert.ok(b.units.filter((u) => u.type === 'elephant').every((u) => Math.abs(u.y - 196) < 3), 'the elephants stood until someone came close');
+  const c = E.newBattle(E.SCENARIOS.hydaspes.setup(), { scenario: 'hydaspes' }), ch = c.byId.chariotsL, x0 = ch.x;
+  ch.order = { type: 'move', x: x0 - 200, y: ch.y };
+  for (let i = 0; i < 30 * 4; i++) E.step(c);
+  assert.ok(x0 - ch.x < E.TYPES.chariots.speed * 4 * 0.3, `in the clay the chariots crawled (${(x0 - ch.x).toFixed(1)})`);
+  assert.notEqual(outcome(playBattle('hydaspes', plans.headOn)).win, true);
+  const p = playBattle('hydaspes', plans.hydaspes, { wait: 75, rally: true });
+  assert.equal(outcome(p).win, true);
 });
