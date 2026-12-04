@@ -23,21 +23,38 @@ export const TROOPS = {
   allies: { type: 'lineInf', name: 'Athenian allies', men: 5000, w: 64, d: 18 },
   hoplites: { type: 'heavyInf', name: 'Theban hoplites', men: 4000, w: 56, d: 22 },
   archers: { type: 'archers', name: 'Lydian archers', men: 1000, w: 50, d: 10 },
+  phoenicians: { type: 'slingers', name: 'Phoenician slingers', men: 1000, w: 46, d: 10 },
+  egyptians: { type: 'archers', name: 'Egyptian archers', men: 1200, w: 54, d: 10 },
+  persians: { type: 'persianHorse', name: 'Persian horse', men: 3000, w: 64, d: 16 },
+  guard: { type: 'heavyInf', name: 'Persian royal guard', men: 4000, w: 58, d: 20 },
+  scythians: { type: 'horseArchers', name: 'Scythian horse archers', men: 1500, w: 52, d: 14 },
+  elephants: { type: 'elephant', name: 'Indian elephants', men: 1200, beasts: 30, w: 50, d: 14 },
+  legion: { type: 'heavyInf', name: 'Roman legionaries', men: 4500, w: 62, d: 20 },
+  numidians: { type: 'lightCav', name: 'Numidian horse', men: 2000, w: 50, d: 14 },
+  camels: { type: 'camels', name: 'Arabian camel riders', men: 1200, w: 48, d: 14 },
 };
-/** Where each kind of troops stands in the line, first free place first. */
+/** Where each kind of troops stands in the line, first free place first; then any free place. */
 const ROLES = {
   phalanx: ['centre', 'centreL', 'centreR', 'footL', 'reserve1', 'reserve2'],
   hypaspists: ['footR', 'footL', 'reserve1', 'reserve2'],
   companions: ['horseL', 'horseR', 'reserve1', 'reserve2'],
   thessalians: ['horseR', 'horseL', 'reserve1', 'reserve2'],
+  persianHorse: ['horseR', 'horseL', 'reserve1', 'reserve2'],
+  lightCav: ['horseR', 'horseL', 'reserve1', 'reserve2'],
+  horseArchers: ['horseL', 'horseR', 'reserve1', 'reserve2'],
+  camels: ['horseL', 'horseR', 'reserve1', 'reserve2'],
   javelins: ['screenL', 'screenR', 'reserve1', 'reserve2'],
   archers: ['screenR', 'screenL', 'reserve1', 'reserve2'],
+  slingers: ['screenL', 'screenR', 'reserve1', 'reserve2'],
+  elephant: ['screenL', 'screenR', 'reserve1', 'reserve2'],
   lineInf: ['flankR', 'footL', 'reserve1', 'reserve2'],
   heavyInf: ['footL', 'flankR', 'reserve1', 'reserve2'],
 };
+const EVERY_ROLE = ['reserve1', 'reserve2', 'footL', 'flankR', 'screenL', 'screenR', 'horseL', 'horseR', 'footR', 'centreL', 'centre', 'centreR'];
 
 /** Cities: who holds them when you are born, the troops each raises, the battle that wins them, and how many
- *  seasons a conquered city stays loyal without a garrison. Cities of later chapters are on the map but not built. */
+ *  seasons a conquered city stays loyal without a garrison. A place that is both a battle and a city (Tyre, Rome,
+ *  Carthage) is the battle until you win it. */
 export const CITIES = {
   pella: { holder: 'you', troops: 'phalanx' },
   aegae: { holder: 'you', troops: 'companions' },
@@ -46,14 +63,24 @@ export const CITIES = {
   athens: { holder: 'greeks', troops: 'allies', wonAt: 'chaeronea', loyalty: 3 },
   thebes: { holder: 'greeks', troops: 'hoplites', wonAt: 'chaeronea', loyalty: 2 },
   sardis: { holder: 'persia', troops: 'archers', wonAt: 'granicus', loyalty: 4 },
-  tyre: { holder: 'persia' }, memphis: { holder: 'persia' }, babylon: { holder: 'persia' }, persepolis: { holder: 'persia' },
+  tyre: { holder: 'persia', troops: 'phoenicians', wonAt: 'tyre', loyalty: 3 },
+  memphis: { holder: 'persia', troops: 'egyptians', wonAt: 'tyre', loyalty: 5 },
+  babylon: { holder: 'persia', troops: 'persians', wonAt: 'gaugamela', loyalty: 4 },
+  persepolis: { holder: 'persia', troops: 'guard', wonAt: 'persianGate', loyalty: 3 },
+  maracanda: { holder: 'persia', troops: 'scythians', wonAt: 'jaxartes', loyalty: 2 },
+  taxila: { holder: 'india', troops: 'elephants', wonAt: 'hydaspes', loyalty: 3 },
+  rome: { holder: 'rome', troops: 'legion', wonAt: 'rome', loyalty: 2 },
+  carthage: { holder: 'carthage', troops: 'numidians', wonAt: 'carthage', loyalty: 2 },
+  gerrha: { holder: 'arabia', troops: 'camels', wonAt: 'arabia', loyalty: 3 },
 };
 
-/** Battles on the map. built: playable now. growth: how much stronger the enemy gets for each season you make
- *  him wait (capped at +60%). opens: battles a victory makes possible. routes: your Approach choices, each with
- *  how tired it leaves you and the ground you fight on (which side arrives first decides it). */
+/** Battles on the map: history's road, and what-ifs that stretch the truth. built: playable now. growth: how much
+ *  stronger the enemy gets for each season you make him wait (capped at +60%). opens: battles a victory makes
+ *  possible. routes: your Approach choices, each with how tired it leaves you and the ground you fight on (which side
+ *  arrives first decides it). MARCH is the usual pair: steady, and they are ready; forced, and you are first. */
+const MARCH = [{ id: 'steady', fatigue: 0, first: 'enemy' }, { id: 'forced', fatigue: 30, ground: 'early', first: 'you' }];
 export const BATTLES = {
-  chaeronea: { built: true, legend: 20, growth: 0.04, opens: ['granicus'], loseCities: [], routes: [{ id: 'again', fatigue: 0, first: 'you' }] },
+  chaeronea: { built: true, legend: 20, growth: 0.04, opens: ['granicus', 'rome'], loseCities: [], routes: [{ id: 'again', fatigue: 0, first: 'you' }] },
   granicus: {
     built: true, legend: 30, growth: 0.08, opens: ['issus'], loseCities: ['athens'],
     routes: [
@@ -62,8 +89,15 @@ export const BATTLES = {
       { id: 'night', fatigue: 35, ground: 'mist', first: 'you' }, // a forced march by night: you arrive first, worn out, in the morning mist
     ],
   },
-  issus: { built: false, opens: ['tyre', 'gaugamela'] }, tyre: { built: false }, gaugamela: { built: false, opens: ['hydaspes'] }, hydaspes: { built: false },
-  rome: { built: false, whatIf: true }, carthage: { built: false, whatIf: true }, arabia: { built: false, whatIf: true },
+  issus: { built: false, legend: 40, growth: 0.1, opens: ['tyre'], loseCities: ['sardis'], routes: MARCH },
+  tyre: { built: false, legend: 40, growth: 0.06, opens: ['gaugamela', 'carthage'], loseCities: [], routes: MARCH },
+  gaugamela: { built: false, legend: 60, growth: 0.1, opens: ['persianGate', 'arabia'], loseCities: ['tyre', 'memphis'], routes: MARCH },
+  persianGate: { built: false, legend: 40, growth: 0.06, opens: ['jaxartes'], loseCities: ['babylon'], routes: MARCH },
+  jaxartes: { built: false, legend: 40, growth: 0.06, opens: ['hydaspes'], loseCities: ['persepolis'], routes: MARCH },
+  hydaspes: { built: false, legend: 60, growth: 0.08, opens: [], loseCities: ['maracanda'], routes: MARCH },
+  rome: { built: false, whatIf: true, legend: 60, growth: 0.1, opens: ['carthage'], loseCities: ['thebes'], routes: MARCH },
+  carthage: { built: false, whatIf: true, legend: 60, growth: 0.08, opens: [], loseCities: [], routes: MARCH },
+  arabia: { built: false, whatIf: true, legend: 40, growth: 0.05, opens: [], loseCities: ['babylon'], routes: MARCH },
 };
 
 /** Doctrines (formations in E.FORMATIONS): known from the start, learned by Drill, or earned by a deed in battle. */
@@ -76,6 +110,9 @@ export const UNLOCKS = [{ id: 'shield', deed: 'heldTheLine' }, { id: 'mist', dee
 
 /** Epithets, earned by how you lived; the first that fits is yours. */
 export const EPITHETS = [
+  { id: 'lord', fits: (L) => REGIONS.every((r) => r.cities.every((c) => L.cities[c].holder === 'you')) },
+  { id: 'great', fits: (L) => L.cities.babylon.holder === 'you' && L.cities.persepolis.holder === 'you' },
+  { id: 'western', fits: (L) => !!L.done.rome && !!L.done.carthage },
   { id: 'unconquered', fits: (L) => L.wins >= 2 && L.losses === 0 },
   { id: 'swift', fits: (L) => !!L.done.granicus && L.done.granicus.age <= 20 },
   { id: 'fox', fits: (L) => !!L.deeds.ambush && L.wins > 0 },
@@ -90,7 +127,7 @@ export const EPITHETS = [
 export const DECISIONS = ['approach', 'army', 'drill', 'scout', 'rest', 'garrison'];
 
 /** Pacing, for the 30-60 minute check: a season is a decision on the map; a battle is fought in real time. */
-export const PACE = { seasonMinutes: 0.5 };
+export const PACE = { seasonMinutes: 0.4 }; // a decision: open it, read it, choose
 
 // ---------- lives ----------
 /** Between lives: what you have earned for every life after this one. */
@@ -115,19 +152,22 @@ export const yearOf = (L) => BORN - L.age; // BC
 export const isOver = (L) => !!L.endedBy;
 const held = (L) => Object.keys(L.cities).filter((c) => L.cities[c].holder === 'you');
 
-/** The battle you could march on next: the first open one that is built. */
-export function nextBattle(L) { return L.open.find((b) => BATTLES[b].built) || null; }
+/** The battles you could march on now: the open ones that are built. */
+export const openBattles = (L) => L.open.filter((b) => BATTLES[b].built);
+/** The first of them (history's road comes first). */
+export function nextBattle(L) { return openBattles(L)[0] || null; }
 
 /** Every season decision with its choices, and why one is not available. */
 export function choices(L) {
-  const b = nextBattle(L), out = [];
-  const routes = b ? BATTLES[b].routes.map((r) => ({ route: r.id, fatigue: r.fatigue, first: r.first, ground: L.scouted[b] ? r.ground || null : null })) : [];
-  out.push({ id: 'approach', battle: b, options: routes, why: !b ? 'No battle is open' : L.pending ? 'A battle is waiting' : null });
+  const bs = openBattles(L), out = [];
+  const routes = bs.flatMap((b) => BATTLES[b].routes.map((r) => ({ battle: b, route: r.id, fatigue: r.fatigue, first: r.first, ground: L.scouted[b] ? r.ground || null : null })));
+  out.push({ id: 'approach', battles: bs, options: routes, why: !bs.length ? 'No battle is open' : L.pending ? 'A battle is waiting' : null });
   const raise = held(L).filter((c) => CITIES[c].troops).map((c) => ({ city: c, troops: CITIES[c].troops }));
   out.push({ id: 'army', options: raise, full: L.army.length >= ARMY_CAP, why: raise.length ? null : 'You hold no city that raises troops' });
   const drill = Object.keys(DOCTRINES).filter((d) => DOCTRINES[d].drill && !L.known.includes(d));
   out.push({ id: 'drill', options: drill.map((d) => ({ doctrine: d })), why: drill.length ? null : 'Your army knows every doctrine drill can teach' });
-  out.push({ id: 'scout', options: b && !L.scouted[b] ? [{ battle: b }] : [], why: !b ? 'No battle is open' : L.scouted[b] ? 'Already scouted' : null });
+  const unseen = bs.filter((x) => !L.scouted[x]);
+  out.push({ id: 'scout', options: unseen.map((x) => ({ battle: x })), why: !bs.length ? 'No battle is open' : !unseen.length ? 'Already scouted' : null });
   out.push({ id: 'rest', options: [{}], why: null });
   const towns = held(L).filter((c) => CITIES[c].wonAt), posts = towns.filter((c) => !L.cities[c].garrison);
   out.push({ id: 'garrison', options: posts.map((c) => ({ city: c })), recall: towns.some((c) => L.cities[c].garrison), why: towns.length ? null : 'No conquered city to hold' });
@@ -143,9 +183,10 @@ export function decide(L0, d) {
   const c = choices(L).find((x) => x.id === d.id);
   if (!c || c.why) throw new Error(`cannot ${d.id}: ${c ? c.why : 'unknown decision'}`);
   if (d.id === 'approach') {
-    const r = BATTLES[c.battle].routes.find((x) => x.id === d.route); if (!r) throw new Error('no such route');
-    L.pending = { battle: c.battle, route: r.id }; L.fatigue = Math.min(60, L.fatigue + r.fatigue);
-    report.push({ key: 'march', battle: c.battle, route: r.id });
+    const o = c.options.find((x) => (!d.battle || x.battle === d.battle) && x.route === d.route); if (!o) throw new Error('no such route');
+    const r = BATTLES[o.battle].routes.find((x) => x.id === o.route);
+    L.pending = { battle: o.battle, route: r.id }; L.fatigue = Math.min(60, L.fatigue + r.fatigue);
+    report.push({ key: 'march', battle: o.battle, route: r.id });
     return { life: L, report };
   }
   if (d.id === 'army') {
@@ -155,15 +196,16 @@ export function decide(L0, d) {
       const i = L.army.findIndex((u) => u.id === d.replace); if (i < 0) throw new Error('your army is full: say which unit goes home');
       report.push({ key: 'dismissed', unit: L.army[i].name }); L.army.splice(i, 1);
     }
-    const role = (ROLES[T.type] || ['reserve1', 'reserve2']).find((r) => !L.army.some((u) => u.role === r));
+    const role = (ROLES[T.type] || []).concat(EVERY_ROLE).find((r) => !L.army.some((u) => u.role === r));
     if (!role) throw new Error('no place in the line for them');
-    L.army.push({ id: 'u' + L.nextId++, role, type: T.type, name: T.name, men: T.men, maxMen: T.men, w: T.w, d: T.d });
+    L.army.push({ id: 'u' + L.nextId++, role, type: T.type, name: T.name, men: T.men, maxMen: T.men, w: T.w, d: T.d, ...(T.beasts ? { beasts: T.beasts } : {}) });
     report.push({ key: 'raised', unit: T.name, city: city.city });
   } else if (d.id === 'drill') {
     if (!c.options.some((x) => x.doctrine === d.doctrine)) throw new Error('nothing to drill there');
     L.known.push(d.doctrine); report.push({ key: 'drilled', doctrine: d.doctrine });
   } else if (d.id === 'scout') {
-    L.scouted[c.options[0].battle] = true; report.push({ key: 'scouted', battle: c.options[0].battle });
+    const o = c.options.find((x) => !d.battle || x.battle === d.battle); if (!o) throw new Error('nothing to scout there');
+    L.scouted[o.battle] = true; report.push({ key: 'scouted', battle: o.battle });
   } else if (d.id === 'rest') {
     for (const u of L.army) u.men = u.maxMen;
     L.fatigue = 0; if (L.wounds) { L.wounds--; report.push({ key: 'healed' }); }
@@ -241,7 +283,12 @@ export function afterBattle(L0, res) {
 
 // ---------- the end of a life ----------
 /** The regions of your world, each held when you hold all its cities. */
-export const REGIONS = [{ name: 'Macedon', cities: ['pella', 'aegae'] }, { name: 'Thessaly', cities: ['larissa'] }, { name: 'Thrace', cities: ['amphipolis'] }, { name: 'Greece', cities: ['athens', 'thebes'] }, { name: 'Asia Minor', cities: ['sardis'] }];
+export const REGIONS = [
+  { name: 'Macedon', cities: ['pella', 'aegae'] }, { name: 'Thessaly', cities: ['larissa'] }, { name: 'Thrace', cities: ['amphipolis'] }, { name: 'Greece', cities: ['athens', 'thebes'] },
+  { name: 'Asia Minor', cities: ['sardis'] }, { name: 'Phoenicia', cities: ['tyre'] }, { name: 'Egypt', cities: ['memphis'] }, { name: 'Mesopotamia', cities: ['babylon'] },
+  { name: 'Persia', cities: ['persepolis'] }, { name: 'Sogdiana', cities: ['maracanda'] }, { name: 'India', cities: ['taxila'] },
+  { name: 'Italy', cities: ['rome'] }, { name: 'Africa', cities: ['carthage'] }, { name: 'Arabia', cities: ['gerrha'] },
+];
 /** Your legacy: the epithet you earned, your legend, and the world you held. */
 export function legacy(L) {
   const ep = EPITHETS.find((e) => e.fits(L));
@@ -262,9 +309,13 @@ export function endLife(meta0, L) {
   return { meta, earned };
 }
 
-/** A saved game read back from storage, or null if it is not one this version understands. */
+/** A saved game read back from storage, or null if it is not one this version understands. A life saved before
+ *  the map grew gains the new cities as they stand when you are born. */
 export function restore(saved) {
   if (!saved || typeof saved !== 'object' || !saved.meta || saved.meta.v !== 1) return null;
   if (saved.life && (saved.life.v !== 1 || !Array.isArray(saved.life.army))) return { meta: saved.meta, life: null };
-  return { meta: saved.meta, life: saved.life || null };
+  if (!saved.life) return { meta: saved.meta, life: null };
+  const life = clone(saved.life);
+  for (const [id, c] of Object.entries(CITIES)) if (!life.cities[id]) life.cities[id] = { holder: c.holder, loyalty: c.loyalty || 0, garrison: null };
+  return { meta: saved.meta, life };
 }

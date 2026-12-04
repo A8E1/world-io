@@ -41,11 +41,11 @@ export function choose(d) {
   const L = S.life; if (!alive() || L.pending) return;
   const dec = S.dec || {};
   let o = null;
-  if (dec.id === 'approach' && d.route) o = { id: 'approach', route: d.route };
+  if (dec.id === 'approach' && d.route) o = { id: 'approach', battle: d.battle, route: d.route };
   else if (dec.id === 'army' && d.city) { if (L.army.length >= K.ARMY_CAP) { S.dec = { ...dec, city: d.city }; return; } o = { id: 'army', city: d.city }; }
   else if (dec.id === 'army' && d.unit && dec.city) o = { id: 'army', city: dec.city, replace: d.unit };
   else if (dec.id === 'drill' && d.doctrine) o = { id: 'drill', doctrine: d.doctrine };
-  else if (dec.id === 'scout') o = { id: 'scout' };
+  else if (dec.id === 'scout') o = { id: 'scout', battle: d.battle };
   else if (dec.id === 'rest') o = { id: 'rest' };
   else if (dec.id === 'garrison' && d.recall) o = { id: 'garrison', recall: true };
   else if (dec.id === 'garrison' && d.city) { S.dec = { ...dec, city: d.city }; return; }
@@ -133,7 +133,8 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && /** @type
 const AT = {
   aegae: [250, 120], pella: [310, 104], amphipolis: [372, 92], larissa: [270, 172], chaeronea: [312, 214], thebes: [356, 232], athens: [372, 280],
   granicus: [486, 120], sardis: [500, 182], issus: [612, 222], tyre: [646, 274], memphis: [560, 372], gaugamela: [700, 160], babylon: [716, 236],
-  persepolis: [846, 296], hydaspes: [950, 170], rome: [104, 200], carthage: [90, 340], arabia: [712, 372],
+  persianGate: [770, 258], persepolis: [852, 306], jaxartes: [912, 56], maracanda: [866, 116], hydaspes: [956, 160], taxila: [908, 214],
+  rome: [104, 200], carthage: [90, 340], arabia: [690, 350], gerrha: [776, 372],
 };
 const GEO = `<rect width="1000" height="420" fill="#E4D9B8"/>
   <path d="M452,96 C540,90 660,78 770,88 C870,94 950,100 1000,120 L1000,380 C910,360 850,346 810,336 C770,346 730,366 700,396 C660,376 640,346 630,346 C650,320 652,280 650,250 C620,226 580,226 540,220 C500,212 470,190 460,150 Z" fill="rgba(91,63,122,0.12)"/>
@@ -151,29 +152,30 @@ const GEO = `<rect width="1000" height="420" fill="#E4D9B8"/>
     <path d="M670,128 C700,170 730,224 768,268 C780,284 792,298 800,308"/><path d="M972,110 C964,190 954,262 946,330 C942,370 938,400 936,420"/>
   </g>
   <g fill="none" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round">
-    <path d="M310,104 L486,120 L612,222 L700,160 L950,170" stroke="rgba(154,106,42,0.7)"/>
-    <path d="M250,120 C200,150 150,176 104,200" stroke="rgba(110,101,85,0.5)"/><path d="M372,280 C280,320 170,336 90,340" stroke="rgba(110,101,85,0.5)"/><path d="M716,236 C716,290 714,330 712,372" stroke="rgba(110,101,85,0.5)"/>
+    <path d="M310,104 L486,120 L612,222 L646,274 L700,160 L770,258 L912,56 L956,160" stroke="rgba(154,106,42,0.7)"/>
+    <path d="M250,120 C200,150 150,176 104,200" stroke="rgba(110,101,85,0.5)"/><path d="M104,200 C96,260 92,300 90,340" stroke="rgba(110,101,85,0.5)"/><path d="M646,274 C500,330 250,340 90,340" stroke="rgba(110,101,85,0.5)"/><path d="M716,236 C710,290 700,320 690,350" stroke="rgba(110,101,85,0.5)"/>
   </g>
   <g font-family="Inter, sans-serif" font-size="12" font-weight="600" letter-spacing="3" fill="rgba(60,52,40,0.42)">
-    <text x="262" y="72">MACEDON</text><text x="736" y="118">PERSIAN EMPIRE</text><text x="452" y="404">EGYPT</text><text x="752" y="410">ARABIA</text><text x="900" y="92">INDIA</text><text x="96" y="150">ITALY</text>
+    <text x="262" y="72">MACEDON</text><text x="640" y="112">PERSIAN EMPIRE</text><text x="452" y="404">EGYPT</text><text x="640" y="412">ARABIA</text><text x="930" y="284">INDIA</text><text x="96" y="150">ITALY</text><text x="40" y="404">AFRICA</text><text x="830" y="22">SCYTHIA</text>
   </g>`;
-const HOLD = { you: ['#1F4E8C', '#0F2D57'], greeks: ['#C2551F', '#7A2E0C'], persia: ['#5B3F7A', '#34204D'] };
+const HOLD = { you: ['#1F4E8C', '#0F2D57'], greeks: ['#C2551F', '#7A2E0C'], rome: ['#C2551F', '#7A2E0C'], persia: ['#5B3F7A', '#34204D'], carthage: ['#8A6238', '#5A3C1C'], india: ['#8A6238', '#5A3C1C'], arabia: ['#8A6238', '#5A3C1C'] };
 
 /** Every place on the map with how it looks and its card. */
 function nodes() {
-  const L = S.life, next = K.nextBattle(L), out = [];
+  const L = S.life, open = K.openBattles(L), out = [];
   for (const [id, c] of Object.entries(L.cities)) {
+    if (K.BATTLES[id] && !L.done[id]) continue; // the place is its battle until you win it
     const T = K.CITIES[id].troops, g = c.garrison;
     out.push({ id, kind: 'city', holder: c.holder, num: g ? Math.round(g.men / 1000) : T ? Math.round(K.TROOPS[T].men / 1000) : '', garrison: !!g,
-      title: city(id), tag: c.holder === 'you' ? (K.CITIES[id].wonAt ? (g ? 'YOURS · GARRISONED' : `YOURS · LOYAL ${c.loyalty} MORE ${c.loyalty === 1 ? 'YEAR' : 'YEARS'}`) : 'YOURS') : c.holder === 'greeks' ? 'GREEK' : 'PERSIAN',
+      title: city(id), tag: c.holder === 'you' ? (K.CITIES[id].wonAt ? (g ? 'YOURS · GARRISONED' : `YOURS · LOYAL ${c.loyalty} MORE ${c.loyalty === 1 ? 'YEAR' : 'YEARS'}`) : 'YOURS') : M.holders[c.holder],
       text: M.nodes[id], stakes: T ? `Raises ${K.TROOPS[T].name} (${fmt(K.TROOPS[T].men)}).` : '' });
   }
   for (const [id, B] of Object.entries(K.BATTLES)) {
-    if (L.cities[id]) continue; // Tyre is a city on this map; its siege is not built
-    const done = L.done[id], isNext = id === next, wait = L.pending && L.pending.battle === id;
+    if (L.cities[id] && L.done[id]) continue; // won: the city stands there now
+    const done = L.done[id], isNext = open.includes(id), wait = L.pending && L.pending.battle === id;
     out.push({ id, kind: B.whatIf ? 'whatif' : done ? 'done' : 'battle', next: isNext, title: place(id),
-      tag: B.whatIf ? 'WHAT IF?' : done ? `WON AT ${done.age}` : wait ? 'WAITING FOR YOU' : isNext ? 'NEXT' : B.built ? 'LATER' : 'NOT BUILT YET',
-      text: M.nodes[id], stakes: B.built && !done ? `Win: ${(Object.keys(K.CITIES).filter((c) => K.CITIES[c].wonAt === id).map(city).join(' and ') || 'the road on')} · Legend +${B.legend}${isNext && !wait && L.waited[id] ? ` · grown ${Math.round((K.enemyScale(L, id) - 1) * 100)}% while you waited` : ''}` : B.whatIf ? 'A truth-stretched battle. Not built yet.' : '' });
+      tag: done ? `WON AT ${done.age}` : wait ? 'WAITING FOR YOU' : isNext ? (B.whatIf ? 'WHAT IF? · OPEN' : 'OPEN') : B.whatIf ? 'WHAT IF?' : B.built ? 'LATER' : 'NOT BUILT YET',
+      text: M.nodes[id], stakes: done ? '' : !B.built ? (B.whatIf ? 'A truth-stretched battle. Not built yet.' : 'Not built yet.') : `${B.whatIf ? 'A truth-stretched battle. ' : ''}Win: ${(Object.keys(K.CITIES).filter((c) => K.CITIES[c].wonAt === id).map(city).join(' and ') || 'the road on')} · Legend +${B.legend}${isNext && !wait && L.waited[id] ? ` · grown ${Math.round((K.enemyScale(L, id) - 1) * 100)}% while you waited` : ''}` });
   }
   return out;
 }
@@ -215,11 +217,12 @@ function seasonHTML() {
     const o = (data, label, sub) => `<button class="opt" data-act="choose" ${data}><span>${esc(label)}</span>${sub ? `<span class="muted">${esc(sub)}</span>` : ''}</button>`;
     const units = (L.army.map((u) => o(`data-unit="${u.id}"`, u.name, `${fmt(u.men)} of ${fmt(u.maxMen)}`))).join('');
     let list = '';
-    if (c.id === 'approach') list = c.options.map((r) => o(`data-route="${r.route}"`, M.routes[r.route].name, `${M.routes[r.route].text}${r.ground ? ' Ground: ' + M.groundNames[r.ground] + '.' : ''}${r.fatigue ? ` Fatigue ${r.fatigue}.` : ''}`)).join('');
+    const many = c.id === 'approach' && c.battles.length > 1;
+    if (c.id === 'approach') list = c.options.map((r) => o(`data-battle="${r.battle}" data-route="${r.route}"`, `${many ? place(r.battle) + ': ' : ''}${M.routes[r.route].name}`, `${M.routes[r.route].text}${r.ground && M.groundNames[r.ground] ? ' Ground: ' + M.groundNames[r.ground] + '.' : ''}${r.fatigue ? ` Fatigue ${r.fatigue}.` : ''}`)).join('');
     else if (c.id === 'army' && dec.city) list = `<div class="muted">Your army is full: who goes home?</div>${units}`;
     else if (c.id === 'army') list = c.options.map((x) => o(`data-city="${x.city}"`, city(x.city), `${K.TROOPS[x.troops].name} · ${fmt(K.TROOPS[x.troops].men)}`)).join('');
     else if (c.id === 'drill') list = c.options.map((x) => o(`data-doctrine="${x.doctrine}"`, E.FORMATIONS[x.doctrine].name, C.doctrines[x.doctrine].note)).join('');
-    else if (c.id === 'scout') list = o('data-go="1"', `Send scouts to ${place(c.options[0].battle)}`, '');
+    else if (c.id === 'scout') list = c.options.map((x) => o(`data-battle="${x.battle}"`, `Send scouts to ${place(x.battle)}`, '')).join('');
     else if (c.id === 'rest') list = o('data-go="1"', 'Rest the army this year', L.wounds ? 'A wound will heal.' : '');
     else if (c.id === 'garrison' && dec.city) list = `<div class="muted">Who holds ${esc(city(dec.city))}?</div>${units}`;
     else if (c.id === 'garrison') list = c.options.map((x) => o(`data-city="${x.city}"`, city(x.city), `loyal ${L.cities[x.city].loyalty} more years without one`)).join('') + (c.recall ? o('data-recall="1"', 'Take everyone back', 'Garrisons rejoin the army') : '');
@@ -239,7 +242,7 @@ export function mapHTML() {
       <button class="sm" data-act="menu">Menu</button></div>
     <div class="mmbody"><div class="mmfield"><svg class="mmsvg" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet" aria-label="The world">${GEO}${ns.map((x) => nodeSVG(x, sel)).join('')}</svg>
       <div class="mcard"><div class="mch"><span class="mt sm2">${esc(n.title)}</span><span class="tag">${esc(n.tag)}</span></div><div class="serif mtx">${esc(n.text || '')}</div>${n.stakes ? `<div class="muted">${esc(n.stakes)}</div>` : ''}</div></div>
-      <div class="mside">${seasonHTML()}<div class="mkey"><span><i style="background:#1F4E8C"></i>Yours</span><span><i style="background:#C2551F"></i>Greek</span><span><i style="background:#5B3F7A"></i>Persian</span><span><i class="b"></i>Battle</span><span><i class="w"></i>What if?</span></div></div></div></div>`;
+      <div class="mside">${seasonHTML()}<div class="mkey"><span><i style="background:#1F4E8C"></i>Yours</span><span><i style="background:#C2551F"></i>Greek, Roman</span><span><i style="background:#5B3F7A"></i>Persian</span><span><i style="background:#8A6238"></i>Others</span><span><i class="b"></i>Battle</span><span><i class="w"></i>What if?</span></div></div></div></div>`;
 }
 
 // ---------- M7: your legacy ----------
@@ -260,7 +263,7 @@ export function legacyHTML() {
     <div class="lhead"><span class="ln">${esc(lg.name)} ${esc(ep.name)}</span><span class="muted lightm">${esc(ep.why)}</span></div>
     <div class="serif ltx">${esc(how)} ${lg.wins} ${lg.wins === 1 ? 'battle' : 'battles'} won, ${lg.losses} lost. ${esc(world)}</div>
     <div class="lcols"><div class="lc on"><div class="kicker gold2">YOUR WORLD</div>${worldSVG(mine)}<div class="muted lightm">${esc(lg.world.join(', ') || 'Macedon was never wholly yours')}</div></div>
-      <div class="lc"><div class="kicker" style="color:#C9A27A">${esc(M.real.name)}</div>${worldSVG(Object.keys(K.CITIES))}<div class="muted lightm">${esc(M.real.text)}</div></div></div>
+      <div class="lc"><div class="kicker" style="color:#C9A27A">${esc(M.real.name)}</div>${worldSVG(K.REGIONS.filter((r) => M.real.regions.includes(r.name)).flatMap((r) => r.cities))}<div class="muted lightm">${esc(M.real.text)}</div></div></div>
     <div class="mfoot"><button class="goldbtn" data-act="mythBirth">Be born again</button><button class="sm ghost" data-act="mythEra">Choose another age</button>
       <span class="muted lightm" style="margin-left:auto">${earned.length ? 'Earned for every life after this one: ' + esc(earned.join(', ')) + ' · ' : ''}Legend ${fmt(lg.legend)} · lived ${lg.age} years</span></div></div>`;
 }

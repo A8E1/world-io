@@ -61,6 +61,8 @@ function mulberry32(seed) {
 //   missile                    damage taken from arrows, stones and javelins coming at its front
 //   ranged                     optional: range, arc (half-angle), reload (ticks), ammo (volleys), shot (power)
 //   skirmish                   optional: falls back from formed enemies that come this close
+//   tramples / fear / lanes    beasts (on a ground with `beasts`): routing, they trample both sides (the text says who);
+//                              morale they cost horsemen and others as they strike; open ranks of foot let them through
 const TYPES = {
   heavyInf: { label: 'Heavy infantry', cls: 'inf', shape: 'square', tone: 'dark', speed: 10, turn: 0.9, atk: 1.0, resist: 0.85, missile: 0.45, tip: 'Holds the line · deadly on a flank' },
   lineInf: { label: 'Line infantry', cls: 'inf', shape: 'shield', tone: 'light', speed: 10, turn: 1.0, atk: 0.85, resist: 1.0, missile: 0.75, tip: 'Brave but brittle · keep your general near' },
@@ -68,7 +70,7 @@ const TYPES = {
   lightCav: { label: 'Light cavalry', cls: 'cav', shape: 'chevron', tone: 'light', speed: 38, turn: 3.0, atk: 0.7, resist: 0.75, missile: 1.0, tip: 'Fast skirmishers · harass and pursue' },
   general: { label: 'Commander', cls: 'general', shape: 'star', tone: 'dark', speed: 26, turn: 4.0, atk: 0, resist: 1, missile: 0, tip: 'Morale aura · sends the messengers' },
   // War elephants: a terrifying charge, but skittish. A panicked elephant tramples anyone in its way.
-  elephant: { label: 'War elephants', cls: 'beast', shape: 'dot', tone: 'beast', speed: 18, turn: 1.4, atk: 2.0, resist: 1.9, missile: 0.9, tip: 'Terrifying charge · panics and tramples both sides' },
+  elephant: { label: 'War elephants', cls: 'beast', shape: 'dot', tone: 'beast', speed: 18, turn: 1.4, atk: 2.0, resist: 1.9, missile: 0.9, tramples: 'Panicked elephants', fear: { cav: 1.8, other: 1.4 }, lanes: true, tip: 'Terrifying charge · panics and tramples both sides' },
   // Macedon (Mythical General mode)
   phalanx: { label: 'Pike phalanx', cls: 'inf', shape: 'square', tone: 'dark', speed: 9, turn: 0.45, atk: 0.85, resist: 0.8, guard: 0.7, exposed: 1.5, missile: 0.55, tip: 'A hedge of pikes: near-unbreakable from the front · slow to turn, weak in the flank' },
   hypaspists: { label: 'Hypaspists', cls: 'inf', shape: 'square', tone: 'dark', speed: 11, turn: 1.1, atk: 1.1, resist: 0.7, missile: 0.45, tip: 'Picked shield-bearers · quick enough to join the phalanx to the horse' },
@@ -78,24 +80,30 @@ const TYPES = {
   archers: { label: 'Archers', cls: 'light', shape: 'ring', tone: 'light', speed: 12, turn: 2.4, atk: 0.3, resist: 1.5, guard: 2, missile: 0.6, ranged: { range: 100, arc: 1.1, reload: 120, ammo: 24, shot: 1.4, what: 'arrows' }, skirmish: 34, tip: 'Long range · deadly to horses and skirmishers, and to any flank' },
   slingers: { label: 'Slingers', cls: 'light', shape: 'ring', tone: 'light', speed: 13, turn: 2.4, atk: 0.3, resist: 1.5, guard: 2, missile: 0.6, ranged: { range: 85, arc: 1.0, reload: 120, ammo: 30, shot: 1.2, what: 'stones' }, skirmish: 32, tip: 'Many volleys · from high ground they outrange archers' },
   javelins: { label: 'Javelin skirmishers', cls: 'light', shape: 'ring', tone: 'light', speed: 14, turn: 2.6, atk: 0.55, resist: 1.3, guard: 2, missile: 0.6, ranged: { range: 42, arc: 0.9, reload: 150, ammo: 5, shot: 2.2, what: 'javelins' }, skirmish: 26, tip: 'A few javelins thrown close · then away before the spears arrive' },
-  // Persia
+  // Persia and the rest of the known world
+  chariots: { label: 'Scythed chariots', cls: 'beast', shape: 'chevron', tone: 'beast', speed: 34, turn: 1.2, atk: 2.2, resist: 2.2, missile: 1.8, tramples: 'Runaway chariots', fear: { cav: 1.3, other: 1.3 }, lanes: true, tip: 'One terrible charge · javelins kill the drivers, open ranks let them through' },
+  horseArchers: { label: 'Horse archers', cls: 'cav', shape: 'chevron', tone: 'light', speed: 36, turn: 3.0, atk: 0.6, resist: 0.9, missile: 1.0, ranged: { range: 80, arc: 1.2, reload: 120, ammo: 16, shot: 1.0, what: 'arrows' }, skirmish: 40, tip: 'Shoot and ride away · only faster horsemen, or a trap, can catch them' },
+  camels: { label: 'Camel riders', cls: 'cav', shape: 'triangle', tone: 'beast', speed: 26, turn: 2.2, atk: 0.95, resist: 0.9, missile: 1.0, fear: { cav: 1.8, other: 1 }, tip: 'Horses will not face them · slow, and no match for formed foot' },
   persianHorse: { label: 'Persian horse', cls: 'cav', shape: 'triangle', tone: 'light', speed: 32, turn: 2.8, atk: 1.05, resist: 0.9, missile: 1.1, tip: 'Darts and curved swords · strong from above, outmatched by lances at close quarters' },
 };
 // Matchups in melee, attacker (row) against defender (column). Every type has a full row and column.
 const VS = {
-  heavyInf: { heavyInf: 1, lineInf: 1.1, heavyCav: 0.9, lightCav: 0.8, elephant: 0.7, phalanx: 0.8, hypaspists: 0.95, companions: 0.9, thessalians: 0.9, archers: 1.3, slingers: 1.3, javelins: 1.2, persianHorse: 0.9 },
-  lineInf: { heavyInf: 0.9, lineInf: 1, heavyCav: 0.85, lightCav: 0.8, elephant: 0.6, phalanx: 0.7, hypaspists: 0.85, companions: 0.85, thessalians: 0.85, archers: 1.2, slingers: 1.2, javelins: 1.1, persianHorse: 0.85 },
-  heavyCav: { heavyInf: 0.45, lineInf: 0.6, heavyCav: 1, lightCav: 0.9, elephant: 0.4, phalanx: 0.3, hypaspists: 0.45, companions: 0.9, thessalians: 1, archers: 2.2, slingers: 2.2, javelins: 2, persianHorse: 1.05 },
-  lightCav: { heavyInf: 0.3, lineInf: 0.35, heavyCav: 0.75, lightCav: 1, elephant: 0.9, phalanx: 0.2, hypaspists: 0.3, companions: 0.7, thessalians: 0.8, archers: 2.2, slingers: 2.2, javelins: 2, persianHorse: 0.8 },
-  elephant: { heavyInf: 1.3, lineInf: 1.5, heavyCav: 1.7, lightCav: 1.7, elephant: 1, phalanx: 1.1, hypaspists: 1.3, companions: 1.7, thessalians: 1.7, archers: 1.6, slingers: 1.6, javelins: 1.4, persianHorse: 1.7 },
-  phalanx: { heavyInf: 1.1, lineInf: 1.2, heavyCav: 1.4, lightCav: 1.3, elephant: 0.9, phalanx: 1, hypaspists: 1.05, companions: 1.4, thessalians: 1.4, archers: 1.3, slingers: 1.3, javelins: 1.2, persianHorse: 1.2 },
-  hypaspists: { heavyInf: 1.05, lineInf: 1.15, heavyCav: 0.95, lightCav: 0.85, elephant: 0.75, phalanx: 0.85, hypaspists: 1, companions: 0.95, thessalians: 0.95, archers: 1.3, slingers: 1.3, javelins: 1.2, persianHorse: 0.95 },
-  companions: { heavyInf: 0.55, lineInf: 0.7, heavyCav: 1.15, lightCav: 1.1, elephant: 0.45, phalanx: 0.35, hypaspists: 0.55, companions: 1, thessalians: 1.1, archers: 2.4, slingers: 2.4, javelins: 2.2, persianHorse: 1.25 },
-  thessalians: { heavyInf: 0.5, lineInf: 0.65, heavyCav: 1.05, lightCav: 1.05, elephant: 0.4, phalanx: 0.3, hypaspists: 0.5, companions: 0.9, thessalians: 1, archers: 2.2, slingers: 2.2, javelins: 2, persianHorse: 1.1 },
-  archers: { heavyInf: 0.5, lineInf: 0.6, heavyCav: 0.5, lightCav: 0.6, elephant: 0.4, phalanx: 0.4, hypaspists: 0.5, companions: 0.45, thessalians: 0.5, archers: 1, slingers: 1, javelins: 0.9, persianHorse: 0.5 },
-  slingers: { heavyInf: 0.5, lineInf: 0.6, heavyCav: 0.5, lightCav: 0.6, elephant: 0.4, phalanx: 0.4, hypaspists: 0.5, companions: 0.45, thessalians: 0.5, archers: 1, slingers: 1, javelins: 0.9, persianHorse: 0.5 },
-  javelins: { heavyInf: 0.6, lineInf: 0.7, heavyCav: 0.6, lightCav: 0.7, elephant: 0.5, phalanx: 0.5, hypaspists: 0.6, companions: 0.55, thessalians: 0.6, archers: 1.1, slingers: 1.1, javelins: 1, persianHorse: 0.6 },
-  persianHorse: { heavyInf: 0.5, lineInf: 0.65, heavyCav: 0.95, lightCav: 1, elephant: 0.4, phalanx: 0.45, hypaspists: 0.5, companions: 0.85, thessalians: 0.95, archers: 2.2, slingers: 2.2, javelins: 2, persianHorse: 1 },
+  heavyInf: { heavyInf: 1, lineInf: 1.1, heavyCav: 0.9, lightCav: 0.8, elephant: 0.7, phalanx: 0.8, hypaspists: 0.95, companions: 0.9, thessalians: 0.9, archers: 1.3, slingers: 1.3, javelins: 1.2, persianHorse: 0.9, chariots: 1.0, horseArchers: 0.9, camels: 1.0 },
+  lineInf: { heavyInf: 0.9, lineInf: 1, heavyCav: 0.85, lightCav: 0.8, elephant: 0.6, phalanx: 0.7, hypaspists: 0.85, companions: 0.85, thessalians: 0.85, archers: 1.2, slingers: 1.2, javelins: 1.1, persianHorse: 0.85, chariots: 0.9, horseArchers: 0.85, camels: 0.95 },
+  heavyCav: { heavyInf: 0.45, lineInf: 0.6, heavyCav: 1, lightCav: 0.9, elephant: 0.4, phalanx: 0.3, hypaspists: 0.45, companions: 0.9, thessalians: 1, archers: 2.2, slingers: 2.2, javelins: 2, persianHorse: 1.05, chariots: 0.9, horseArchers: 1.1, camels: 0.7 },
+  lightCav: { heavyInf: 0.3, lineInf: 0.35, heavyCav: 0.75, lightCav: 1, elephant: 0.9, phalanx: 0.2, hypaspists: 0.3, companions: 0.7, thessalians: 0.8, archers: 2.2, slingers: 2.2, javelins: 2, persianHorse: 0.8, chariots: 0.8, horseArchers: 1.2, camels: 0.6 },
+  elephant: { heavyInf: 1.3, lineInf: 1.5, heavyCav: 1.7, lightCav: 1.7, elephant: 1, phalanx: 1.1, hypaspists: 1.3, companions: 1.7, thessalians: 1.7, archers: 1.6, slingers: 1.6, javelins: 1.4, persianHorse: 1.7, chariots: 1.3, horseArchers: 1.6, camels: 1.6 },
+  phalanx: { heavyInf: 1.1, lineInf: 1.2, heavyCav: 1.4, lightCav: 1.3, elephant: 0.9, phalanx: 1, hypaspists: 1.05, companions: 1.4, thessalians: 1.4, archers: 1.3, slingers: 1.3, javelins: 1.2, persianHorse: 1.2, chariots: 1.2, horseArchers: 1.1, camels: 1.3 },
+  hypaspists: { heavyInf: 1.05, lineInf: 1.15, heavyCav: 0.95, lightCav: 0.85, elephant: 0.75, phalanx: 0.85, hypaspists: 1, companions: 0.95, thessalians: 0.95, archers: 1.3, slingers: 1.3, javelins: 1.2, persianHorse: 0.95, chariots: 1.1, horseArchers: 0.9, camels: 1.05 },
+  companions: { heavyInf: 0.55, lineInf: 0.7, heavyCav: 1.15, lightCav: 1.1, elephant: 0.45, phalanx: 0.35, hypaspists: 0.55, companions: 1, thessalians: 1.1, archers: 2.4, slingers: 2.4, javelins: 2.2, persianHorse: 1.25, chariots: 1.0, horseArchers: 1.2, camels: 0.8 },
+  thessalians: { heavyInf: 0.5, lineInf: 0.65, heavyCav: 1.05, lightCav: 1.05, elephant: 0.4, phalanx: 0.3, hypaspists: 0.5, companions: 0.9, thessalians: 1, archers: 2.2, slingers: 2.2, javelins: 2, persianHorse: 1.1, chariots: 0.95, horseArchers: 1.15, camels: 0.75 },
+  archers: { heavyInf: 0.5, lineInf: 0.6, heavyCav: 0.5, lightCav: 0.6, elephant: 0.4, phalanx: 0.4, hypaspists: 0.5, companions: 0.45, thessalians: 0.5, archers: 1, slingers: 1, javelins: 0.9, persianHorse: 0.5, chariots: 0.6, horseArchers: 0.7, camels: 0.6 },
+  slingers: { heavyInf: 0.5, lineInf: 0.6, heavyCav: 0.5, lightCav: 0.6, elephant: 0.4, phalanx: 0.4, hypaspists: 0.5, companions: 0.45, thessalians: 0.5, archers: 1, slingers: 1, javelins: 0.9, persianHorse: 0.5, chariots: 0.6, horseArchers: 0.7, camels: 0.6 },
+  javelins: { heavyInf: 0.6, lineInf: 0.7, heavyCav: 0.6, lightCav: 0.7, elephant: 0.5, phalanx: 0.5, hypaspists: 0.6, companions: 0.55, thessalians: 0.6, archers: 1.1, slingers: 1.1, javelins: 1, persianHorse: 0.6, chariots: 1.2, horseArchers: 0.8, camels: 0.75 },
+  persianHorse: { heavyInf: 0.5, lineInf: 0.65, heavyCav: 0.95, lightCav: 1, elephant: 0.4, phalanx: 0.45, hypaspists: 0.5, companions: 0.85, thessalians: 0.95, archers: 2.2, slingers: 2.2, javelins: 2, persianHorse: 1, chariots: 0.9, horseArchers: 1.1, camels: 0.75 },
+  chariots: { heavyInf: 1.2, lineInf: 1.6, heavyCav: 1.4, lightCav: 1.4, elephant: 0.7, phalanx: 0.7, hypaspists: 1.1, companions: 1.3, thessalians: 1.4, archers: 1.8, slingers: 1.8, javelins: 0.6, persianHorse: 1.4, chariots: 1, horseArchers: 1.4, camels: 1.2 },
+  horseArchers: { heavyInf: 0.35, lineInf: 0.45, heavyCav: 0.6, lightCav: 0.8, elephant: 0.4, phalanx: 0.25, hypaspists: 0.35, companions: 0.55, thessalians: 0.6, archers: 1.6, slingers: 1.6, javelins: 1.4, persianHorse: 0.7, chariots: 0.8, horseArchers: 1, camels: 0.8 },
+  camels: { heavyInf: 0.45, lineInf: 0.55, heavyCav: 1.3, lightCav: 1.4, elephant: 0.4, phalanx: 0.3, hypaspists: 0.45, companions: 1.2, thessalians: 1.3, archers: 1.8, slingers: 1.8, javelins: 1.6, persianHorse: 1.3, chariots: 0.9, horseArchers: 1.3, camels: 1 },
 };
 const isInf = (u) => TYPES[u.type].cls === 'inf';
 const isCav = (u) => TYPES[u.type].cls === 'cav';
@@ -164,7 +172,7 @@ function cannaeSetup() {
 const CANNAE_T = {
   id: 'cannae', riverX: RIVER_X, routeMinX: 0, routeMaxX: W - 6, maxY: H - 8, lakeY: 0, exitX: 0, escapeX: 0, escapeShare: 0, veterans: null, faces: 0,
   hills: [HILL], dead: [DEAD], areas: [], deploy: DEPLOY, wind: WIND, sight: [190, 210], reveal: 70,
-  flee: null, ai: null, elephants: false, lanes: false, enemyBroke: 'The Roman army has broken', mists: [], missiles: false,
+  flee: null, ai: null, beasts: false, lanes: false, enemyBroke: 'The Roman army has broken', mists: [], missiles: false,
 };
 let CUR = CANNAE_T;
 const LEFT = PI, RIGHT = 0, UP = -HALF_PI, DOWN = HALF_PI;
@@ -173,7 +181,7 @@ const ground = (o) => Object.assign({}, CANNAE_T, { riverX: 0, routeMinX: -40, r
 // The Trebia, December 218 BC. You hold the west bank; the Romans must wade the river to reach you.
 const TREBIA_T = ground({
   id: 'trebia', areas: [{ kind: 'river', x0: 575, x1: 618, y0: -50, y1: H + 50 }], dead: [{ x0: 330, x1: 520, y0: 342, y1: 412 }],
-  deploy: { x0: 40, x1: 530, y0: 14, y1: 410 }, sight: [300, 320], reveal: 46, elephants: true,
+  deploy: { x0: 40, x1: 530, y0: 14, y1: 410 }, sight: [300, 320], reveal: 46, beasts: true,
   flee: { carthage: [-1, 0], rome: [1, 0] }, ai: { rear: [1, 0] },
 });
 function trebiaSetup() {
@@ -231,7 +239,7 @@ function trasimeneSetup() {
 
 // Zama, 202 BC. Your last army: elephants in front, three lines of infantry behind them.
 const ZAMA_T = ground({
-  id: 'zama', deploy: { x0: 40, x1: 860, y0: 228, y1: 410 }, sight: [230, 250], elephants: true, lanes: true,
+  id: 'zama', deploy: { x0: 40, x1: 860, y0: 228, y1: 410 }, sight: [230, 250], beasts: true, lanes: true,
   enemyBroke: "Scipio's army has broken",
 });
 function zamaSetup() {
@@ -812,7 +820,7 @@ function step(b) {
       }
       if (facingWind(a)) pow *= 0.9; // dust in their eyes
       if (d.state === 'routing') pow *= 2.5;
-      if (CUR.elephants && a.type === 'elephant' && CUR.lanes && isInf(d)) pow *= 0.45; // the enemy opened lanes for them
+      if (CUR.beasts && TYPES[a.type].lanes && CUR.lanes && isInf(d)) pow *= 0.45; // the enemy opened lanes for them
       if (CUR.veterans && a.side === P) pow *= CUR.veterans.atk;
       dmg.set(d, dmg.get(d) + pow * K_CAS * dt);
       if (dir === 'front') { const pr = press.get(d), dd = Math.max(dist(a, d), 1); pr.x += (d.x - a.x) / dd * pow; pr.y += (d.y - a.y) / dd * pow; pr.p += pow; }
@@ -820,7 +828,7 @@ function step(b) {
       if (dir === 'flank') m *= 1.8; else if (dir === 'rear') m *= 2.8;
       if (dir === 'front' && isInf(a) && isInf(d)) m *= 0.4;
       if (a.chargeTime > 0) m *= 1.6;
-      if (CUR.elephants && a.type === 'elephant') m *= isCav(d) ? 1.8 : 1.4; // horses and men fear them
+      if (CUR.beasts && TYPES[a.type].fear) m *= isCav(d) ? TYPES[a.type].fear.cav : TYPES[a.type].fear.other; // horses and men fear them
       if (CUR.veterans && d.side === P) m *= CUR.veterans.mor;
       if (CUR.faces && a.side === P && isInf(a) && d.side === R && d.type === 'heavyCav') m *= CUR.faces; // spears thrust at riders' faces
       mor.set(d, mor.get(d) + m);
@@ -830,7 +838,7 @@ function step(b) {
       if (dir !== 'front' && a.side === P) { if (dir === 'rear') d.rearHits += dt; else d.flankHits += dt; }
     }
   }
-  if (CUR.elephants) trample(b, U, dmg, mor, dt);
+  if (CUR.beasts) trample(b, U, dmg, mor, dt);
 
   for (const u of U) {
     if (!alive(u)) continue;
@@ -1044,16 +1052,16 @@ function romanAI(b) {
   }
 }
 
-// Panicked elephants run blind and trample whoever is in the way — their own side included.
+// Panicked beasts run blind and trample whoever is in the way — their own side included.
 function trample(b, U, dmg, mor, dt) {
   for (const e of U) {
-    if (e.type !== 'elephant' || e.state !== 'routing') continue;
+    if (!TYPES[e.type].tramples || e.state !== 'routing') continue;
     for (const o of U) {
-      if (o === e || !alive(o) || o.type === 'general' || o.type === 'elephant' || !inContact(e, o)) continue;
+      if (o === e || !alive(o) || o.type === 'general' || TYPES[o.type].tramples || !inContact(e, o)) continue;
       dmg.set(o, dmg.get(o) + e.men * 0.9 * K_CAS * dt);
       mor.set(o, mor.get(o) + 1.4 * dt);
       const key = 'tr' + e.id + o.id;
-      if (!b.flags[key]) { b.flags[key] = 1; say(b, `Panicked elephants trample the ${o.name}!`, o.side === P ? 'bad' : 'good', o.side === P ? 'trampled' : 'enemyTrampled'); }
+      if (!b.flags[key]) { b.flags[key] = 1; say(b, `${TYPES[e.type].tramples} trample the ${o.name}!`, o.side === P ? 'bad' : 'good', o.side === P ? 'trampled' : 'enemyTrampled'); }
     }
   }
 }

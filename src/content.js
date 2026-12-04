@@ -53,9 +53,12 @@ export const CONTENT = {
       coast: { name: 'Along the coast', text: 'Fast. You arrive first and choose the crossing.' },
       inland: { name: 'Inland, at your ease', text: 'Fresh, but the satraps arrive first and hold the bank.' },
       night: { name: 'A night march', text: 'You arrive first, worn out, in the morning mist.' },
+      steady: { name: 'At a steady pace', text: 'Your men arrive fresh, and the enemy is ready for you.' },
+      forced: { name: 'A forced march', text: 'You arrive first, before they have formed, and tired.' },
     },
+    holders: { greeks: 'GREEK', persia: 'PERSIAN', rome: 'ROMAN', carthage: 'CARTHAGINIAN', india: 'INDIAN', arabia: 'ARABIAN' },
     groundNames: { bank: 'the steep bank', fords: 'three fords', mist: 'mist on the river' },
-    cities: { pella: 'Pella', aegae: 'Aegae', larissa: 'Larissa', amphipolis: 'Amphipolis', athens: 'Athens', thebes: 'Thebes', sardis: 'Sardis', tyre: 'Tyre', memphis: 'Memphis', babylon: 'Babylon', persepolis: 'Persepolis' },
+    cities: { pella: 'Pella', aegae: 'Aegae', larissa: 'Larissa', amphipolis: 'Amphipolis', athens: 'Athens', thebes: 'Thebes', sardis: 'Sardis', tyre: 'Tyre', memphis: 'Memphis', babylon: 'Babylon', persepolis: 'Persepolis', maracanda: 'Maracanda', taxila: 'Taxila', rome: 'Rome', carthage: 'Carthage', gerrha: 'Gerrha' },
     // the map's cards (setup only; what really happened is told in each battle's debrief)
     nodes: {
       pella: 'Your capital: treasury, recruits, and your mother’s intrigues.',
@@ -69,6 +72,11 @@ export const CONTENT = {
       memphis: 'Egypt has no love for its Persian masters.',
       babylon: 'The greatest city in the world.',
       persepolis: 'The ceremonial heart of the Persian kings.',
+      maracanda: 'The great oasis city of Sogdiana, on the road to the steppe.',
+      taxila: 'A rich Indian city between the Indus and the Hydaspes.',
+      gerrha: 'A trading city of the Arabian coast, rich in incense.',
+      persianGate: 'A narrow pass on the road to Persepolis, walled across.',
+      jaxartes: 'The river at the edge of the empire. Beyond it, the Scythians.',
       chaeronea: 'Athens and Thebes have joined against your father.',
       granicus: 'The satraps of Asia Minor wait behind a river with steep banks.',
       issus: 'The Great King himself, on a narrow plain between the mountains and the sea.',
@@ -79,6 +87,9 @@ export const CONTENT = {
       arabia: 'He was planning this campaign when he died. You might live long enough to fight it.',
     },
     epithets: {
+      lord: { name: 'Lord of the World', why: 'earned by holding every land on the map at once' },
+      great: { name: 'the Great', why: 'earned by holding Babylon and Persepolis' },
+      western: { name: 'the Western', why: 'earned by beating Rome and Carthage' },
       unconquered: { name: 'the Unconquered', why: 'earned by never losing a battle' },
       swift: { name: 'the Swift', why: 'earned by winning the Granicus by the age of twenty' },
       fox: { name: 'the Fox', why: 'earned by springing an ambush' },
@@ -90,9 +101,9 @@ export const CONTENT = {
     },
     deeds: { heldTheLine: 'for winning without a unit breaking', ambush: 'for springing an ambush', fell: 'for falling in battle' },
     // the real Alexander, for the legacy screen (no battle's outcome is told here that its debrief has not)
-    real: { name: 'THE REAL ALEXANDER', text: 'Died at Babylon in 323 BC, aged 32. His empire ran from Greece to the Indus.', regions: ['Macedon', 'Thessaly', 'Thrace', 'Greece', 'Asia Minor', 'Egypt', 'Persia', 'India'] },
-    notBuilt: 'Issus, Tyre and Gaugamela are not built yet: your world waits for them.',
-    places: { issus: 'Issus', tyre: 'Tyre', gaugamela: 'Gaugamela', hydaspes: 'The Hydaspes', rome: 'Rome', carthage: 'Carthage', arabia: 'Arabia' },
+    real: { name: 'THE REAL ALEXANDER', text: 'Died at Babylon in 323 BC, aged 32. His empire ran from Greece to the Indus.', regions: ['Macedon', 'Thessaly', 'Thrace', 'Greece', 'Asia Minor', 'Phoenicia', 'Egypt', 'Mesopotamia', 'Persia', 'Sogdiana', 'India'] },
+    notBuilt: 'The rest of the world is not built yet: it waits for you.',
+    places: { issus: 'Issus', tyre: 'Tyre', gaugamela: 'Gaugamela', persianGate: 'The Persian Gate', jaxartes: 'The Jaxartes', hydaspes: 'The Hydaspes', rome: 'Rome', carthage: 'Carthage', arabia: 'Arabia' },
     // a season's news; {city}, {battle}, {unit}, {route} and {doctrine} are filled in
     report: {
       march: 'You march on {battle}: {route}.', raised: '{city} raised {unit}.', dismissed: '{unit} went home.', drilled: 'Your army learned the {doctrine}.',

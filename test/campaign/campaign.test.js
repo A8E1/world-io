@@ -135,9 +135,49 @@ test('the slice: after the Granicus there is no battle left to build, so the lif
   assert.ok(K.legacy(L).world.includes('Asia Minor'));
 });
 
+test('the known world: every battle and city is on the map, every city raises troops the engine knows, every region is held city by city', () => {
+  for (const [id, B] of Object.entries(K.BATTLES)) {
+    for (const o of B.opens) assert.ok(K.BATTLES[o], `${id} opens ${o}`);
+    for (const c of B.loseCities) assert.ok(K.CITIES[c], `${id} can lose ${c}`);
+    assert.ok(B.routes.length, `${id} has a way to march on it`);
+    if (B.built) assert.ok(E.SCENARIOS[id], `${id} is built in the engine`);
+    for (const r of B.routes) if (r.ground && B.built) assert.ok(E.SCENARIOS[id].grounds[r.ground], `${id}: route ${r.id} leads to ground the engine has`);
+  }
+  for (const [id, c] of Object.entries(K.CITIES)) {
+    assert.ok(K.TROOPS[c.troops] && E.TYPES[K.TROOPS[c.troops].type], `${id} raises troops the engine knows`);
+    if (c.wonAt) assert.ok(K.BATTLES[c.wonAt], `${id} is won at a battle on the map`);
+  }
+  const inRegions = K.REGIONS.flatMap((r) => r.cities);
+  assert.deepEqual(inRegions.slice().sort(), Object.keys(K.CITIES).sort(), 'every city is in exactly one region');
+  assert.equal(new Set(inRegions).size, inRegions.length);
+});
+
+test('every kind of troops finds a place in the line, even when its own places are taken', () => {
+  const L = won(born());
+  for (const T of Object.keys(K.TROOPS)) {
+    const city = Object.keys(K.CITIES).find((c) => K.CITIES[c].troops === T);
+    const held = { ...L, cities: { ...L.cities, [city]: { holder: 'you', loyalty: 9, garrison: null } }, army: L.army.slice(0, 8) };
+    const next = K.decide(held, { id: 'army', city }).life, u = next.army.at(-1);
+    assert.equal(u.type, K.TROOPS[T].type); assert.ok(u.role, `${T} has a role`);
+  }
+});
+
+test('approach: you march on any open battle that is built; one not built yet waits on the map', () => {
+  const L = won(born());
+  assert.ok(L.open.includes('rome'), 'Chaeronea opens the road west too');
+  const ap = K.choices(L).find((c) => c.id === 'approach');
+  assert.deepEqual(ap.battles, ['granicus']);
+  assert.ok(ap.options.every((o) => o.battle === 'granicus'));
+  assert.deepEqual(K.decide(L, { id: 'approach', battle: 'granicus', route: 'night' }).life.pending, { battle: 'granicus', route: 'night' });
+  assert.throws(() => K.decide(L, { id: 'approach', battle: 'rome', route: 'steady' }), /no such route/);
+});
+
 test('a saved game is read back only if this version understands it', () => {
   assert.equal(K.restore(null), null); assert.equal(K.restore({ meta: { v: 99 } }), null);
   const L = born(); assert.deepEqual(K.restore(JSON.parse(JSON.stringify({ meta, life: L }))), { meta, life: L });
+  const old = JSON.parse(JSON.stringify(L)); delete old.cities.gerrha; delete old.cities.rome;
+  const back = K.restore({ meta, life: old }).life;
+  assert.equal(back.cities.gerrha.holder, 'arabia'); assert.equal(back.cities.rome.holder, 'rome');
 });
 
 test('pacing: a full life, from Chaeronea at 18 to 50, fits in 30 to 60 minutes', () => {

@@ -1,6 +1,6 @@
 // Shapes of the battle engine's data. Checked by `npm run typecheck` (see jsconfig.json).
 export type Side = 'carthage' | 'rome';
-export type UnitType = 'heavyInf' | 'lineInf' | 'heavyCav' | 'lightCav' | 'elephant' | 'general' | 'phalanx' | 'hypaspists' | 'companions' | 'thessalians' | 'archers' | 'slingers' | 'javelins' | 'persianHorse';
+export type UnitType = 'heavyInf' | 'lineInf' | 'heavyCav' | 'lightCav' | 'elephant' | 'general' | 'phalanx' | 'hypaspists' | 'companions' | 'thessalians' | 'archers' | 'slingers' | 'javelins' | 'persianHorse' | 'chariots' | 'horseArchers' | 'camels';
 export type ScenarioId = 'cannae' | 'trebia' | 'trasimene' | 'zama' | 'pharsalus' | 'chaeronea' | 'granicus';
 export type UnitState = 'ok' | 'routing' | 'dead';
 
