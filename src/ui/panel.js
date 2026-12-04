@@ -25,7 +25,10 @@ function story(u, b) {
   if (dirs.includes('flank')) return 'Attacked in the flank!';
   const h = E.general(b, E.P);
   if (dirs.length && u.morale < 45) return h && h.state !== 'dead' && E.dist(h, u) < 95 ? `${h.name} is among them. Bloodied, but holding.` : 'Giving ground step by step.';
-  if (u.fatigue > 30 && E.areaAt(u, ground()) === 'river') return 'Wading the icy river.';
+  const k = E.areaAt(u, ground());
+  if (dirs.length && k && E.TERRAIN[k].footing) return k === 'stream' ? 'Fighting in the water, below the enemy.' : 'Climbing the bank under their darts.';
+  if (u.fatigue > 30 && k === 'river') return 'Wading the icy river.';
+  if (u.moving && k === 'stream') return 'Wading the river.';
   if (dirs.length) return 'Locked in the fight, front to front.';
   if (u.fatigue > 65) return 'Exhausted. They need a rest.';
   if (u.moving) return 'On the march.';
@@ -41,6 +44,7 @@ function panelHTML() {
       if (E.onHill(u, ground())) fx.push(['+', RG ? `On high ground: shoots ${Math.round((E.TERRAIN.hill.range - 1) * 100)}% further` : 'On high ground: +20% when charging downhill']);
       if (E.inDeadGround(u, ground())) fx.push(['+', k === 'woods' ? 'In the woods: can hide until it moves; arrows lose half their force' : 'Dead ground: can hide until it moves']);
       if (k === 'rough') fx.push(['−', 'Rough ground: slow going, and horsemen cannot gather a charge']);
+      if (RG && ground().areas.some((A) => A.kind === 'stream')) fx.push(['+', 'Can shoot across the river from the near bank']);
       if (RG) fx.push(['·', `${RG.ammo} volleys of ${RG.what} · reach ${RG.range} · shoots only when halted, with a clear line`]);
       if (u.hidden) fx.push(['−', 'Your line is thinner while they wait']);
       if (!fx.length) fx.push(['·', ground().dead.length ? 'Drag it into dead ground to set an ambush' : 'Drag it anywhere in the blue zone']);
@@ -53,7 +57,7 @@ function panelHTML() {
     }
     const cannae = S.scn === 'cannae';
     return `<div class="kicker">SCOUT REPORT</div>
-      <div class="serif" style="font-size:12px;line-height:1.55;margin-top:6px;color:#3B3830">${battleText().scout}</div>
+      <div class="serif" style="font-size:12px;line-height:1.55;margin-top:6px;color:#3B3830">${battleText().scout}${battleText().grounds ? ' ' + esc(battleText().grounds[(S.myth && S.myth.opts.ground) || 'bank']) : ''}</div>
       ${cannae ? `<div class="kicker sec">FORMATION</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">${E.PRESETS.map((k) => `<button class="sm ${S.formation === k ? 'on' : ''}" data-act="formation" data-k="${k}">${esc(E.FORMATIONS[k].name)}</button>`).join('')}</div>
       <button class="sm" style="width:100%;margin-top:6px" data-act="formations">Formations guide</button>` : ''}

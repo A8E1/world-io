@@ -15,6 +15,7 @@ const unitView = (u) => ({
   hidden: !!u.hidden, seen: !!u.seen, pending: u.pending ? u.pending.length : 0, order: u.order ? u.order.type : null,
   nextOrder: u.pending && u.pending.length ? u.pending[0].order.type : null, beasts: u.beasts || 0,
   ammo: u.ammo === undefined ? null : u.ammo, evading: !!u.evading,
+  veiled: !!(B() && u.side === E.P && E.concealed(B(), u)), // hidden from the enemy right now (ambush, mist)
 });
 
 export function installHook() {

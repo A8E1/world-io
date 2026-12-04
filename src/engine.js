@@ -78,21 +78,24 @@ const TYPES = {
   archers: { label: 'Archers', cls: 'light', shape: 'ring', tone: 'light', speed: 12, turn: 2.4, atk: 0.3, resist: 1.5, guard: 2, missile: 0.6, ranged: { range: 100, arc: 1.1, reload: 120, ammo: 24, shot: 1.4, what: 'arrows' }, skirmish: 34, tip: 'Long range · deadly to horses and skirmishers, and to any flank' },
   slingers: { label: 'Slingers', cls: 'light', shape: 'ring', tone: 'light', speed: 13, turn: 2.4, atk: 0.3, resist: 1.5, guard: 2, missile: 0.6, ranged: { range: 85, arc: 1.0, reload: 120, ammo: 30, shot: 1.2, what: 'stones' }, skirmish: 32, tip: 'Many volleys · from high ground they outrange archers' },
   javelins: { label: 'Javelin skirmishers', cls: 'light', shape: 'ring', tone: 'light', speed: 14, turn: 2.6, atk: 0.55, resist: 1.3, guard: 2, missile: 0.6, ranged: { range: 42, arc: 0.9, reload: 150, ammo: 5, shot: 2.2, what: 'javelins' }, skirmish: 26, tip: 'A few javelins thrown close · then away before the spears arrive' },
+  // Persia
+  persianHorse: { label: 'Persian horse', cls: 'cav', shape: 'triangle', tone: 'light', speed: 32, turn: 2.8, atk: 1.05, resist: 0.9, missile: 1.1, tip: 'Darts and curved swords · strong from above, outmatched by lances at close quarters' },
 };
 // Matchups in melee, attacker (row) against defender (column). Every type has a full row and column.
 const VS = {
-  heavyInf: { heavyInf: 1, lineInf: 1.1, heavyCav: 0.9, lightCav: 0.8, elephant: 0.7, phalanx: 0.8, hypaspists: 0.95, companions: 0.9, thessalians: 0.9, archers: 1.3, slingers: 1.3, javelins: 1.2 },
-  lineInf: { heavyInf: 0.9, lineInf: 1, heavyCav: 0.85, lightCav: 0.8, elephant: 0.6, phalanx: 0.7, hypaspists: 0.85, companions: 0.85, thessalians: 0.85, archers: 1.2, slingers: 1.2, javelins: 1.1 },
-  heavyCav: { heavyInf: 0.45, lineInf: 0.6, heavyCav: 1, lightCav: 0.9, elephant: 0.4, phalanx: 0.3, hypaspists: 0.45, companions: 0.9, thessalians: 1, archers: 2.2, slingers: 2.2, javelins: 2 },
-  lightCav: { heavyInf: 0.3, lineInf: 0.35, heavyCav: 0.75, lightCav: 1, elephant: 0.9, phalanx: 0.2, hypaspists: 0.3, companions: 0.7, thessalians: 0.8, archers: 2.2, slingers: 2.2, javelins: 2 },
-  elephant: { heavyInf: 1.3, lineInf: 1.5, heavyCav: 1.7, lightCav: 1.7, elephant: 1, phalanx: 1.1, hypaspists: 1.3, companions: 1.7, thessalians: 1.7, archers: 1.6, slingers: 1.6, javelins: 1.4 },
-  phalanx: { heavyInf: 1.1, lineInf: 1.2, heavyCav: 1.4, lightCav: 1.3, elephant: 0.9, phalanx: 1, hypaspists: 1.05, companions: 1.4, thessalians: 1.4, archers: 1.3, slingers: 1.3, javelins: 1.2 },
-  hypaspists: { heavyInf: 1.05, lineInf: 1.15, heavyCav: 0.95, lightCav: 0.85, elephant: 0.75, phalanx: 0.85, hypaspists: 1, companions: 0.95, thessalians: 0.95, archers: 1.3, slingers: 1.3, javelins: 1.2 },
-  companions: { heavyInf: 0.55, lineInf: 0.7, heavyCav: 1.15, lightCav: 1.1, elephant: 0.45, phalanx: 0.35, hypaspists: 0.55, companions: 1, thessalians: 1.1, archers: 2.4, slingers: 2.4, javelins: 2.2 },
-  thessalians: { heavyInf: 0.5, lineInf: 0.65, heavyCav: 1.05, lightCav: 1.05, elephant: 0.4, phalanx: 0.3, hypaspists: 0.5, companions: 0.9, thessalians: 1, archers: 2.2, slingers: 2.2, javelins: 2 },
-  archers: { heavyInf: 0.5, lineInf: 0.6, heavyCav: 0.5, lightCav: 0.6, elephant: 0.4, phalanx: 0.4, hypaspists: 0.5, companions: 0.45, thessalians: 0.5, archers: 1, slingers: 1, javelins: 0.9 },
-  slingers: { heavyInf: 0.5, lineInf: 0.6, heavyCav: 0.5, lightCav: 0.6, elephant: 0.4, phalanx: 0.4, hypaspists: 0.5, companions: 0.45, thessalians: 0.5, archers: 1, slingers: 1, javelins: 0.9 },
-  javelins: { heavyInf: 0.6, lineInf: 0.7, heavyCav: 0.6, lightCav: 0.7, elephant: 0.5, phalanx: 0.5, hypaspists: 0.6, companions: 0.55, thessalians: 0.6, archers: 1.1, slingers: 1.1, javelins: 1 },
+  heavyInf: { heavyInf: 1, lineInf: 1.1, heavyCav: 0.9, lightCav: 0.8, elephant: 0.7, phalanx: 0.8, hypaspists: 0.95, companions: 0.9, thessalians: 0.9, archers: 1.3, slingers: 1.3, javelins: 1.2, persianHorse: 0.9 },
+  lineInf: { heavyInf: 0.9, lineInf: 1, heavyCav: 0.85, lightCav: 0.8, elephant: 0.6, phalanx: 0.7, hypaspists: 0.85, companions: 0.85, thessalians: 0.85, archers: 1.2, slingers: 1.2, javelins: 1.1, persianHorse: 0.85 },
+  heavyCav: { heavyInf: 0.45, lineInf: 0.6, heavyCav: 1, lightCav: 0.9, elephant: 0.4, phalanx: 0.3, hypaspists: 0.45, companions: 0.9, thessalians: 1, archers: 2.2, slingers: 2.2, javelins: 2, persianHorse: 1.05 },
+  lightCav: { heavyInf: 0.3, lineInf: 0.35, heavyCav: 0.75, lightCav: 1, elephant: 0.9, phalanx: 0.2, hypaspists: 0.3, companions: 0.7, thessalians: 0.8, archers: 2.2, slingers: 2.2, javelins: 2, persianHorse: 0.8 },
+  elephant: { heavyInf: 1.3, lineInf: 1.5, heavyCav: 1.7, lightCav: 1.7, elephant: 1, phalanx: 1.1, hypaspists: 1.3, companions: 1.7, thessalians: 1.7, archers: 1.6, slingers: 1.6, javelins: 1.4, persianHorse: 1.7 },
+  phalanx: { heavyInf: 1.1, lineInf: 1.2, heavyCav: 1.4, lightCav: 1.3, elephant: 0.9, phalanx: 1, hypaspists: 1.05, companions: 1.4, thessalians: 1.4, archers: 1.3, slingers: 1.3, javelins: 1.2, persianHorse: 1.2 },
+  hypaspists: { heavyInf: 1.05, lineInf: 1.15, heavyCav: 0.95, lightCav: 0.85, elephant: 0.75, phalanx: 0.85, hypaspists: 1, companions: 0.95, thessalians: 0.95, archers: 1.3, slingers: 1.3, javelins: 1.2, persianHorse: 0.95 },
+  companions: { heavyInf: 0.55, lineInf: 0.7, heavyCav: 1.15, lightCav: 1.1, elephant: 0.45, phalanx: 0.35, hypaspists: 0.55, companions: 1, thessalians: 1.1, archers: 2.4, slingers: 2.4, javelins: 2.2, persianHorse: 1.25 },
+  thessalians: { heavyInf: 0.5, lineInf: 0.65, heavyCav: 1.05, lightCav: 1.05, elephant: 0.4, phalanx: 0.3, hypaspists: 0.5, companions: 0.9, thessalians: 1, archers: 2.2, slingers: 2.2, javelins: 2, persianHorse: 1.1 },
+  archers: { heavyInf: 0.5, lineInf: 0.6, heavyCav: 0.5, lightCav: 0.6, elephant: 0.4, phalanx: 0.4, hypaspists: 0.5, companions: 0.45, thessalians: 0.5, archers: 1, slingers: 1, javelins: 0.9, persianHorse: 0.5 },
+  slingers: { heavyInf: 0.5, lineInf: 0.6, heavyCav: 0.5, lightCav: 0.6, elephant: 0.4, phalanx: 0.4, hypaspists: 0.5, companions: 0.45, thessalians: 0.5, archers: 1, slingers: 1, javelins: 0.9, persianHorse: 0.5 },
+  javelins: { heavyInf: 0.6, lineInf: 0.7, heavyCav: 0.6, lightCav: 0.7, elephant: 0.5, phalanx: 0.5, hypaspists: 0.6, companions: 0.55, thessalians: 0.6, archers: 1.1, slingers: 1.1, javelins: 1, persianHorse: 0.6 },
+  persianHorse: { heavyInf: 0.5, lineInf: 0.65, heavyCav: 0.95, lightCav: 1, elephant: 0.4, phalanx: 0.45, hypaspists: 0.5, companions: 0.85, thessalians: 0.95, archers: 2.2, slingers: 2.2, javelins: 2, persianHorse: 1 },
 };
 const isInf = (u) => TYPES[u.type].cls === 'inf';
 const isCav = (u) => TYPES[u.type].cls === 'cav';
@@ -101,6 +104,7 @@ const isCav = (u) => TYPES[u.type].cls === 'cav';
 // ellipses in `hills` and read their numbers from here.
 //   speed   march speed inside · tire: extra fatigue per second · hide: an ambush can wait here
 //   cover   share of missile damage that still gets through · noCharge: horsemen cannot gather a charge here
+//   footing how well men standing here fight: they hit × footing, are hit ÷ footing, and pikes lose their hedge (guard)
 const TERRAIN = {
   hill: { label: 'High ground', attack: 1.2, range: 1.3 },
   mist: { label: 'Mist', range: 0.5 }, // circles in a ground's `mists`
@@ -108,6 +112,8 @@ const TERRAIN = {
   ford: { label: 'Ford', speed: 0.7, tire: 1.2 },
   rough: { label: 'Rough ground', speed: 0.65, tire: 0.6, noCharge: true },
   woods: { label: 'Woods', speed: 0.6, hide: true, cover: 0.5 },
+  stream: { label: 'Deep water', speed: 0.5, tire: 1.6, footing: 0.6 }, // the Granicus: fast, deep in places, but no Trebia
+  bank: { label: 'Steep bank', speed: 0.55, tire: 0.8, noCharge: true, footing: 0.6 }, // climbing out of the water under the enemy's eyes
 };
 // a volley: casualties per man shooting, and how hard it shakes the men it lands on
 const K_SHOT = 0.0055, K_SHOCK = 700;
@@ -336,11 +342,71 @@ function mythSetup(A, o) {
   const U = [];
   for (const d of o.army || A.you) U.push(mkUnit(Object.assign({ side: P, a: UP }, d, { x: A.at[d.role][0], y: A.at[d.role][1] }, o.fatigue ? { fatigue: o.fatigue } : {})));
   U.push(mkUnit({ id: 'you', role: 'general', type: 'general', side: P, a: UP, name: o.name || 'The prince', men: 1, x: A.general[0], y: A.general[1], w: 18, d: 18, ...(o.wounds ? { hp: 100 - 15 * o.wounds } : {}) }));
-  for (const d of A.enemy) U.push(mkUnit(Object.assign({ side: R, a: DOWN }, d, o.enemyScale && d.type !== 'general' ? { men: Math.round(d.men * o.enemyScale) } : {})));
+  const dy = (A.shift && o.ground && A.shift[o.ground]) || 0; // where the enemy stands depends on who arrived first
+  for (const d of A.enemy) U.push(mkUnit(Object.assign({ side: R, a: DOWN }, d, dy ? { y: d.y + dy } : {}, o.enemyScale && d.type !== 'general' ? { men: Math.round(d.men * o.enemyScale) } : {})));
   return U;
 }
 /** @param {BattleOpts} [o] */
 function chaeroneaSetup(o) { return mythSetup(CHAERONEA_ARMIES, o); }
+
+// The Granicus, May 334 BC (Mythical General mode). The river runs between the armies; the satraps'
+// horse lines the top of the far bank and their Greek mercenaries stand on the rise behind (Arrian
+// 1.14). Deep water and steep banks are in Arrian 1.13 and Plutarch, Alexander 16; the fords are
+// invented, and where exactly the battle was fought is debated. Your Approach decides the ground:
+//   bank   the satraps arrived first: their horse waits at the edge of the steep bank (the historical day)
+//   fords  you arrived first and chose the crossing: three fords, the enemy still forming on the rise
+//   mist   a night march: as at the fords, under morning mist that hides men in it until the enemy is close;
+//          the satraps, unable to see, ride at whatever comes near
+const GRANICUS_RIVER = { kind: 'stream', x0: -50, x1: W + 50, y0: 196, y1: 224 };
+const GRANICUS_BANK = { kind: 'bank', x0: -50, x1: W + 50, y0: 146, y1: 196 };
+const GRANICUS_FORDS = [{ kind: 'ford', x0: 70, x1: 150, y0: 144, y1: 226 }, { kind: 'ford', x0: 410, x1: 490, y0: 144, y1: 226 }, { kind: 'ford', x0: 740, x1: 820, y0: 144, y1: 226 }];
+const granicusGround = (o) => ground(Object.assign({
+  id: 'granicus', missiles: true,
+  hills: [{ x: 150, y: 84, rx: 214, ry: 74 }, { x: 450, y: 82, rx: 224, ry: 76 }, { x: 750, y: 84, rx: 214, ry: 74 }],
+  deploy: { x0: 40, x1: 860, y0: 236, y1: 406 }, sight: [240, 260], reveal: 56,
+  ai: { rear: [0, -1], holdInf: true, holdCav: true, patience: 1e9 }, // they hold the high ground and wait for you
+  enemyBroke: 'The satraps’ line has broken',
+}, o));
+const GRANICUS_T = granicusGround({
+  areas: [{ kind: 'ford', x0: 40, x1: 104, y0: 144, y1: 226 }, GRANICUS_BANK, GRANICUS_RIVER],
+  ai: { rear: [0, -1], holdInf: true, holdCav: true, patience: 1e9, standFast: true }, // on the edge of the bank, they need not come down
+});
+const GRANICUS_GROUNDS = {
+  bank: GRANICUS_T,
+  fords: granicusGround({ areas: [...GRANICUS_FORDS, GRANICUS_BANK, GRANICUS_RIVER], ai: { rear: [0, -1], holdInf: true, holdCav: true, patience: 1e9, standFast: true } }),
+  mist: granicusGround({
+    areas: [...GRANICUS_FORDS, GRANICUS_BANK, GRANICUS_RIVER], sight: [150, 170], mistHides: true,
+    mists: [40, 170, 300, 430, 560, 690, 820].map((x, i) => ({ x, y: 204 + (i % 2) * 10, r: 64 })), // over the water and the near bank
+  }),
+};
+const GRANICUS_ARMIES = {
+  you: [ // Arrian 1.14: the Companions on the right with the archers and Agrianians, the Thessalians on the left
+    { id: 'thessalians', role: 'horseL', type: 'thessalians', name: 'Thessalian horse', men: 1800, w: 44, d: 16 },
+    { id: 'thracians', role: 'screenL', type: 'javelins', name: 'Thracian javelinmen', men: 1000, w: 60, d: 10 },
+    { id: 'phalanxL', role: 'centreL', type: 'phalanx', name: 'Phalanx (left)', men: 6000, w: 70, d: 24 },
+    { id: 'phalanxC', role: 'centre', type: 'phalanx', name: 'Phalanx (centre)', men: 6000, w: 70, d: 24 },
+    { id: 'phalanxR', role: 'centreR', type: 'phalanx', name: 'Phalanx (right)', men: 6000, w: 70, d: 24 },
+    { id: 'archers', role: 'screenR', type: 'archers', name: 'Archers & Agrianians', men: 1000, w: 54, d: 10 },
+    { id: 'hypaspists', role: 'footR', type: 'hypaspists', name: 'Hypaspists', men: 3000, w: 52, d: 20 },
+    { id: 'lancers', role: 'flankR', type: 'lightCav', name: 'Lancers & Paeonians', men: 900, w: 40, d: 14 },
+    { id: 'companions', role: 'horseR', type: 'companions', name: 'Companion cavalry', men: 1800, w: 46, d: 16 },
+  ],
+  at: { horseL: [96, 296], screenL: [230, 248], centreL: [200, 292], centre: [330, 292], centreR: [460, 292], screenR: [610, 248], footR: [580, 292], flankR: [690, 262], horseR: [790, 296], footL: [110, 350], reserve1: [270, 352], reserve2: [560, 352] },
+  general: [440, 360],
+  enemy: [ // dense squadrons on their left, facing where Alexander rode (Arrian 1.14)
+    { id: 'horseR', type: 'persianHorse', name: 'Persian horse (right)', men: 3400, x: 150, y: 124, w: 70, d: 16 },
+    { id: 'horse2', type: 'persianHorse', name: 'Persian horse', men: 3400, x: 310, y: 124, w: 70, d: 16 },
+    { id: 'horseC', type: 'persianHorse', name: 'The satraps’ kinsmen', men: 3400, x: 465, y: 124, w: 70, d: 16 },
+    { id: 'horse4', type: 'persianHorse', name: 'Persian horse', men: 3400, x: 620, y: 124, w: 70, d: 16 },
+    { id: 'horseL', type: 'persianHorse', name: 'Massed horse (left)', men: 4400, x: 775, y: 120, w: 74, d: 22 },
+    { id: 'mercsR', type: 'heavyInf', name: 'Greek mercenaries', men: 5500, x: 300, y: 62, w: 84, d: 22 },
+    { id: 'mercsL', type: 'heavyInf', name: 'Greek mercenaries (left)', men: 5500, x: 610, y: 62, w: 84, d: 22 },
+    { id: 'satraps', type: 'general', name: 'The satraps', men: 1, x: 460, y: 46, w: 18, d: 18 },
+  ],
+  shift: { fords: -30, mist: -30 }, // you arrived first: they are still forming on the rise
+};
+/** @param {BattleOpts} [o] */
+function granicusSetup(o) { return mythSetup(GRANICUS_ARMIES, o); }
 
 /** Every playable battle: its ground, its armies, and the ids of the two commanders. */
 const SCENARIOS = {
@@ -350,6 +416,7 @@ const SCENARIOS = {
   zama: { id: 'zama', T: ZAMA_T, setup: zamaSetup, player: 'hannibal', enemy: 'scipio' },
   pharsalus: { id: 'pharsalus', T: PHARSALUS_T, setup: pharsalusSetup, player: 'caesar', enemy: 'pompey' },
   chaeronea: { id: 'chaeronea', T: CHAERONEA_T, setup: chaeroneaSetup, player: 'you', enemy: 'chares' },
+  granicus: { id: 'granicus', T: GRANICUS_T, grounds: GRANICUS_GROUNDS, setup: granicusSetup, player: 'you', enemy: 'satraps' },
 };
 
 // Formations place your units by role, not by name, so the same presets serve any army laid out
@@ -505,10 +572,11 @@ function mod(b, u, key) {
   }
   return v;
 }
-/** Hidden from the enemy: lying in ambush, or inside your own mist with no enemy close. */
+/** Hidden from the enemy: lying in ambush, or inside your own mist (or a ground's hiding mist) with no enemy close. */
 function concealed(b, u) {
   if (u.hidden) return true;
-  if (!b.effects.length || mod(b, u, 'conceal') === null) return false;
+  const fog = b.T.mistHides && inMist(u, b.T);
+  if (!fog && (!b.effects.length || mod(b, u, 'conceal') === null)) return false;
   for (const e of b.units) if (e.side !== u.side && fighting(e) && e.type !== 'general' && dist(e, u) < 40) return false;
   return true;
 }
@@ -730,12 +798,18 @@ function step(b) {
       if (dir !== 'front') vs = Math.max(vs, 1);
       const dirMul = dir === 'front' ? 1 : dir === 'flank' ? 2.2 : 3.2;
       let pow = Math.min(a.men, 9000) * TYPES[a.type].atk * vs * dirMul * (1 - 0.4 * a.fatigue / 100);
-      const DT = TYPES[d.type]; if (dir === 'front' ? DT.guard : DT.exposed) pow *= dir === 'front' ? DT.guard : DT.exposed;
+      const DT = TYPES[d.type], kd = CUR.areas.length ? areaAt(d) : null, rough = !!(kd && TERRAIN[kd].footing);
+      if (dir === 'front' ? DT.guard && !rough : DT.exposed) pow *= dir === 'front' ? DT.guard : DT.exposed; // no hedge of pikes on broken footing
       if (b.effects.length && dir === 'front') { const gm = mod(b, d, 'guard'); if (gm !== null) pow *= gm; }
       pow /= foes.length;
       if (attackDir(a, d) !== 'front') pow *= 0.35;
       if (a.chargeTime > 0) pow *= 1.9;
       if (onHill(a) && !onHill(d)) pow *= TERRAIN.hill.attack;
+      if (CUR.areas.length) { // fighting up out of the water: men there hit softer and fall faster
+        const ka = areaAt(a);
+        if (ka && TERRAIN[ka].footing) pow *= TERRAIN[ka].footing;
+        if (rough) pow /= TERRAIN[kd].footing;
+      }
       if (facingWind(a)) pow *= 0.9; // dust in their eyes
       if (d.state === 'routing') pow *= 2.5;
       if (CUR.elephants && a.type === 'elephant' && CUR.lanes && isInf(d)) pow *= 0.45; // the enemy opened lanes for them
@@ -987,7 +1061,8 @@ function trample(b, U, dmg, mor, dt) {
 // The enemy commander for every battle but Cannae (Cannae keeps romanAI, unchanged, so its
 // committed replays stay exact). Its habits come from the battle's ground: `rear` is the
 // direction behind its own lines, `march` keeps a column on the road until it is attacked,
-// `holdInf` keeps the infantry standing to receive a charge.
+// `holdInf` keeps the infantry standing to receive a charge, `holdCav` the horsemen too; with
+// `standFast` they keep their ground even when the enemy comes close, and fight where they stand.
 function enemyAI(b) {
   const A = CUR.ai, U = b.units;
   const foes = U.filter((u) => u.side === P && fighting(u) && u.type !== 'general' && !concealed(b, u));
@@ -1021,7 +1096,7 @@ function enemyAI(b) {
     const near = foes.filter((f) => dist(u, f) < 75);
     // caught in a trap, men with no enemy close by try to get out the way they came
     if (A.escapeW && !foes.some((f) => dist(u, f) < 140)) { u.order = { type: 'move', x: A.escapeW.x, y: A.escapeW.y }; continue; }
-    if (A.holdInf && (b.t < A.patience || b.stats.firstContact !== null) && isInf(u) && !near.length) { if (u.order && u.order.type === 'charge') u.order = null; continue; }
+    if ((A.holdInf && isInf(u) || A.holdCav && isCav(u)) && (b.t < A.patience || b.stats.firstContact !== null) && (A.standFast || !near.length)) { if (u.order && u.order.type === 'charge') u.order = null; continue; }
     let best = null, bs = 1e9;
     for (const f of foes) {
       let s = dist(u, f);

@@ -13,10 +13,11 @@ export function offer(unlocked) {
   };
 }
 
-/** Sets up the pre-battle choices for battle `scn`. `you`: { name, age, year }; `unlocked`: { doctrines, abilities }; `stakes`: { win, lose }. */
-export function prepare(scn, you, unlocked, stakes) {
+/** Sets up the pre-battle choices for battle `scn`. `you`: { name, age, year }; `unlocked`: { doctrines, abilities };
+ *  `stakes`: { win, lose }; `opts`: the engine options your life sets for this battle (army, enemyScale, fatigue, wounds, ground). */
+export function prepare(scn, you, unlocked, stakes, opts) {
   const o = offer(unlocked), first = o.doctrines.find((d) => !d.locked);
-  S.pre = { scn, you, offer: o, stakes: stakes || C.battles[scn].stakes, doctrine: first ? first.id : 'line', picks: [] };
+  S.pre = { scn, you, offer: o, stakes: stakes || C.battles[scn].stakes, doctrine: first ? first.id : 'line', picks: [], opts: opts || {} };
 }
 
 export function pickDoctrine(id) { const d = S.pre.offer.doctrines.find((x) => x.id === id); if (d && !d.locked) S.pre.doctrine = id; }

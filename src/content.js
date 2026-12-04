@@ -1,7 +1,8 @@
 // ===== world.io history & teaching content =====
 // Quotations are from public-domain translations: Polybius (Loeb, W. R. Paton), Livy (Canon Roberts, 1905),
 // Plutarch (Loeb, B. Perrin), Caesar (Loeb, A. G. Peskett), Diodorus (in W. S. Davis, Readings in Ancient
-// History, 1912), Polyaenus (R. Shepherd, 1793), Frontinus (Loeb, C. E. Bennett). Everything else is plain retelling.
+// History, 1912), Polyaenus (R. Shepherd, 1793), Frontinus (Loeb, C. E. Bennett), Arrian (E. J. Chinnock, 1884).
+// Everything else is plain retelling.
 // Mythical General battles (Chaeronea, the Granicus) stretch the truth on purpose and say so; legends are credited.
 export const CONTENT = {
   // ===== The library: every battle's chapter (read before you fight) and debrief (after) =====
@@ -165,6 +166,39 @@ export const CONTENT = {
         rally: { title: 'The king’s son', text: 'You ride into their ranks. Men who see you among them stop looking over their shoulders.' },
         danger: { title: 'In the press', text: 'You are in the fighting. If you fall, the army falls with you. Pull back.' },
         ambush: { title: 'From the grove', text: 'They waited among the trees by the river. Now they are in the enemy’s flank before he knows they are there.' },
+      },
+    },
+
+    // The satraps' army on the Granicus: Arrian 1.13–16, Plutarch, Alexander 16 (Mythical General mode)
+    granicus: {
+      teaser: 'The satraps of Asia Minor wait for you behind a river with steep banks.', title: 'The Granicus', short: 'THE GRANICUS · 334 BC', year: '334 BC', date: 'May 334 BC', you: 'the king of Macedon', against: 'The satraps',
+      sides: { carthage: 'Macedon', rome: 'Persia' }, palette: { rome: 'senate' }, mythical: true, go: 'Into the river',
+      setting: 'The satraps hold the far bank of a fast river, their horsemen along the top of a steep slope, Greek mercenaries on the rise behind.',
+      inHistory: { text: 'Parmenio urged him to camp and cross at dawn. Alexander led his horsemen into the river at once, late in the day as it was.', source: 'ARRIAN 1.13 · PLUTARCH, ALEXANDER 16.2' },
+      stakes: { win: 'Asia Minor lies open', lose: 'wounded, a year lost from your life' },
+      chips: [['A river between the armies', 'cool'], ['Horsemen on the high bank', 'warm'], ['Mercenaries held back', 'earth']],
+      scout: 'Persian horse lines the far bank in one long rank, densest on their left; Arrian puts it at about twenty thousand (1.14.4). Their Greek mercenaries stand on the rise behind.',
+      grounds: {
+        bank: 'They arrived first: the horse waits at the very edge of the bank. Below it the water is deep. One ford, on your far left.',
+        fords: 'You arrived first and chose the crossing: three fords with firm footing. The satraps are still forming on the rise.',
+        mist: 'You marched through the night. Mist lies on the river: men inside it cannot be seen until the enemy is close. Missiles fall short in it.',
+      },
+      deployTip: 'Drag units anywhere in the blue zone. Men in deep water or on the steep bank fight badly, and pikes lose their hedge there; the fords are firm. Archers can shoot across the river.',
+      chapter: [],
+      debrief: [
+        { kicker: 'WHAT REALLY HAPPENED', title: 'Into the river', body: 'Arrian says Alexander sent lancers and one squadron of Companions in first, then followed with the right wing, angling against the current so his line came out of the water in order. The first men up the bank were met from above.', quote: '“casting javelins into the river from their commanding position on the bank”', source: 'ARRIAN 1.15.1', after: 'Once the fight reached the top of the bank, the Companions’ lances told against the Persian horse. Diodorus has Alexander cross unopposed at dawn instead (17.19); historians still argue which account to trust.' },
+        { kicker: 'BLACK CLEITUS', title: 'A blow from behind', body: 'In the press Alexander was struck on the helmet. As the satrap Spithridates raised his sword behind him, Cleitus, son of Dropidas, struck first.', quote: '“hitting him on the arm, cut it off, scimitar and all”', source: 'ARRIAN 1.15.8', after: 'Plutarch tells the same story with a battle-axe and a spear (Alexander 16). Six years later, at a banquet, Alexander killed Cleitus with his own hand.' },
+        { kicker: 'WHY IT MATTERED', title: 'Asia Minor opens', body: 'The satraps’ horse broke; the Greek mercenaries, left standing on the rise, were surrounded and cut down. With no Persian army left in the west, the cities of Asia Minor began to open their gates; Sardis surrendered without a fight.' },
+      ],
+      dispatches: {
+        start: { title: 'This brook', quote: '“the Hellespont would blush for shame”', source: 'ALEXANDER, ANSWERING PARMENIO · PLUTARCH, ALEXANDER 16.2', note: 'In the game: deep water and the steep bank slow and tire men, and men fighting there hit softer and fall faster; pikes lose their hedge. The fords are firm ground.' },
+        contact: { title: 'Darts from above', quote: '“casting javelins into the river from their commanding position on the bank”', source: 'ARRIAN 1.15.1' },
+        rear: { title: 'Behind the horsemen', text: 'Your men are behind the Persian line. Horsemen packed along a bank cannot wheel to meet them.' },
+        romanRout: { title: 'A squadron breaks', text: 'Riders turn their horses away from the river. The gap they leave runs along the bank.' },
+        ourRout: { title: 'Your line is giving way', text: 'Your men are breaking in the water. Ride to them, select the wavering unit and Rally to the Standard.' },
+        rally: { title: 'The king among them', text: 'You ride down into the river beside them. Men climbing the bank can see you behind them.' },
+        danger: { title: 'In the press', text: 'You are in the fighting, and every satrap knows your helmet. If you fall, the army falls with you. Pull back.' },
+        ambush: { title: 'Out of the mist', text: 'They crossed unseen. The satraps’ horse finds them on the bank before it knows where they came from.' },
       },
     },
   },

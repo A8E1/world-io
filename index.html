@@ -236,21 +236,24 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     // Missile troops: they shoot only when halted, out of contact, with a clear line and the target in their arc
     archers: { label: "Archers", cls: "light", shape: "ring", tone: "light", speed: 12, turn: 2.4, atk: 0.3, resist: 1.5, guard: 2, missile: 0.6, ranged: { range: 100, arc: 1.1, reload: 120, ammo: 24, shot: 1.4, what: "arrows" }, skirmish: 34, tip: "Long range · deadly to horses and skirmishers, and to any flank" },
     slingers: { label: "Slingers", cls: "light", shape: "ring", tone: "light", speed: 13, turn: 2.4, atk: 0.3, resist: 1.5, guard: 2, missile: 0.6, ranged: { range: 85, arc: 1, reload: 120, ammo: 30, shot: 1.2, what: "stones" }, skirmish: 32, tip: "Many volleys · from high ground they outrange archers" },
-    javelins: { label: "Javelin skirmishers", cls: "light", shape: "ring", tone: "light", speed: 14, turn: 2.6, atk: 0.55, resist: 1.3, guard: 2, missile: 0.6, ranged: { range: 42, arc: 0.9, reload: 150, ammo: 5, shot: 2.2, what: "javelins" }, skirmish: 26, tip: "A few javelins thrown close · then away before the spears arrive" }
+    javelins: { label: "Javelin skirmishers", cls: "light", shape: "ring", tone: "light", speed: 14, turn: 2.6, atk: 0.55, resist: 1.3, guard: 2, missile: 0.6, ranged: { range: 42, arc: 0.9, reload: 150, ammo: 5, shot: 2.2, what: "javelins" }, skirmish: 26, tip: "A few javelins thrown close · then away before the spears arrive" },
+    // Persia
+    persianHorse: { label: "Persian horse", cls: "cav", shape: "triangle", tone: "light", speed: 32, turn: 2.8, atk: 1.05, resist: 0.9, missile: 1.1, tip: "Darts and curved swords · strong from above, outmatched by lances at close quarters" }
   };
   var VS = {
-    heavyInf: { heavyInf: 1, lineInf: 1.1, heavyCav: 0.9, lightCav: 0.8, elephant: 0.7, phalanx: 0.8, hypaspists: 0.95, companions: 0.9, thessalians: 0.9, archers: 1.3, slingers: 1.3, javelins: 1.2 },
-    lineInf: { heavyInf: 0.9, lineInf: 1, heavyCav: 0.85, lightCav: 0.8, elephant: 0.6, phalanx: 0.7, hypaspists: 0.85, companions: 0.85, thessalians: 0.85, archers: 1.2, slingers: 1.2, javelins: 1.1 },
-    heavyCav: { heavyInf: 0.45, lineInf: 0.6, heavyCav: 1, lightCav: 0.9, elephant: 0.4, phalanx: 0.3, hypaspists: 0.45, companions: 0.9, thessalians: 1, archers: 2.2, slingers: 2.2, javelins: 2 },
-    lightCav: { heavyInf: 0.3, lineInf: 0.35, heavyCav: 0.75, lightCav: 1, elephant: 0.9, phalanx: 0.2, hypaspists: 0.3, companions: 0.7, thessalians: 0.8, archers: 2.2, slingers: 2.2, javelins: 2 },
-    elephant: { heavyInf: 1.3, lineInf: 1.5, heavyCav: 1.7, lightCav: 1.7, elephant: 1, phalanx: 1.1, hypaspists: 1.3, companions: 1.7, thessalians: 1.7, archers: 1.6, slingers: 1.6, javelins: 1.4 },
-    phalanx: { heavyInf: 1.1, lineInf: 1.2, heavyCav: 1.4, lightCav: 1.3, elephant: 0.9, phalanx: 1, hypaspists: 1.05, companions: 1.4, thessalians: 1.4, archers: 1.3, slingers: 1.3, javelins: 1.2 },
-    hypaspists: { heavyInf: 1.05, lineInf: 1.15, heavyCav: 0.95, lightCav: 0.85, elephant: 0.75, phalanx: 0.85, hypaspists: 1, companions: 0.95, thessalians: 0.95, archers: 1.3, slingers: 1.3, javelins: 1.2 },
-    companions: { heavyInf: 0.55, lineInf: 0.7, heavyCav: 1.15, lightCav: 1.1, elephant: 0.45, phalanx: 0.35, hypaspists: 0.55, companions: 1, thessalians: 1.1, archers: 2.4, slingers: 2.4, javelins: 2.2 },
-    thessalians: { heavyInf: 0.5, lineInf: 0.65, heavyCav: 1.05, lightCav: 1.05, elephant: 0.4, phalanx: 0.3, hypaspists: 0.5, companions: 0.9, thessalians: 1, archers: 2.2, slingers: 2.2, javelins: 2 },
-    archers: { heavyInf: 0.5, lineInf: 0.6, heavyCav: 0.5, lightCav: 0.6, elephant: 0.4, phalanx: 0.4, hypaspists: 0.5, companions: 0.45, thessalians: 0.5, archers: 1, slingers: 1, javelins: 0.9 },
-    slingers: { heavyInf: 0.5, lineInf: 0.6, heavyCav: 0.5, lightCav: 0.6, elephant: 0.4, phalanx: 0.4, hypaspists: 0.5, companions: 0.45, thessalians: 0.5, archers: 1, slingers: 1, javelins: 0.9 },
-    javelins: { heavyInf: 0.6, lineInf: 0.7, heavyCav: 0.6, lightCav: 0.7, elephant: 0.5, phalanx: 0.5, hypaspists: 0.6, companions: 0.55, thessalians: 0.6, archers: 1.1, slingers: 1.1, javelins: 1 }
+    heavyInf: { heavyInf: 1, lineInf: 1.1, heavyCav: 0.9, lightCav: 0.8, elephant: 0.7, phalanx: 0.8, hypaspists: 0.95, companions: 0.9, thessalians: 0.9, archers: 1.3, slingers: 1.3, javelins: 1.2, persianHorse: 0.9 },
+    lineInf: { heavyInf: 0.9, lineInf: 1, heavyCav: 0.85, lightCav: 0.8, elephant: 0.6, phalanx: 0.7, hypaspists: 0.85, companions: 0.85, thessalians: 0.85, archers: 1.2, slingers: 1.2, javelins: 1.1, persianHorse: 0.85 },
+    heavyCav: { heavyInf: 0.45, lineInf: 0.6, heavyCav: 1, lightCav: 0.9, elephant: 0.4, phalanx: 0.3, hypaspists: 0.45, companions: 0.9, thessalians: 1, archers: 2.2, slingers: 2.2, javelins: 2, persianHorse: 1.05 },
+    lightCav: { heavyInf: 0.3, lineInf: 0.35, heavyCav: 0.75, lightCav: 1, elephant: 0.9, phalanx: 0.2, hypaspists: 0.3, companions: 0.7, thessalians: 0.8, archers: 2.2, slingers: 2.2, javelins: 2, persianHorse: 0.8 },
+    elephant: { heavyInf: 1.3, lineInf: 1.5, heavyCav: 1.7, lightCav: 1.7, elephant: 1, phalanx: 1.1, hypaspists: 1.3, companions: 1.7, thessalians: 1.7, archers: 1.6, slingers: 1.6, javelins: 1.4, persianHorse: 1.7 },
+    phalanx: { heavyInf: 1.1, lineInf: 1.2, heavyCav: 1.4, lightCav: 1.3, elephant: 0.9, phalanx: 1, hypaspists: 1.05, companions: 1.4, thessalians: 1.4, archers: 1.3, slingers: 1.3, javelins: 1.2, persianHorse: 1.2 },
+    hypaspists: { heavyInf: 1.05, lineInf: 1.15, heavyCav: 0.95, lightCav: 0.85, elephant: 0.75, phalanx: 0.85, hypaspists: 1, companions: 0.95, thessalians: 0.95, archers: 1.3, slingers: 1.3, javelins: 1.2, persianHorse: 0.95 },
+    companions: { heavyInf: 0.55, lineInf: 0.7, heavyCav: 1.15, lightCav: 1.1, elephant: 0.45, phalanx: 0.35, hypaspists: 0.55, companions: 1, thessalians: 1.1, archers: 2.4, slingers: 2.4, javelins: 2.2, persianHorse: 1.25 },
+    thessalians: { heavyInf: 0.5, lineInf: 0.65, heavyCav: 1.05, lightCav: 1.05, elephant: 0.4, phalanx: 0.3, hypaspists: 0.5, companions: 0.9, thessalians: 1, archers: 2.2, slingers: 2.2, javelins: 2, persianHorse: 1.1 },
+    archers: { heavyInf: 0.5, lineInf: 0.6, heavyCav: 0.5, lightCav: 0.6, elephant: 0.4, phalanx: 0.4, hypaspists: 0.5, companions: 0.45, thessalians: 0.5, archers: 1, slingers: 1, javelins: 0.9, persianHorse: 0.5 },
+    slingers: { heavyInf: 0.5, lineInf: 0.6, heavyCav: 0.5, lightCav: 0.6, elephant: 0.4, phalanx: 0.4, hypaspists: 0.5, companions: 0.45, thessalians: 0.5, archers: 1, slingers: 1, javelins: 0.9, persianHorse: 0.5 },
+    javelins: { heavyInf: 0.6, lineInf: 0.7, heavyCav: 0.6, lightCav: 0.7, elephant: 0.5, phalanx: 0.5, hypaspists: 0.6, companions: 0.55, thessalians: 0.6, archers: 1.1, slingers: 1.1, javelins: 1, persianHorse: 0.6 },
+    persianHorse: { heavyInf: 0.5, lineInf: 0.65, heavyCav: 0.95, lightCav: 1, elephant: 0.4, phalanx: 0.45, hypaspists: 0.5, companions: 0.85, thessalians: 0.95, archers: 2.2, slingers: 2.2, javelins: 2, persianHorse: 1 }
   };
   var isInf = (u) => TYPES[u.type].cls === "inf";
   var isCav = (u) => TYPES[u.type].cls === "cav";
@@ -262,7 +265,11 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     // the Trebia: breast-high and icy
     ford: { label: "Ford", speed: 0.7, tire: 1.2 },
     rough: { label: "Rough ground", speed: 0.65, tire: 0.6, noCharge: true },
-    woods: { label: "Woods", speed: 0.6, hide: true, cover: 0.5 }
+    woods: { label: "Woods", speed: 0.6, hide: true, cover: 0.5 },
+    stream: { label: "Deep water", speed: 0.5, tire: 1.6, footing: 0.6 },
+    // the Granicus: fast, deep in places, but no Trebia
+    bank: { label: "Steep bank", speed: 0.55, tire: 0.8, noCharge: true, footing: 0.6 }
+    // climbing out of the water under the enemy's eyes
   };
   var K_SHOT = 55e-4;
   var K_SHOCK = 700;
@@ -545,11 +552,74 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     const U = [];
     for (const d of o.army || A.you) U.push(mkUnit(Object.assign({ side: P, a: UP }, d, { x: A.at[d.role][0], y: A.at[d.role][1] }, o.fatigue ? { fatigue: o.fatigue } : {})));
     U.push(mkUnit({ id: "you", role: "general", type: "general", side: P, a: UP, name: o.name || "The prince", men: 1, x: A.general[0], y: A.general[1], w: 18, d: 18, ...o.wounds ? { hp: 100 - 15 * o.wounds } : {} }));
-    for (const d of A.enemy) U.push(mkUnit(Object.assign({ side: R, a: DOWN }, d, o.enemyScale && d.type !== "general" ? { men: Math.round(d.men * o.enemyScale) } : {})));
+    const dy = A.shift && o.ground && A.shift[o.ground] || 0;
+    for (const d of A.enemy) U.push(mkUnit(Object.assign({ side: R, a: DOWN }, d, dy ? { y: d.y + dy } : {}, o.enemyScale && d.type !== "general" ? { men: Math.round(d.men * o.enemyScale) } : {})));
     return U;
   }
   function chaeroneaSetup(o) {
     return mythSetup(CHAERONEA_ARMIES, o);
+  }
+  var GRANICUS_RIVER = { kind: "stream", x0: -50, x1: W + 50, y0: 196, y1: 224 };
+  var GRANICUS_BANK = { kind: "bank", x0: -50, x1: W + 50, y0: 146, y1: 196 };
+  var GRANICUS_FORDS = [{ kind: "ford", x0: 70, x1: 150, y0: 144, y1: 226 }, { kind: "ford", x0: 410, x1: 490, y0: 144, y1: 226 }, { kind: "ford", x0: 740, x1: 820, y0: 144, y1: 226 }];
+  var granicusGround = (o) => ground(Object.assign({
+    id: "granicus",
+    missiles: true,
+    hills: [{ x: 150, y: 84, rx: 214, ry: 74 }, { x: 450, y: 82, rx: 224, ry: 76 }, { x: 750, y: 84, rx: 214, ry: 74 }],
+    deploy: { x0: 40, x1: 860, y0: 236, y1: 406 },
+    sight: [240, 260],
+    reveal: 56,
+    ai: { rear: [0, -1], holdInf: true, holdCav: true, patience: 1e9 },
+    // they hold the high ground and wait for you
+    enemyBroke: "The satraps’ line has broken"
+  }, o));
+  var GRANICUS_T = granicusGround({
+    areas: [{ kind: "ford", x0: 40, x1: 104, y0: 144, y1: 226 }, GRANICUS_BANK, GRANICUS_RIVER],
+    ai: { rear: [0, -1], holdInf: true, holdCav: true, patience: 1e9, standFast: true }
+    // on the edge of the bank, they need not come down
+  });
+  var GRANICUS_GROUNDS = {
+    bank: GRANICUS_T,
+    fords: granicusGround({ areas: [...GRANICUS_FORDS, GRANICUS_BANK, GRANICUS_RIVER], ai: { rear: [0, -1], holdInf: true, holdCav: true, patience: 1e9, standFast: true } }),
+    mist: granicusGround({
+      areas: [...GRANICUS_FORDS, GRANICUS_BANK, GRANICUS_RIVER],
+      sight: [150, 170],
+      mistHides: true,
+      mists: [40, 170, 300, 430, 560, 690, 820].map((x, i) => ({ x, y: 204 + i % 2 * 10, r: 64 }))
+      // over the water and the near bank
+    })
+  };
+  var GRANICUS_ARMIES = {
+    you: [
+      // Arrian 1.14: the Companions on the right with the archers and Agrianians, the Thessalians on the left
+      { id: "thessalians", role: "horseL", type: "thessalians", name: "Thessalian horse", men: 1800, w: 44, d: 16 },
+      { id: "thracians", role: "screenL", type: "javelins", name: "Thracian javelinmen", men: 1e3, w: 60, d: 10 },
+      { id: "phalanxL", role: "centreL", type: "phalanx", name: "Phalanx (left)", men: 6e3, w: 70, d: 24 },
+      { id: "phalanxC", role: "centre", type: "phalanx", name: "Phalanx (centre)", men: 6e3, w: 70, d: 24 },
+      { id: "phalanxR", role: "centreR", type: "phalanx", name: "Phalanx (right)", men: 6e3, w: 70, d: 24 },
+      { id: "archers", role: "screenR", type: "archers", name: "Archers & Agrianians", men: 1e3, w: 54, d: 10 },
+      { id: "hypaspists", role: "footR", type: "hypaspists", name: "Hypaspists", men: 3e3, w: 52, d: 20 },
+      { id: "lancers", role: "flankR", type: "lightCav", name: "Lancers & Paeonians", men: 900, w: 40, d: 14 },
+      { id: "companions", role: "horseR", type: "companions", name: "Companion cavalry", men: 1800, w: 46, d: 16 }
+    ],
+    at: { horseL: [96, 296], screenL: [230, 248], centreL: [200, 292], centre: [330, 292], centreR: [460, 292], screenR: [610, 248], footR: [580, 292], flankR: [690, 262], horseR: [790, 296], footL: [110, 350], reserve1: [270, 352], reserve2: [560, 352] },
+    general: [440, 360],
+    enemy: [
+      // dense squadrons on their left, facing where Alexander rode (Arrian 1.14)
+      { id: "horseR", type: "persianHorse", name: "Persian horse (right)", men: 3400, x: 150, y: 124, w: 70, d: 16 },
+      { id: "horse2", type: "persianHorse", name: "Persian horse", men: 3400, x: 310, y: 124, w: 70, d: 16 },
+      { id: "horseC", type: "persianHorse", name: "The satraps’ kinsmen", men: 3400, x: 465, y: 124, w: 70, d: 16 },
+      { id: "horse4", type: "persianHorse", name: "Persian horse", men: 3400, x: 620, y: 124, w: 70, d: 16 },
+      { id: "horseL", type: "persianHorse", name: "Massed horse (left)", men: 4400, x: 775, y: 120, w: 74, d: 22 },
+      { id: "mercsR", type: "heavyInf", name: "Greek mercenaries", men: 5500, x: 300, y: 62, w: 84, d: 22 },
+      { id: "mercsL", type: "heavyInf", name: "Greek mercenaries (left)", men: 5500, x: 610, y: 62, w: 84, d: 22 },
+      { id: "satraps", type: "general", name: "The satraps", men: 1, x: 460, y: 46, w: 18, d: 18 }
+    ],
+    shift: { fords: -30, mist: -30 }
+    // you arrived first: they are still forming on the rise
+  };
+  function granicusSetup(o) {
+    return mythSetup(GRANICUS_ARMIES, o);
   }
   var SCENARIOS = {
     cannae: { id: "cannae", T: CANNAE_T, setup: cannaeSetup, player: "hannibal", enemy: "consul" },
@@ -557,7 +627,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     trasimene: { id: "trasimene", T: TRASIMENE_T, setup: trasimeneSetup, player: "hannibal", enemy: "flaminius" },
     zama: { id: "zama", T: ZAMA_T, setup: zamaSetup, player: "hannibal", enemy: "scipio" },
     pharsalus: { id: "pharsalus", T: PHARSALUS_T, setup: pharsalusSetup, player: "caesar", enemy: "pompey" },
-    chaeronea: { id: "chaeronea", T: CHAERONEA_T, setup: chaeroneaSetup, player: "you", enemy: "chares" }
+    chaeronea: { id: "chaeronea", T: CHAERONEA_T, setup: chaeroneaSetup, player: "you", enemy: "chares" },
+    granicus: { id: "granicus", T: GRANICUS_T, grounds: GRANICUS_GROUNDS, setup: granicusSetup, player: "you", enemy: "satraps" }
   };
   var FORMATIONS = {
     line: { name: "Straight line", pos: { horseL: [112, 262], footL: [250, 262], centreL: [345, 262], centre: [443, 262], centreR: [541, 262], footR: [636, 262], horseR: [720, 262], general: [443, 320], screenL: [345, 238], screenR: [541, 238], flankR: [790, 280] } },
@@ -593,8 +664,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   }
   function distToRect(px, py, u) {
     const l = toLocal(u, px, py);
-    const qf = Math.max(Math.abs(l.f) - u.d / 2, 0), qs = Math.max(Math.abs(l.s) - u.w / 2, 0);
-    return dhyp(qf, qs);
+    const qf = Math.max(Math.abs(l.f) - u.d / 2, 0), qs2 = Math.max(Math.abs(l.s) - u.w / 2, 0);
+    return dhyp(qf, qs2);
   }
   function reach(u) {
     return Math.min(u.w, u.d) / 2 + 5;
@@ -731,7 +802,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   }
   function concealed(b, u) {
     if (u.hidden) return true;
-    if (!b.effects.length || mod(b, u, "conceal") === null) return false;
+    const fog = b.T.mistHides && inMist(u, b.T);
+    if (!fog && (!b.effects.length || mod(b, u, "conceal") === null)) return false;
     for (const e of b.units) if (e.side !== u.side && fighting(e) && e.type !== "general" && dist(e, u) < 40) return false;
     return true;
   }
@@ -1035,8 +1107,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         if (dir !== "front") vs = Math.max(vs, 1);
         const dirMul = dir === "front" ? 1 : dir === "flank" ? 2.2 : 3.2;
         let pow = Math.min(a.men, 9e3) * TYPES[a.type].atk * vs * dirMul * (1 - 0.4 * a.fatigue / 100);
-        const DT = TYPES[d.type];
-        if (dir === "front" ? DT.guard : DT.exposed) pow *= dir === "front" ? DT.guard : DT.exposed;
+        const DT = TYPES[d.type], kd = CUR.areas.length ? areaAt(d) : null, rough = !!(kd && TERRAIN[kd].footing);
+        if (dir === "front" ? DT.guard && !rough : DT.exposed) pow *= dir === "front" ? DT.guard : DT.exposed;
         if (b.effects.length && dir === "front") {
           const gm = mod(b, d, "guard");
           if (gm !== null) pow *= gm;
@@ -1045,6 +1117,11 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         if (attackDir(a, d) !== "front") pow *= 0.35;
         if (a.chargeTime > 0) pow *= 1.9;
         if (onHill(a) && !onHill(d)) pow *= TERRAIN.hill.attack;
+        if (CUR.areas.length) {
+          const ka = areaAt(a);
+          if (ka && TERRAIN[ka].footing) pow *= TERRAIN[ka].footing;
+          if (rough) pow /= TERRAIN[kd].footing;
+        }
         if (facingWind(a)) pow *= 0.9;
         if (d.state === "routing") pow *= 2.5;
         if (CUR.elephants && a.type === "elephant" && CUR.lanes && isInf(d)) pow *= 0.45;
@@ -1453,7 +1530,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         u.order = { type: "move", x: A.escapeW.x, y: A.escapeW.y };
         continue;
       }
-      if (A.holdInf && (b.t < A.patience || b.stats.firstContact !== null) && isInf(u) && !near.length) {
+      if ((A.holdInf && isInf(u) || A.holdCav && isCav(u)) && (b.t < A.patience || b.stats.firstContact !== null) && (A.standFast || !near.length)) {
         if (u.order && u.order.type === "charge") u.order = null;
         continue;
       }
@@ -1559,9 +1636,9 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       ring: { sx: 9.5, sf: 8, size: 4.2 }
       // missile troops in loose order: open rings
     };
-    function buildTerrain(id) {
+    function buildTerrain(id, T0) {
       if (!id || id === "cannae") return buildCannae();
-      const T = engine_default.SCENARIOS[id].T;
+      const T = T0 || engine_default.SCENARIOS[id].T;
       const k = 2, c = document.createElement("canvas");
       c.width = engine_default.W * k;
       c.height = engine_default.H * k;
@@ -1574,7 +1651,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         trasimene: { base: "#E2D9B6", patches: ["rgba(190,204,150,0.7)", "rgba(206,214,170,0.6)"], grass: "rgba(96,110,62,0.5)", trees: "#8FA273" },
         zama: { base: "#E8D6AE", patches: ["rgba(222,196,146,0.7)", "rgba(206,196,150,0.5)"], grass: "rgba(130,120,70,0.45)", trees: "#A3A06E" },
         pharsalus: { base: "#E3D8B4", patches: ["rgba(198,206,160,0.7)", "rgba(226,212,166,0.7)"], grass: "rgba(96,110,62,0.5)", trees: "#8FA273" },
-        chaeronea: { base: "#E4D8B0", patches: ["rgba(204,206,156,0.7)", "rgba(228,210,160,0.7)"], grass: "rgba(104,112,66,0.5)", trees: "#869A6C" }
+        chaeronea: { base: "#E4D8B0", patches: ["rgba(204,206,156,0.7)", "rgba(228,210,160,0.7)"], grass: "rgba(104,112,66,0.5)", trees: "#869A6C" },
+        granicus: { base: "#E2DAB4", patches: ["rgba(196,206,150,0.7)", "rgba(222,212,168,0.7)"], grass: "rgba(96,110,62,0.5)", trees: "#7F9468" }
       }[id];
       g.fillStyle = look.base;
       g.fillRect(0, 0, engine_default.W, engine_default.H);
@@ -1810,6 +1888,72 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         g.stroke();
         trees(500, 410, 4, 10);
         trees(880, 300, 3, 10);
+      }
+      if (id === "granicus") {
+        const Z = T.areas.find((A) => A.kind === "stream"), K = T.areas.find((A) => A.kind === "bank"), F = T.areas.filter((A) => A.kind === "ford");
+        const mid = (Z.y0 + Z.y1) / 2, wide = Z.y1 - Z.y0;
+        const river = () => {
+          g.beginPath();
+          g.moveTo(-10, mid + 2);
+          g.bezierCurveTo(220, mid - 6, 420, mid + 7, 600, mid - 2);
+          g.bezierCurveTo(740, mid - 8, 840, mid + 5, 910, mid);
+        };
+        g.lineCap = "butt";
+        const bg = g.createLinearGradient(0, K.y0, 0, K.y1);
+        bg.addColorStop(0, "rgba(150,126,86,0)");
+        bg.addColorStop(1, "rgba(120,96,62,0.42)");
+        g.fillStyle = bg;
+        g.fillRect(0, K.y0, engine_default.W, K.y1 - K.y0);
+        g.strokeStyle = "rgba(96,76,48,0.45)";
+        g.lineWidth = 1;
+        for (let x = 4; x < engine_default.W; x += 7) {
+          if (F.some((A) => x > A.x0 - 2 && x < A.x1 + 2)) continue;
+          const l = 6 + rnd() * 8, y = K.y1 - 6 - rnd() * (K.y1 - K.y0 - 18);
+          g.beginPath();
+          g.moveTo(x, y - l);
+          g.lineTo(x + 1, y);
+          g.stroke();
+        }
+        g.strokeStyle = "#D6CDB2";
+        g.lineWidth = wide + 14;
+        river();
+        g.stroke();
+        g.strokeStyle = "#9FBCC9";
+        g.lineWidth = wide - 4;
+        river();
+        g.stroke();
+        g.strokeStyle = "#B9D0DA";
+        g.lineWidth = 9;
+        river();
+        g.stroke();
+        g.strokeStyle = "#E2ECF0";
+        g.lineWidth = 1.1;
+        for (let i = 0; i < 22; i++) {
+          const x = rnd() * engine_default.W, y = mid - 6 + rnd() * 12;
+          g.beginPath();
+          g.moveTo(x, y);
+          g.quadraticCurveTo(x + 7, y - 2, x + 14, y);
+          g.stroke();
+        }
+        for (const A of F) {
+          g.fillStyle = "rgba(214,200,160,0.85)";
+          g.beginPath();
+          g.ellipse((A.x0 + A.x1) / 2, mid, (A.x1 - A.x0) / 2, wide / 2 + 3, 0, 0, 6.3);
+          g.fill();
+          g.fillStyle = "rgba(206,190,146,0.6)";
+          g.fillRect(A.x0 + 6, K.y0 + 4, A.x1 - A.x0 - 12, K.y1 - K.y0);
+          for (let i = 0; i < 26; i++) {
+            g.fillStyle = `rgba(150,136,104,${0.35 + rnd() * 0.3})`;
+            g.beginPath();
+            g.arc(A.x0 + 6 + rnd() * (A.x1 - A.x0 - 12), mid - wide / 2 + rnd() * wide, 1 + rnd() * 1.6, 0, 6.3);
+            g.fill();
+          }
+          label2("ford", (A.x0 + A.x1) / 2 - 10, Z.y1 + 14, "#5C6E78", 0);
+        }
+        label2("G R A N I C U S", 300, mid + 4, "#3D5A6C", 0);
+        for (let i = 0; i < 9; i++) trees(30 + i * 104 + rnd() * 30, Z.y1 + 10, 2, 8);
+        trees(860, 400, 4, 12);
+        trees(60, 400, 3, 10);
       }
       g.strokeStyle = look.grass;
       g.lineWidth = 1.1;
@@ -2630,6 +2774,47 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
           danger: { title: "In the press", text: "You are in the fighting. If you fall, the army falls with you. Pull back." },
           ambush: { title: "From the grove", text: "They waited among the trees by the river. Now they are in the enemy’s flank before he knows they are there." }
         }
+      },
+      // The satraps' army on the Granicus: Arrian 1.13–16, Plutarch, Alexander 16 (Mythical General mode)
+      granicus: {
+        teaser: "The satraps of Asia Minor wait for you behind a river with steep banks.",
+        title: "The Granicus",
+        short: "THE GRANICUS · 334 BC",
+        year: "334 BC",
+        date: "May 334 BC",
+        you: "the king of Macedon",
+        against: "The satraps",
+        sides: { carthage: "Macedon", rome: "Persia" },
+        palette: { rome: "senate" },
+        mythical: true,
+        go: "Into the river",
+        setting: "The satraps hold the far bank of a fast river, their horsemen along the top of a steep slope, Greek mercenaries on the rise behind.",
+        inHistory: { text: "Parmenio urged him to camp and cross at dawn. Alexander led his horsemen into the river at once, late in the day as it was.", source: "ARRIAN 1.13 · PLUTARCH, ALEXANDER 16.2" },
+        stakes: { win: "Asia Minor lies open", lose: "wounded, a year lost from your life" },
+        chips: [["A river between the armies", "cool"], ["Horsemen on the high bank", "warm"], ["Mercenaries held back", "earth"]],
+        scout: "Persian horse lines the far bank in one long rank, densest on their left; Arrian puts it at about twenty thousand (1.14.4). Their Greek mercenaries stand on the rise behind.",
+        grounds: {
+          bank: "They arrived first: the horse waits at the very edge of the bank. Below it the water is deep. One ford, on your far left.",
+          fords: "You arrived first and chose the crossing: three fords with firm footing. The satraps are still forming on the rise.",
+          mist: "You marched through the night. Mist lies on the river: men inside it cannot be seen until the enemy is close. Missiles fall short in it."
+        },
+        deployTip: "Drag units anywhere in the blue zone. Men in deep water or on the steep bank fight badly, and pikes lose their hedge there; the fords are firm. Archers can shoot across the river.",
+        chapter: [],
+        debrief: [
+          { kicker: "WHAT REALLY HAPPENED", title: "Into the river", body: "Arrian says Alexander sent lancers and one squadron of Companions in first, then followed with the right wing, angling against the current so his line came out of the water in order. The first men up the bank were met from above.", quote: "“casting javelins into the river from their commanding position on the bank”", source: "ARRIAN 1.15.1", after: "Once the fight reached the top of the bank, the Companions’ lances told against the Persian horse. Diodorus has Alexander cross unopposed at dawn instead (17.19); historians still argue which account to trust." },
+          { kicker: "BLACK CLEITUS", title: "A blow from behind", body: "In the press Alexander was struck on the helmet. As the satrap Spithridates raised his sword behind him, Cleitus, son of Dropidas, struck first.", quote: "“hitting him on the arm, cut it off, scimitar and all”", source: "ARRIAN 1.15.8", after: "Plutarch tells the same story with a battle-axe and a spear (Alexander 16). Six years later, at a banquet, Alexander killed Cleitus with his own hand." },
+          { kicker: "WHY IT MATTERED", title: "Asia Minor opens", body: "The satraps’ horse broke; the Greek mercenaries, left standing on the rise, were surrounded and cut down. With no Persian army left in the west, the cities of Asia Minor began to open their gates; Sardis surrendered without a fight." }
+        ],
+        dispatches: {
+          start: { title: "This brook", quote: "“the Hellespont would blush for shame”", source: "ALEXANDER, ANSWERING PARMENIO · PLUTARCH, ALEXANDER 16.2", note: "In the game: deep water and the steep bank slow and tire men, and men fighting there hit softer and fall faster; pikes lose their hedge. The fords are firm ground." },
+          contact: { title: "Darts from above", quote: "“casting javelins into the river from their commanding position on the bank”", source: "ARRIAN 1.15.1" },
+          rear: { title: "Behind the horsemen", text: "Your men are behind the Persian line. Horsemen packed along a bank cannot wheel to meet them." },
+          romanRout: { title: "A squadron breaks", text: "Riders turn their horses away from the river. The gap they leave runs along the bank." },
+          ourRout: { title: "Your line is giving way", text: "Your men are breaking in the water. Ride to them, select the wavering unit and Rally to the Standard." },
+          rally: { title: "The king among them", text: "You ride down into the river beside them. Men climbing the bank can see you behind them." },
+          danger: { title: "In the press", text: "You are in the fighting, and every satrap knows your helmet. If you fall, the army falls with you. Pull back." },
+          ambush: { title: "Out of the mist", text: "They crossed unseen. The satraps’ horse finds them on the bank before it knows where they came from." }
+        }
       }
     },
     dispatches: {
@@ -2745,7 +2930,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   var own = (u) => !!u && u.side === engine_default.P;
   var selUnits = () => S.sel.map(byId).filter((u) => u && u.state !== "dead");
   var scenario = () => engine_default.SCENARIOS[S.scn];
-  var ground2 = () => engine_default.SCENARIOS[S.scn].T;
+  var ground2 = () => B() ? B().T : engine_default.groundOf(S.scn, S.myth ? S.myth.opts.ground : void 0);
+  var groundKey = () => S.scn + ":" + ((B() ? B().opts.ground : S.myth && S.myth.opts.ground) || "");
   var battleText = () => content_default.battles[S.scn];
   function canSee(u) {
     if (u.side === engine_default.P) return true;
@@ -2958,9 +3144,9 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       abilities: Object.keys(engine_default.ABILITIES).map((id) => ({ id, locked: !unlocked.abilities.includes(id) }))
     };
   }
-  function prepare(scn, you, unlocked, stakes) {
+  function prepare(scn, you, unlocked, stakes, opts) {
     const o = offer(unlocked), first = o.doctrines.find((d) => !d.locked);
-    S.pre = { scn, you, offer: o, stakes: stakes || content_default.battles[scn].stakes, doctrine: first ? first.id : "line", picks: [] };
+    S.pre = { scn, you, offer: o, stakes: stakes || content_default.battles[scn].stakes, doctrine: first ? first.id : "line", picks: [], opts: opts || {} };
   }
   function pickDoctrine(id) {
     const d = S.pre.offer.doctrines.find((x) => x.id === id);
@@ -3065,6 +3251,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         const sb = U.find((u) => u.id === "sacredBand");
         return [["The Sacred Band broken", sb && sb.state !== "ok" ? "A" : "C"], ["Skirmishers kept alive", U.filter((u) => u.side === engine_default.P && engine_default.TYPES[u.type].ranged).every((u) => u.state !== "dead") ? "A" : "B"], flank, risk];
       }
+      case "granicus": {
+        const horse = U.filter((u) => u.side === engine_default.R && engine_default.isCav(u)), broke = horse.filter((u) => u.state !== "ok").length;
+        return [["The satraps’ horse broken", broke === horse.length ? "A" : broke >= horse.length / 2 ? "B" : "C"], flank, cost, risk];
+      }
       case "pharsalus": {
         const lab = U.find((u) => u.id === "labienus");
         return [["Pompey’s cavalry broken", lab && lab.state !== "ok" ? "A" : "C"], ["Fourth line kept hidden until needed", ev("ambush") && s.firstRear !== null ? "A" : ev("ambush") ? "B" : "C"], flank, risk];
@@ -3081,7 +3271,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     trasimene: (win) => win ? "The column never formed a line." : "Wait until the column is deep in the valley, then close the way back.",
     zama: (win) => win ? "You beat the general who had studied you." : "Watch the Roman horse: if it leaves the field, it will be back.",
     pharsalus: (win) => win ? "The horsemen broke on the cohorts, as Caesar planned." : "Hold the fourth line hidden until Pompey’s horse commits to your flank.",
-    chaeronea: (win) => win ? "The phalanx held them, and the horse found the gap." : "Let the pikes hold the front; send the horse where the hoplites cannot turn."
+    chaeronea: (win) => win ? "The phalanx held them, and the horse found the gap." : "Let the pikes hold the front; send the horse where the hoplites cannot turn.",
+    granicus: (win) => win ? "You got across, and the horse on the bank could not hold you." : "Find firm footing, soften the bank with arrows, and strike where the phalanx has them pinned."
   };
   function endHTML() {
     const b = S.b, s = b.stats, win = b.over.win, T = content_default.battles[b.scenario || "cannae"];
@@ -3279,9 +3470,9 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     ensureTerrain();
   }
   function ensureTerrain() {
-    if (view.terrainId !== S.scn) {
-      view.terrain = render_default.buildTerrain(S.scn);
-      view.terrainId = S.scn;
+    if (view.terrainId !== groundKey()) {
+      view.terrain = render_default.buildTerrain(S.scn, ground2());
+      view.terrainId = groundKey();
     }
     render_default.setPalette(content_default.battles[S.scn].palette);
   }
@@ -3305,7 +3496,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     S.panelSig = "";
   }
   function freshUnits(formation) {
-    const u = engine_default.SCENARIOS[S.scn].setup(S.myth || void 0);
+    const u = engine_default.SCENARIOS[S.scn].setup(S.myth ? { ...S.myth.opts, name: S.myth.name } : void 0);
     if (S.myth) engine_default.applyFormation(u, S.myth.doctrine);
     else if (formation && S.scn === "cannae") engine_default.applyFormation(u, formation);
     render_default.reset();
@@ -3330,18 +3521,18 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   }
   function startDeploy(formation, scn, myth) {
     if (scn) S.scn = scn;
-    ensureTerrain();
     S.tutorial = null;
     S.b = null;
-    S.myth = myth || null;
+    S.myth = myth ? { opts: {}, ...myth } : null;
     S.formation = formation || S.formation || "line";
+    ensureTerrain();
     S.units = freshUnits(S.formation);
     S.sel = [];
     S.dSeen = /* @__PURE__ */ new Set();
     go("deploy");
   }
   function startBattle() {
-    S.b = engine_default.newBattle(S.units, { scenario: S.scn, aiOff: !!(S.tutorial && !content_default.lessons[S.tutorial.i].live), ...S.myth ? { name: S.myth.name, legend: S.myth.legend } : {} });
+    S.b = engine_default.newBattle(S.units, { scenario: S.scn, aiOff: !!(S.tutorial && !content_default.lessons[S.tutorial.i].live), ...S.myth ? { ...S.myth.opts, name: S.myth.name, legend: S.myth.legend } : {} });
     S.units = S.b.units;
     S.sel = [];
     S.paused = !S.tutorial;
@@ -3472,7 +3663,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     if (dirs.includes("flank")) return "Attacked in the flank!";
     const h = engine_default.general(b, engine_default.P);
     if (dirs.length && u.morale < 45) return h && h.state !== "dead" && engine_default.dist(h, u) < 95 ? `${h.name} is among them. Bloodied, but holding.` : "Giving ground step by step.";
-    if (u.fatigue > 30 && engine_default.areaAt(u, ground2()) === "river") return "Wading the icy river.";
+    const k = engine_default.areaAt(u, ground2());
+    if (dirs.length && k && engine_default.TERRAIN[k].footing) return k === "stream" ? "Fighting in the water, below the enemy." : "Climbing the bank under their darts.";
+    if (u.fatigue > 30 && k === "river") return "Wading the icy river.";
+    if (u.moving && k === "stream") return "Wading the river.";
     if (dirs.length) return "Locked in the fight, front to front.";
     if (u.fatigue > 65) return "Exhausted. They need a rest.";
     if (u.moving) return "On the march.";
@@ -3488,6 +3682,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         if (engine_default.onHill(u2, ground2())) fx.push(["+", RG ? `On high ground: shoots ${Math.round((engine_default.TERRAIN.hill.range - 1) * 100)}% further` : "On high ground: +20% when charging downhill"]);
         if (engine_default.inDeadGround(u2, ground2())) fx.push(["+", k === "woods" ? "In the woods: can hide until it moves; arrows lose half their force" : "Dead ground: can hide until it moves"]);
         if (k === "rough") fx.push(["−", "Rough ground: slow going, and horsemen cannot gather a charge"]);
+        if (RG && ground2().areas.some((A) => A.kind === "stream")) fx.push(["+", "Can shoot across the river from the near bank"]);
         if (RG) fx.push(["·", `${RG.ammo} volleys of ${RG.what} · reach ${RG.range} · shoots only when halted, with a clear line`]);
         if (u2.hidden) fx.push(["−", "Your line is thinner while they wait"]);
         if (!fx.length) fx.push(["·", ground2().dead.length ? "Drag it into dead ground to set an ambush" : "Drag it anywhere in the blue zone"]);
@@ -3500,7 +3695,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       }
       const cannae = S.scn === "cannae";
       return `<div class="kicker">SCOUT REPORT</div>
-      <div class="serif" style="font-size:12px;line-height:1.55;margin-top:6px;color:#3B3830">${battleText().scout}</div>
+      <div class="serif" style="font-size:12px;line-height:1.55;margin-top:6px;color:#3B3830">${battleText().scout}${battleText().grounds ? " " + esc(battleText().grounds[S.myth && S.myth.opts.ground || "bank"]) : ""}</div>
       ${cannae ? `<div class="kicker sec">FORMATION</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">${engine_default.PRESETS.map((k) => `<button class="sm ${S.formation === k ? "on" : ""}" data-act="formation" data-k="${k}">${esc(engine_default.FORMATIONS[k].name)}</button>`).join("")}</div>
       <button class="sm" style="width:100%;margin-top:6px" data-act="formations">Formations guide</button>` : ""}
@@ -3611,11 +3806,11 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   // src/ui/replay.js
   function openReplay(game) {
     S.scn = game.scenario || "cannae";
-    ensureTerrain();
     S.replay = { game, rb: engine_default.simulate(game.setup, game.log, 0, game.opts || { scenario: S.scn }), playing: true, speed: 2 };
     render_default.reset();
     S.sel = [];
     go("replay");
+    ensureTerrain();
     renderTimeline();
     setTimeout(resize, 0);
   }
@@ -3812,7 +4007,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     for (const u of U) {
       if (u.type === "general") continue;
       if (!canSee(u)) continue;
-      const hid = u.side === engine_default.P && (u.hidden || b && b.effects.length && engine_default.concealed(b, u));
+      const hid = u.side === engine_default.P && (u.hidden || b && (b.effects.length || b.T.mistHides) && engine_default.concealed(b, u));
       render_default.drawSoldiers(ctx, u, { ghost: hid });
       if (u.state !== "dead") drawn.add(u.id);
       if (hid && u.state !== "dead") label("hidden", u.x, u.y - u.d / 2 - 6, "#0F2D57", true);
@@ -3858,6 +4053,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         ctx.setLineDash([]);
       }
     }
+    for (const m of ground2().mists) render_default.drawMist(ctx, m, (b ? b.t : 0) * 0.8);
     for (const v of volleysInFlight()) if (canSee(byId(v.from)) || canSee(byId(v.to))) render_default.drawVolley(ctx, v);
     if (S.scn === "trasimene") mist(b);
     for (const u of U) {
@@ -4207,7 +4403,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         renderScreen();
         break;
       case "preGo":
-        if (S.pre.picks.length === 2) startDeploy(null, S.pre.scn, { name: S.pre.you.name, legend: S.pre.picks.slice(), doctrine: S.pre.doctrine });
+        if (S.pre.picks.length === 2) startDeploy(null, S.pre.scn, { name: S.pre.you.name, legend: S.pre.picks.slice(), doctrine: S.pre.doctrine, opts: S.pre.opts });
         break;
       case "ability": {
         const id = el.dataset.k, A = engine_default.ABILITIES[id];
@@ -4270,7 +4466,9 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     nextOrder: u.pending && u.pending.length ? u.pending[0].order.type : null,
     beasts: u.beasts || 0,
     ammo: u.ammo === void 0 ? null : u.ammo,
-    evading: !!u.evading
+    evading: !!u.evading,
+    veiled: !!(B() && u.side === engine_default.P && engine_default.concealed(B(), u))
+    // hidden from the enemy right now (ambush, mist)
   });
   function installHook() {
     window.__worldio = {
@@ -4599,9 +4797,12 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   if ("ResizeObserver" in window) new ResizeObserver(refit).observe($("field"));
   resize();
   var PREVIEW_YOU = { name: "The prince", age: 18, year: "338 BC" };
-  var preview = new URLSearchParams(location.search).get("play");
+  var qs = new URLSearchParams(location.search);
+  var preview = qs.get("play");
+  var pg = qs.get("ground");
   if (preview && engine_default.SCENARIOS[preview] && content_default.battles[preview] && content_default.battles[preview].mythical) {
-    prepare(preview, PREVIEW_YOU, { doctrines: ["hammer", "oblique"], abilities: Object.keys(engine_default.ABILITIES) });
+    const sc = engine_default.SCENARIOS[preview];
+    prepare(preview, { ...PREVIEW_YOU, year: content_default.battles[preview].year }, { doctrines: ["hammer", "oblique"], abilities: Object.keys(engine_default.ABILITIES) }, null, pg && sc.grounds && sc.grounds[pg] ? { ground: pg } : {});
     go("prebattle");
   } else go("menu");
   requestAnimationFrame(frame);

@@ -80,7 +80,7 @@ export function draw() {
   for (const u of U) {
     if (u.type === 'general') continue;
     if (!canSee(u)) continue;
-    const hid = u.side === E.P && (u.hidden || (b && b.effects.length && E.concealed(b, u)));
+    const hid = u.side === E.P && (u.hidden || (b && (b.effects.length || b.T.mistHides) && E.concealed(b, u)));
     Render.drawSoldiers(ctx, u, { ghost: hid }); if (u.state !== 'dead') drawn.add(u.id);
     if (hid && u.state !== 'dead') label('hidden', u.x, u.y - u.d / 2 - 6, '#0F2D57', true);
   }
@@ -108,6 +108,7 @@ export function draw() {
       ctx.beginPath(); ctx.moveTo(u.x, u.y); for (const [x, y] of pts) ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]);
     }
   }
+  for (const m of ground().mists) Render.drawMist(ctx, m, (b ? b.t : 0) * 0.8); // a ground's own mist (the Granicus at dawn)
   for (const v of volleysInFlight()) if (canSee(byId(v.from)) || canSee(byId(v.to))) Render.drawVolley(ctx, v);
   if (S.scn === 'trasimene') mist(b);
   // selection + labels

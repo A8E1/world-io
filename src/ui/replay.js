@@ -6,9 +6,9 @@ import { go, resize, ensureTerrain } from './flow.js';
 import { toast } from './orders.js';
 
 export function openReplay(game) {
-  S.scn = game.scenario || 'cannae'; ensureTerrain();
+  S.scn = game.scenario || 'cannae';
   S.replay = { game, rb: E.simulate(game.setup, game.log, 0, game.opts || { scenario: S.scn }), playing: true, speed: 2 };
-  Render.reset(); S.sel = []; go('replay'); renderTimeline(); setTimeout(resize, 0);
+  Render.reset(); S.sel = []; go('replay'); ensureTerrain(); renderTimeline(); setTimeout(resize, 0); // its ground is the replayed battle's
 }
 function seekReplay(tick) {
   const R = S.replay; R.rb = E.simulate(R.game.setup, R.game.log, Math.max(0, Math.min(R.game.tick, tick)), R.game.opts || { scenario: R.game.scenario || 'cannae' });

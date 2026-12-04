@@ -153,7 +153,7 @@ export const scenarios = {
       await g.press('openChapter'); await check('chapter-1');
       await g.press('chapterNext'); await check('chapter-2');
       await g.press('chapterNext'); await g.press('answer', 0); await check('chapter-question');
-      for (const id of ['cannae', 'trebia', 'trasimene', 'zama', 'pharsalus', 'chaeronea']) {
+      for (const id of ['cannae', 'trebia', 'trasimene', 'zama', 'pharsalus', 'chaeronea', 'granicus']) {
         await g.call('deployBattle', id, id === 'cannae' ? 'crescent' : null);
         await check(`${id}-deploy`);
         const mine = (await g.units()).find((u) => u.side === E.P && u.type !== 'general');
@@ -362,6 +362,55 @@ export const scenarios = {
       await g.press('endTab', 1);
       const text = await g.page.locator('#screen').innerText();
       expect(/PLUTARCH, ALEXANDER 9\.2/.test(text), 'the debrief credits the legend to Plutarch');
+      await g.shot('debrief');
+    },
+  },
+
+  'granicus-preview-plays': {
+    devices: ['phone', 'mac', 'iphone11'],
+    about: 'The ?play=granicus preview on the misty ground (a night march): the river, the steep bank and the fords are painted; the scout report names the ground; mist over the river hides your men from the enemy until he is close; the battle replays exactly, and the debrief is sourced.',
+    async run(g) {
+      await g.page.goto(new URL('?play=granicus&ground=mist', g.page.url()).href);
+      await g.page.waitForFunction(() => !!window.__worldio);
+      await g.waitFor((st) => st.screen === 'prebattle', 'the pre-battle screen');
+      let s = await g.state();
+      expect(/The Granicus/.test(await g.page.locator('#screen').innerText()), 'the pre-battle screen names the battle');
+      await g.shot('prebattle');
+      await g.press('preAbility', 0); await g.press('preAbility', 1); await g.press('preGo');
+      await g.waitFor((st) => st.screen === 'deploy' && st.scenario === 'granicus', 'the Granicus deployment');
+      await g.page.waitForTimeout(250);
+      s = await g.state();
+      expect(/GRANICUS/.test(s.top) && /Mist lies on the river/.test(s.panel), `the scout report names the ground (${s.panel.slice(0, 160)})`);
+      const mine = (await g.units()).filter((u) => u.side === E.P).map((u) => u.id), drawn = await g.drawn();
+      expect(mine.every((id) => drawn.includes(id)), `all your units are drawn: ${mine.filter((id) => !drawn.includes(id))}`);
+      await g.shot('deploy-mist');
+      await g.press('begin');
+      s = await g.waitFor((st) => st.screen === 'battle' && st.paused, 'the battle');
+      expect(s.dispatch === 'start', 'the opening dispatch');
+      await g.press('closeDispatch');
+      await g.call('order', ['phalanxC'], { type: 'move', x: 350, y: 212 });
+      await g.call('advance', 900);
+      const ph = (await g.units()).find((u) => u.id === 'phalanxC');
+      expect(ph.y < 228 && ph.veiled, `the phalanx in the river mist is hidden from the enemy (y ${Math.round(ph.y)}, veiled ${ph.veiled})`);
+      await g.tapAt(await g.screenOf('phalanxC')); await g.page.waitForTimeout(200);
+      await g.shot('in-the-mist');
+      expect(await g.call('replayMatches'), 'the live battle equals the replay of its order log');
+      // the satraps never come down to you: everyone goes in, again and again, until it is decided
+      await g.page.evaluate(() => {
+        const w = /** @type {any} */ (window).__worldio;
+        for (let i = 0; i < 600 && !w.state().over; i++) {
+          const U = w.units(), foes = U.filter((e) => e.side === 'rome' && e.state === 'ok' && e.type !== 'general');
+          for (const u of U) if (u.side === 'carthage' && u.type !== 'general' && u.state === 'ok' && !u.order && !u.pending) {
+            const t = foes.sort((a, c) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(c.x - u.x, c.y - u.y))[0];
+            if (t) w.order([u.id], { type: 'charge', target: t.id });
+          }
+          w.advance(60);
+        }
+      });
+      await g.waitFor((st) => st.screen === 'end', 'the after-action report', 8000);
+      await g.press('endTab', 1);
+      const text = await g.page.locator('#screen').innerText();
+      expect(/ARRIAN 1\.15\.1/.test(text), 'the debrief cites Arrian');
       await g.shot('debrief');
     },
   },

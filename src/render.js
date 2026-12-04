@@ -28,9 +28,10 @@ export const Render = (function () {
   // Each battlefield is painted once into an offscreen canvas. What the sources describe (rivers,
   // the lake, hills, the road) is placed from the engine's ground; farms, trees, scrub and
   // stones are invented scenery.
-  function buildTerrain(id) {
+  /** @param {string} id the battle @param {any} [T0] its ground, when a Mythical approach chose one */
+  function buildTerrain(id, T0) {
     if (!id || id === 'cannae') return buildCannae();
-    const T = E.SCENARIOS[id].T;
+    const T = T0 || E.SCENARIOS[id].T;
     const k = 2, c = document.createElement('canvas'); c.width = E.W * k; c.height = E.H * k;
     const g = c.getContext('2d'); g.scale(k, k);
     let seed = 7 + id.length * 13; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -40,6 +41,7 @@ export const Render = (function () {
       zama: { base: '#E8D6AE', patches: ['rgba(222,196,146,0.7)', 'rgba(206,196,150,0.5)'], grass: 'rgba(130,120,70,0.45)', trees: '#A3A06E' },
       pharsalus: { base: '#E3D8B4', patches: ['rgba(198,206,160,0.7)', 'rgba(226,212,166,0.7)'], grass: 'rgba(96,110,62,0.5)', trees: '#8FA273' },
       chaeronea: { base: '#E4D8B0', patches: ['rgba(204,206,156,0.7)', 'rgba(228,210,160,0.7)'], grass: 'rgba(104,112,66,0.5)', trees: '#869A6C' },
+      granicus: { base: '#E2DAB4', patches: ['rgba(196,206,150,0.7)', 'rgba(222,212,168,0.7)'], grass: 'rgba(96,110,62,0.5)', trees: '#7F9468' },
     }[id];
     g.fillStyle = look.base; g.fillRect(0, 0, E.W, E.H);
     const patch = (x, y, rx, ry, col) => { const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, col); gr.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); g.save(); g.translate(x, y); g.scale(rx, ry); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, 6.3); g.fill(); g.restore(); };
@@ -129,6 +131,37 @@ export const Render = (function () {
       label('CHAERONEA', hl.x - 30, hl.y + 26, '#6E5634', 0);
       g.lineCap = 'round'; g.strokeStyle = '#DCC9A0'; g.lineWidth = 6; g.beginPath(); g.moveTo(-10, 200); g.bezierCurveTo(240, 186, 560, 214, 910, 120); g.stroke();
       trees(500, 410, 4, 10); trees(880, 300, 3, 10);
+    }
+    if (id === 'granicus') {
+      // the Granicus between the armies; the steep far bank (hatched) except at the fords; planes and willows
+      // along the water. The river's course and the fords are invented: where exactly they fought is debated.
+      const Z = T.areas.find((A) => A.kind === 'stream'), K = T.areas.find((A) => A.kind === 'bank'), F = T.areas.filter((A) => A.kind === 'ford');
+      const mid = (Z.y0 + Z.y1) / 2, wide = Z.y1 - Z.y0;
+      const river = () => { g.beginPath(); g.moveTo(-10, mid + 2); g.bezierCurveTo(220, mid - 6, 420, mid + 7, 600, mid - 2); g.bezierCurveTo(740, mid - 8, 840, mid + 5, 910, mid); };
+      g.lineCap = 'butt';
+      // the bank: earth darkening toward the water, with hachures pointing down the slope
+      const bg = g.createLinearGradient(0, K.y0, 0, K.y1); bg.addColorStop(0, 'rgba(150,126,86,0)'); bg.addColorStop(1, 'rgba(120,96,62,0.42)');
+      g.fillStyle = bg; g.fillRect(0, K.y0, E.W, K.y1 - K.y0);
+      g.strokeStyle = 'rgba(96,76,48,0.45)'; g.lineWidth = 1;
+      for (let x = 4; x < E.W; x += 7) {
+        if (F.some((A) => x > A.x0 - 2 && x < A.x1 + 2)) continue;
+        const l = 6 + rnd() * 8, y = K.y1 - 6 - rnd() * (K.y1 - K.y0 - 18);
+        g.beginPath(); g.moveTo(x, y - l); g.lineTo(x + 1, y); g.stroke();
+      }
+      g.strokeStyle = '#D6CDB2'; g.lineWidth = wide + 14; river(); g.stroke();
+      g.strokeStyle = '#9FBCC9'; g.lineWidth = wide - 4; river(); g.stroke();
+      g.strokeStyle = '#B9D0DA'; g.lineWidth = 9; river(); g.stroke();
+      g.strokeStyle = '#E2ECF0'; g.lineWidth = 1.1; for (let i = 0; i < 22; i++) { const x = rnd() * E.W, y = mid - 6 + rnd() * 12; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 7, y - 2, x + 14, y); g.stroke(); }
+      // the fords: shallow gravel across the water and a gentle way up the bank
+      for (const A of F) {
+        g.fillStyle = 'rgba(214,200,160,0.85)'; g.beginPath(); g.ellipse((A.x0 + A.x1) / 2, mid, (A.x1 - A.x0) / 2, wide / 2 + 3, 0, 0, 6.3); g.fill();
+        g.fillStyle = 'rgba(206,190,146,0.6)'; g.fillRect(A.x0 + 6, K.y0 + 4, A.x1 - A.x0 - 12, K.y1 - K.y0);
+        for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(150,136,104,${0.35 + rnd() * 0.3})`; g.beginPath(); g.arc(A.x0 + 6 + rnd() * (A.x1 - A.x0 - 12), mid - wide / 2 + rnd() * wide, 1 + rnd() * 1.6, 0, 6.3); g.fill(); }
+        label('ford', (A.x0 + A.x1) / 2 - 10, Z.y1 + 14, '#5C6E78', 0);
+      }
+      label('G R A N I C U S', 300, mid + 4, '#3D5A6C', 0);
+      for (let i = 0; i < 9; i++) trees(30 + i * 104 + rnd() * 30, Z.y1 + 10, 2, 8);
+      trees(860, 400, 4, 12); trees(60, 400, 3, 10);
     }
     // grass and stones everywhere
     g.strokeStyle = look.grass; g.lineWidth = 1.1;

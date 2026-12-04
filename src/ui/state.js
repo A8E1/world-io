@@ -33,7 +33,10 @@ export const own = (u) => !!u && u.side === E.P;
 export const selUnits = () => S.sel.map(byId).filter((u) => u && u.state !== 'dead');
 /** The battle being played: its engine definition, its ground and its text. */
 export const scenario = () => E.SCENARIOS[S.scn];
-export const ground = () => E.SCENARIOS[S.scn].T;
+/** The ground being fought on: the battle's own, or before it starts the one a Mythical approach led to. */
+export const ground = () => (B() ? B().T : E.groundOf(S.scn, S.myth ? S.myth.opts.ground : undefined));
+/** Names the painted battlefield: the battle and, for a Mythical battle, its ground. */
+export const groundKey = () => S.scn + ':' + ((B() ? B().opts.ground : S.myth && S.myth.opts.ground) || '');
 export const battleText = () => C.battles[S.scn];
 /** The player's commander (Hannibal, or Caesar at Pharsalus). */
 export const myGeneral = () => byId(E.SCENARIOS[S.scn].player);

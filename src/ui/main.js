@@ -83,10 +83,14 @@ window.addEventListener('orientationchange', () => { refit(); setTimeout(refit, 
 if (window.visualViewport) window.visualViewport.addEventListener('resize', refit);
 if ('ResizeObserver' in window) new ResizeObserver(refit).observe($('field'));
 resize();
-// a preview link opens a Mythical battle before its mode is on the menu: ?play=chaeronea
+// a preview link opens a Mythical battle outside a life: ?play=granicus&ground=fords
 const PREVIEW_YOU = { name: 'The prince', age: 18, year: '338 BC' };
-const preview = new URLSearchParams(location.search).get('play');
-if (preview && E.SCENARIOS[preview] && C.battles[preview] && C.battles[preview].mythical) { prepare(preview, PREVIEW_YOU, { doctrines: ['hammer', 'oblique'], abilities: Object.keys(E.ABILITIES) }); go('prebattle'); }
+const qs = new URLSearchParams(location.search), preview = qs.get('play'), pg = qs.get('ground');
+if (preview && E.SCENARIOS[preview] && C.battles[preview] && C.battles[preview].mythical) {
+  const sc = E.SCENARIOS[preview];
+  prepare(preview, { ...PREVIEW_YOU, year: C.battles[preview].year }, { doctrines: ['hammer', 'oblique'], abilities: Object.keys(E.ABILITIES) }, null, pg && sc.grounds && sc.grounds[pg] ? { ground: pg } : {});
+  go('prebattle');
+}
 else go('menu');
 requestAnimationFrame(frame);
 installHook();

@@ -7,7 +7,7 @@ import E from '../../src/engine.js';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { plans, playBattle, outcome } from './battle-plans.js';
 
-const VARIANTS = { trebia: ['mago', [3, 6, 12, 20]], trasimene: ['go', [20, 30, 40, 60]], zama: ['lib', [25, 40, 60, 80]], pharsalus: ['third', [40, 70, 100, 140]], chaeronea: ['hammer', [0, 6, 20, 30]] };
+const VARIANTS = { trebia: ['mago', [3, 6, 12, 20]], trasimene: ['go', [20, 30, 40, 60]], zama: ['lib', [25, 40, 60, 80]], pharsalus: ['third', [40, 70, 100, 140]], chaeronea: ['hammer', [0, 6, 20, 30]], granicus: ['hammer', [0, 6, 20, 30]] };
 const IDS = Object.keys(VARIANTS);
 
 for (const id of IDS) {

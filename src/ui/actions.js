@@ -71,7 +71,7 @@ export function act(a, el) {
     case 'playAgain': if (C.battles[S.scn].mythical && S.pre) go('prebattle'); else startDeploy(S.scn === 'cannae' ? S.formation : null); break;
     case 'preDoctrine': pickDoctrine(el.dataset.k); renderScreen(); break;
     case 'preAbility': toggleAbility(el.dataset.k); renderScreen(); break;
-    case 'preGo': if (S.pre.picks.length === 2) startDeploy(null, S.pre.scn, { name: S.pre.you.name, legend: S.pre.picks.slice(), doctrine: S.pre.doctrine }); break;
+    case 'preGo': if (S.pre.picks.length === 2) startDeploy(null, S.pre.scn, { name: S.pre.you.name, legend: S.pre.picks.slice(), doctrine: S.pre.doctrine, opts: S.pre.opts }); break;
     case 'ability': { // fire at once, or pick a unit or a place for it first
       const id = el.dataset.k, A = E.ABILITIES[id];
       if (A.target === 'none') castAbility({ id });

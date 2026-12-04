@@ -2,7 +2,7 @@
 import E from '../engine.js';
 import C from '../content.js';
 import Render from '../render.js';
-import { $, S, cv, view } from './state.js';
+import { $, S, cv, view, ground, groundKey } from './state.js';
 import { renderScreen } from './screens.js';
 import { renderTop } from './topbar.js';
 import { renderLesson } from './tutorial.js';
@@ -23,7 +23,7 @@ export function resize() {
 }
 /** Paints the current battlefield (once per battle) and sets its colours. */
 export function ensureTerrain() {
-  if (view.terrainId !== S.scn) { view.terrain = Render.buildTerrain(S.scn); view.terrainId = S.scn; }
+  if (view.terrainId !== groundKey()) { view.terrain = Render.buildTerrain(S.scn, ground()); view.terrainId = groundKey(); }
   Render.setPalette(C.battles[S.scn].palette);
 }
 export const toWorld = (cx, cy) => { const r = cv.getBoundingClientRect(); return { x: (cx - r.left - view.ox) / view.s, y: (cy - r.top - view.oy) / view.s }; };
@@ -38,7 +38,7 @@ export function select(ids) { S.sel = ids; S.mode = null; setPanelOpen(); S.pane
 
 /** The armies at the start of a deployment: a Mythical battle deploys by your doctrine, Cannae by its preset. */
 function freshUnits(formation) {
-  const u = E.SCENARIOS[S.scn].setup(S.myth || undefined);
+  const u = E.SCENARIOS[S.scn].setup(S.myth ? { ...S.myth.opts, name: S.myth.name } : undefined);
   if (S.myth) E.applyFormation(u, S.myth.doctrine); else if (formation && S.scn === 'cannae') E.applyFormation(u, formation);
   Render.reset(); return u;
 }
@@ -54,15 +54,16 @@ export function go(screen) {
   if (screen === 'battle' && S.tutorial) renderLesson();
 }
 /** Deploys the current battle (or `scn`). The formation presets exist only for Cannae. A Mythical
- *  battle passes `myth`: your general's name, your legend abilities and your doctrine. */
+ *  battle passes `myth`: your general's name, your legend abilities, your doctrine, and `opts`, the engine
+ *  options your life sets (your army, the enemy's growth, fatigue, wounds, the ground your approach led to). */
 export function startDeploy(formation, scn, myth) {
   if (scn) S.scn = scn;
+  S.tutorial = null; S.b = null; S.myth = myth ? { opts: {}, ...myth } : null; S.formation = formation || S.formation || 'line';
   ensureTerrain();
-  S.tutorial = null; S.b = null; S.myth = myth || null; S.formation = formation || S.formation || 'line';
   S.units = freshUnits(S.formation); S.sel = []; S.dSeen = new Set(); go('deploy');
 }
 export function startBattle() {
-  S.b = E.newBattle(S.units, { scenario: S.scn, aiOff: !!(S.tutorial && !C.lessons[S.tutorial.i].live), ...(S.myth ? { name: S.myth.name, legend: S.myth.legend } : {}) });
+  S.b = E.newBattle(S.units, { scenario: S.scn, aiOff: !!(S.tutorial && !C.lessons[S.tutorial.i].live), ...(S.myth ? { ...S.myth.opts, name: S.myth.name, legend: S.myth.legend } : {}) });
   S.units = S.b.units; S.sel = []; S.paused = !S.tutorial; S.speed = 1; S.evIdx = 0; S.dSeen = new Set();
   go('battle');
   if (!S.tutorial) showDispatch('start');

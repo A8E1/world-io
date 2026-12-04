@@ -101,6 +101,28 @@ export const plans = {
     if (b.t > 90) for (const id of ['hypaspists', 'allies', 'thessalians']) { const u = f(b, id); if (idle(u)) charge(b, id, nearest(b, u)); }
     for (const id of ['javL', 'archers']) { const u = f(b, id); if (idle(u) && u.ammo > 0) { const t = nearest(b, u); if (t) charge(b, id, t); } }
   },
+  /** The Granicus: archers shoot across the water, the phalanx wades in to pin the horse on the bank,
+   *  the Thessalians cross at the ford on the left, and the Companions strike whoever holds the phalanx's
+   *  right once it is pinned. `hammer`: seconds the Companions wait after the phalanx is engaged. */
+  granicus: (b, o) => {
+    const s = b._s || (b._s = {});
+    const horse = (u) => E.isCav(u), mine = (id) => f(b, id);
+    for (const id of ['archers', 'thracians']) { const u = mine(id); if (idle(u) && u.ammo > 0) { const t = nearest(b, u, horse) || nearest(b, u); if (t) charge(b, id, t); } }
+    if (b.t > 4) for (const id of ['phalanxL', 'phalanxC', 'phalanxR']) { const u = mine(id); if (idle(u)) charge(b, id, nearest(b, u, horse) || nearest(b, u)); }
+    const ford = b.T.areas.filter((A) => A.kind === 'ford').sort((x, y) => x.x0 - y.x0)[0];
+    const th = mine('thessalians');
+    if (!s.ford && ok(th) && ford) { s.ford = 1; E.issueOrder(b, 'thessalians', { type: 'move', x: Math.round((ford.x0 + ford.x1) / 2), y: ford.y0 - 18 }); }
+    else if (s.ford && idle(th)) charge(b, 'thessalians', nearest(b, th));
+    const pr = mine('phalanxR'), c = mine('companions');
+    if (!s.pinned && ok(pr) && pr.engagedTime > 0) s.pinned = b.t;
+    if (s.pinned && b.t >= s.pinned + (o.hammer || 0) && idle(c)) charge(b, 'companions', nearest(b, pr, horse) || nearest(b, c));
+    for (const id of ['hypaspists', 'lancers']) { const u = mine(id); if (idle(u) && (s.pinned || foes(b).some((e) => E.dist(e, u) < 80))) charge(b, id, nearest(b, u)); }
+    if (b.t > 120) for (const u of b.units) if (u.side === E.P && u.type !== 'general' && idle(u) && !(E.TYPES[u.type].ranged && u.ammo > 0)) charge(b, u.id, nearest(b, u));
+  },
+  /** The Granicus with missiles only. */
+  granicusShootOnly: (b) => {
+    for (const id of ['archers', 'thracians']) { const u = f(b, id); if (idle(u) && u.ammo > 0) { const t = nearest(b, u); if (t) charge(b, id, t); } }
+  },
   /** Chaeronea with missiles only: the skirmishers shoot all day and nobody else attacks. */
   chaeroneaShootOnly: (b) => {
     for (const id of ['javL', 'archers']) { const u = f(b, id); if (idle(u) && u.ammo > 0) { const t = nearest(b, u); if (t) charge(b, id, t); } }
@@ -109,7 +131,8 @@ export const plans = {
 
 /** Plays a battle (up to 10 minutes) with a plan and returns it. */
 export function playBattle(id, plan, opts = {}) {
-  const b = E.newBattle(E.SCENARIOS[id].setup(), { scenario: id, seed: opts.seed, ...(opts.legend ? { legend: opts.legend } : {}) });
+  const g = opts.ground ? { ground: opts.ground } : {};
+  const b = E.newBattle(E.SCENARIOS[id].setup(opts.ground ? g : undefined), { scenario: id, seed: opts.seed, ...g, ...(opts.legend ? { legend: opts.legend } : {}) });
   const onTick = opts.onTick || (() => {});
   while (!b.over && b.t < 600) { plan(b, opts); command(b, opts); onTick(b); E.step(b); }
   onTick(b);
