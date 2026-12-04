@@ -122,6 +122,11 @@ const TERRAIN = {
   woods: { label: 'Woods', speed: 0.6, hide: true, cover: 0.5 },
   stream: { label: 'Deep water', speed: 0.5, tire: 1.6, footing: 0.6 }, // the Granicus: fast, deep in places, but no Trebia
   bank: { label: 'Steep bank', speed: 0.55, tire: 0.8, noCharge: true, footing: 0.6 }, // climbing out of the water under the enemy's eyes
+  wall: { label: 'Wall', blocks: true }, // a city wall or a rampart of stones: go round, or through a breach
+  breach: { label: 'Breach', speed: 0.6, tire: 0.6, noCharge: true, footing: 0.75 }, // rubble where the wall has come down
+  gate: { label: 'Gate', speed: 0.5, noCharge: true, footing: 0.75 }, // the one way through a wall
+  mountain: { label: 'Mountainside', blocks: true }, // no way across for formed troops, but by a path
+  path: { label: 'Mountain path', speed: 0.55, tire: 0.25, noCharge: true }, // a shepherd's way round
 };
 // a volley: casualties per man shooting, and how hard it shakes the men it lands on
 const K_SHOT = 0.0055, K_SHOCK = 700;
@@ -176,7 +181,10 @@ const CANNAE_T = {
 };
 let CUR = CANNAE_T;
 const LEFT = PI, RIGHT = 0, UP = -HALF_PI, DOWN = HALF_PI;
-const ground = (o) => Object.assign({}, CANNAE_T, { riverX: 0, routeMinX: -40, routeMaxX: W + 40, hills: [], dead: [], areas: [], wind: null, flee: null, ai: { rear: [0, -1] } }, o);
+const ground = (o) => {
+  const T = Object.assign({}, CANNAE_T, { riverX: 0, routeMinX: -40, routeMaxX: W + 40, hills: [], dead: [], areas: [], wind: null, flee: null, ai: { rear: [0, -1] } }, o);
+  return Object.assign(T, { blocks: T.areas.some((A) => TERRAIN[A.kind].blocks) });
+};
 
 // The Trebia, December 218 BC. You hold the west bank; the Romans must wade the river to reach you.
 const TREBIA_T = ground({
@@ -503,6 +511,84 @@ const GAUGAMELA_ARMIES = {
 /** @param {BattleOpts} [o] */
 function gaugamelaSetup(o) { return mythSetup(GAUGAMELA_ARMIES, o); }
 
+// Tyre, summer 332 BC (Mythical General mode). After seven months (Diodorus) the wall of the island city is breached; the
+// Tyrians hold the gap and line the rampart with slingers (Arrian 2.23–24 tells the assault from the ships; here
+// you go in by land, across the mole). After a forced march ('early') the engines have opened a second breach.
+const TYRE_WALL = { kind: 'wall', x0: -50, x1: W + 50, y0: 148, y1: 190 };
+const tyreGround = (o) => ground(Object.assign({
+  id: 'tyre', missiles: true,
+  hills: [{ x: 450, y: 124, rx: 540, ry: 26 }], // the rampart behind the wall
+  deploy: { x0: 60, x1: 840, y0: 240, y1: 406 }, sight: [240, 260], reveal: 60,
+  ai: { rear: [0, -1], holdInf: true, holdCav: true, patience: 1e9, standFast: true },
+  enemyBroke: 'Tyre has fallen',
+}, o));
+const TYRE_BREACH = { kind: 'breach', x0: 388, x1: 464, y0: 146, y1: 192 };
+const TYRE_T = tyreGround({ areas: [TYRE_BREACH, TYRE_WALL] });
+const TYRE_ARMIES = {
+  you: [ // Arrian 2.23: the hypaspists under Admetus, Coenus's brigade; archers and Agrianians to clear the battlements
+    { id: 'thessalians', role: 'horseL', type: 'thessalians', name: 'Thessalian horse', men: 1500, w: 44, d: 16 },
+    { id: 'agrianians', role: 'screenL', type: 'javelins', name: 'Agrianians', men: 1000, w: 56, d: 10 },
+    { id: 'phalanxL', role: 'centreL', type: 'phalanx', name: 'Phalanx (left)', men: 6000, w: 70, d: 24 },
+    { id: 'phalanxC', role: 'centre', type: 'phalanx', name: 'Coenus’s brigade', men: 6000, w: 70, d: 24 },
+    { id: 'phalanxR', role: 'centreR', type: 'phalanx', name: 'Phalanx (right)', men: 6000, w: 70, d: 24 },
+    { id: 'archers', role: 'screenR', type: 'archers', name: 'Archers', men: 1200, w: 56, d: 10 },
+    { id: 'hypaspists', role: 'footR', type: 'hypaspists', name: 'Hypaspists', men: 3000, w: 52, d: 20 },
+    { id: 'companions', role: 'horseR', type: 'companions', name: 'Companion cavalry', men: 1800, w: 46, d: 16 },
+  ],
+  at: { horseL: [110, 330], screenL: [300, 250], centreL: [240, 300], centre: [370, 300], centreR: [500, 300], screenR: [560, 250], footR: [630, 300], flankR: [720, 300], horseR: [790, 330], footL: [140, 360], reserve1: [300, 362], reserve2: [600, 362] },
+  general: [440, 362],
+  enemy: [
+    { id: 'slingersL', type: 'slingers', name: 'Slingers on the rampart', men: 1200, x: 200, y: 130, w: 60, d: 10 },
+    { id: 'citizensL', type: 'lineInf', name: 'Tyrian citizens', men: 6000, x: 290, y: 132, w: 100, d: 20 },
+    { id: 'guard', type: 'heavyInf', name: 'Guard of the breach', men: 5000, x: 426, y: 102, w: 80, d: 24 },
+    { id: 'citizensR', type: 'lineInf', name: 'Tyrian citizens (harbour)', men: 6000, x: 570, y: 132, w: 100, d: 20 },
+    { id: 'slingersR', type: 'slingers', name: 'Slingers by the harbour', men: 1200, x: 690, y: 130, w: 60, d: 10 },
+    { id: 'mercs', type: 'heavyInf', name: 'Mercenaries', men: 3000, x: 426, y: 58, w: 60, d: 20 },
+    { id: 'azemilcus', type: 'general', name: 'King Azemilcus', men: 1, x: 430, y: 28, w: 18, d: 18 },
+  ],
+};
+/** @param {BattleOpts} [o] */
+function tyreSetup(o) { return mythSetup(TYRE_ARMIES, o); }
+
+// The Persian Gate, winter 330 BC (Mythical General mode). Ariobarzanes has walled the pass on the road to
+// Persepolis and holds the heights on both sides (Arrian 3.18). Prisoners know a way round by a mountain path
+// that comes down behind the wall. After a forced march ('early') the wall is not finished.
+const PASS_MOUNTAINS = [{ kind: 'mountain', x0: -50, x1: 300, y0: -50, y1: H + 50 }, { kind: 'mountain', x0: 600, x1: W + 50, y0: -50, y1: H + 50 }];
+const PASS_PATH = [{ kind: 'path', x0: 50, x1: 310, y0: 372, y1: H + 50 }, { kind: 'path', x0: 50, x1: 110, y0: 70, y1: H + 50 }, { kind: 'path', x0: 50, x1: 300, y0: 30, y1: 100 }];
+const gateGround = (o) => ground(Object.assign({
+  id: 'persianGate', missiles: true,
+  hills: [{ x: 230, y: 150, rx: 90, ry: 90 }, { x: 680, y: 150, rx: 100, ry: 100 }], // the heights over the wall
+  deploy: { x0: 300, x1: 600, y0: 230, y1: 406 }, sight: [240, 260], reveal: 60,
+  ai: { rear: [0, -1], holdInf: true, holdCav: true, patience: 1e9, standFast: true, flees: 90 },
+  enemyBroke: 'Ariobarzanes’s army has broken',
+}, o));
+const PASS_GATE = { kind: 'gate', x0: 424, x1: 476, y0: 148, y1: 192 };
+const GATE_T = gateGround({ areas: [...PASS_PATH, PASS_GATE, { kind: 'wall', x0: 300, x1: 600, y0: 150, y1: 190 }, ...PASS_MOUNTAINS] });
+const GATE_ARMIES = {
+  you: [ // Arrian 3.18: Craterus at the wall; the king round by the path with the hypaspists, Agrianians and archers
+    { id: 'agrianians', role: 'screenL', type: 'javelins', name: 'Agrianians', men: 1000, w: 50, d: 10 },
+    { id: 'archers', role: 'screenR', type: 'archers', name: 'Archers', men: 1200, w: 50, d: 10 },
+    { id: 'phalanxL', role: 'centreL', type: 'phalanx', name: 'Craterus’s brigade', men: 6000, w: 64, d: 24 },
+    { id: 'phalanxC', role: 'centre', type: 'phalanx', name: 'Meleager’s brigade', men: 6000, w: 64, d: 24 },
+    { id: 'phalanxR', role: 'centreR', type: 'phalanx', name: 'Perdiccas’s brigade', men: 6000, w: 64, d: 24 },
+    { id: 'hypaspists', role: 'footR', type: 'hypaspists', name: 'Hypaspists', men: 3000, w: 50, d: 20 },
+    { id: 'companions', role: 'horseR', type: 'companions', name: 'Companion cavalry', men: 1500, w: 44, d: 16 },
+  ],
+  at: { horseL: [340, 380], screenL: [360, 248], centreL: [340, 296], centre: [450, 296], centreR: [560, 296], screenR: [540, 248], footR: [450, 350], flankR: [560, 350], horseR: [560, 390], footL: [340, 350], reserve1: [380, 396], reserve2: [520, 396] },
+  general: [450, 392],
+  enemy: [
+    { id: 'slingersL', type: 'slingers', name: 'Slingers on the heights', men: 1500, x: 240, y: 150, w: 50, d: 10, a: 1.2 },
+    { id: 'wallL', type: 'lineInf', name: 'Persian foot (left of the wall)', men: 6000, x: 376, y: 130, w: 100, d: 22 },
+    { id: 'wallR', type: 'lineInf', name: 'Persian foot (right of the wall)', men: 6000, x: 524, y: 130, w: 100, d: 22 },
+    { id: 'archersR', type: 'archers', name: 'Archers on the heights', men: 1500, x: 660, y: 150, w: 50, d: 10, a: 1.9 },
+    { id: 'guard', type: 'heavyInf', name: 'Persian guard', men: 4000, x: 450, y: 92, w: 70, d: 22 },
+    { id: 'horse', type: 'persianHorse', name: 'Persian horse', men: 700, x: 450, y: 58, w: 40, d: 14 },
+    { id: 'ariobarzanes', type: 'general', name: 'Ariobarzanes', men: 1, x: 450, y: 30, w: 18, d: 18 },
+  ],
+};
+/** @param {BattleOpts} [o] */
+function gateSetup(o) { return mythSetup(GATE_ARMIES, o); }
+
 /** Every playable battle: its ground, its armies, and the ids of the two commanders. */
 const SCENARIOS = {
   cannae: { id: 'cannae', T: CANNAE_T, setup: cannaeSetup, player: 'hannibal', enemy: 'consul' },
@@ -514,6 +600,8 @@ const SCENARIOS = {
   granicus: { id: 'granicus', T: GRANICUS_T, grounds: GRANICUS_GROUNDS, setup: granicusSetup, player: 'you', enemy: 'satraps' },
   issus: { id: 'issus', T: ISSUS_T, grounds: { early: issusGround({ areas: [ISSUS_RIVER, { kind: 'rough', x0: 800, x1: 900, y0: 150, y1: 420 }] }) }, setup: issusSetup, player: 'you', enemy: 'darius' },
   gaugamela: { id: 'gaugamela', T: GAUGAMELA_T, grounds: { early: GAUGAMELA_T }, setup: gaugamelaSetup, player: 'you', enemy: 'darius' },
+  tyre: { id: 'tyre', T: TYRE_T, grounds: { early: tyreGround({ areas: [TYRE_BREACH, { kind: 'breach', x0: 640, x1: 704, y0: 146, y1: 192 }, TYRE_WALL] }) }, setup: tyreSetup, player: 'you', enemy: 'azemilcus' },
+  persianGate: { id: 'persianGate', T: GATE_T, grounds: { early: gateGround({ areas: [...PASS_PATH, { kind: 'wall', x0: 300, x1: 370, y0: 150, y1: 190 }, { kind: 'wall', x0: 530, x1: 600, y0: 150, y1: 190 }, ...PASS_MOUNTAINS] }) }, setup: gateSetup, player: 'you', enemy: 'ariobarzanes' },
 };
 
 // Formations place your units by role, not by name, so the same presets serve any army laid out
@@ -532,10 +620,29 @@ const FORMATIONS = {
 };
 /** The presets History mode offers (Cannae's deployment and the formations guide). */
 const PRESETS = Object.keys(FORMATIONS).filter((k) => !FORMATIONS[k].doctrineOnly);
-/** Moves your units to a formation's places by their role; units whose role it does not place stay put. @param {Unit[]} units @param {string} key */
-function applyFormation(units, key) {
+/** Moves your units to a formation's places by their role; units whose role it does not place stay put. Given the
+ *  ground's deployment zone, every unit (placed or not) is kept inside it, and where the zone is too narrow for the formation (a
+ *  pass) a unit that would stand on another takes the nearest free place instead.
+ *  @param {Unit[]} units @param {string} key @param {{ x0: number, x1: number, y0: number, y1: number }} [zone] */
+function applyFormation(units, key, zone) {
   const f = FORMATIONS[key]; if (!f) return;
-  for (const u of units) if (u.side === P && u.role && f.pos[u.role]) { u.x = f.pos[u.role][0]; u.y = f.pos[u.role][1]; u.hidden = false; }
+  const placed = [];
+  for (const u of units) if (u.side === P) {
+    if (u.role && f.pos[u.role]) { u.x = f.pos[u.role][0]; u.y = f.pos[u.role][1]; u.hidden = false; }
+    if (zone) { fitInZone(u, zone, placed); placed.push(u); }
+  }
+}
+/** @param {Unit} u @param {{ x0: number, x1: number, y0: number, y1: number }} Z @param {Unit[]} placed */
+function fitInZone(u, Z, placed) {
+  const lo = [Z.x0 + u.w / 2 + 2, Z.y0 + u.d / 2 + 2], hi = [Z.x1 - u.w / 2 - 2, Z.y1 - u.d / 2 - 2];
+  const tx = Math.min(hi[0], Math.max(lo[0], u.x)), ty = Math.min(hi[1], Math.max(lo[1], u.y));
+  const free = (x, y) => placed.every((o) => Math.abs(o.x - x) >= (o.w + u.w) / 2 + 4 || Math.abs(o.y - y) >= (o.d + u.d) / 2 + 4);
+  let best = free(tx, ty) ? [tx, ty] : null, bd = best ? 0 : 1e9;
+  if (!best) for (let x = lo[0]; x <= hi[0]; x += 4) for (let y = lo[1]; y <= hi[1]; y += 4) {
+    const dd = (x - tx) * (x - tx) + (y - ty) * (y - ty);
+    if (dd < bd && free(x, y)) { bd = dd; best = [x, y]; }
+  }
+  [u.x, u.y] = best || [tx, ty];
 }
 
 // ---------- geometry ----------
@@ -1106,11 +1213,18 @@ function rout(b, u) {
 
 function turnTo(a, want, maxStep) { const d = wrap(want - a); return Math.abs(d) <= maxStep ? want : wrap(a + (d > 0 ? 1 : -1) * maxStep); }
 function advance(u, len) { return slide(u, dcos(u.a) * len, dsin(u.a) * len); }
+/** Whether (x, y) is ground nobody crosses: a wall, a mountainside. */
+function blocked(x, y) { const k = areaAt(/** @type {any} */ ({ x, y })); return !!k && !!TERRAIN[k].blocks; }
 function slide(u, dx, dy) {
   const ox = u.x, oy = u.y;
-  u.x = Math.min(u.state === 'routing' ? CUR.routeMaxX : W - 6, Math.max(u.state === 'routing' ? CUR.routeMinX : CUR.riverX + 6, u.x + dx));
-  u.y = Math.min(H + 40, Math.max(-40, u.y + dy));
-  if (u.state !== 'routing') u.y = Math.min(CUR.maxY, Math.max(8, u.y));
+  const put = (x, y) => {
+    u.x = Math.min(u.state === 'routing' ? CUR.routeMaxX : W - 6, Math.max(u.state === 'routing' ? CUR.routeMinX : CUR.riverX + 6, x));
+    u.y = Math.min(H + 40, Math.max(-40, y));
+    if (u.state !== 'routing') u.y = Math.min(CUR.maxY, Math.max(8, u.y));
+  };
+  put(ox + dx, oy + dy);
+  // walls and mountainsides stop a unit, which slides along them where it can
+  if (CUR.blocks && blocked(u.x, u.y) && !blocked(ox, oy)) { put(ox + dx, oy); if (blocked(u.x, u.y)) { put(ox, oy + dy); if (blocked(u.x, u.y)) put(ox, oy); } }
   return dhyp(u.x - ox, u.y - oy);
 }
 

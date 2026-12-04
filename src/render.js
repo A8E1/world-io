@@ -44,6 +44,8 @@ export const Render = (function () {
       granicus: { base: '#E2DAB4', patches: ['rgba(196,206,150,0.7)', 'rgba(222,212,168,0.7)'], grass: 'rgba(96,110,62,0.5)', trees: '#7F9468' },
       issus: { base: '#E3D9B2', patches: ['rgba(200,204,150,0.7)', 'rgba(226,210,164,0.7)'], grass: 'rgba(100,112,66,0.5)', trees: '#7E9266' },
       gaugamela: { base: '#E8D9AE', patches: ['rgba(222,200,150,0.7)', 'rgba(214,204,160,0.5)'], grass: 'rgba(130,120,74,0.4)', trees: '#A09A6A' },
+      tyre: { base: '#E6DABA', patches: ['rgba(214,200,160,0.7)', 'rgba(200,204,170,0.5)'], grass: 'rgba(110,112,80,0.35)', trees: '#8A9670' },
+      persianGate: { base: '#DCD6C2', patches: ['rgba(196,196,176,0.7)', 'rgba(214,206,180,0.6)'], grass: 'rgba(100,104,84,0.4)', trees: '#6F7F62', snow: true },
     }[id];
     g.fillStyle = look.base; g.fillRect(0, 0, E.W, E.H);
     const patch = (x, y, rx, ry, col) => { const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, col); gr.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); g.save(); g.translate(x, y); g.scale(rx, ry); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, 6.3); g.fill(); g.restore(); };
@@ -64,9 +66,45 @@ export const Render = (function () {
       g.save(); g.translate(hl.x, hl.y); g.scale(hl.rx * 1.1, hl.ry * 1.1); g.fillStyle = hg; g.beginPath(); g.arc(0, 0, 1, 0, 6.3); g.fill(); g.restore();
       for (let i = 0; i < 4; i++) { const f = 1 - i * 0.22; g.strokeStyle = `rgba(140,118,76,${0.35 + i * 0.12})`; g.lineWidth = 1.1; g.beginPath(); g.ellipse(hl.x + i * 2, hl.y - i * 2, hl.rx * f, hl.ry * f, 0, 0, 6.3); g.stroke(); }
     }
-    // kinds of ground from the engine's `areas` (rivers are drawn per battle, as each runs its own course)
-    for (const A of T.areas) {
+    // kinds of ground from the engine's `areas` (rivers are drawn per battle, as each runs its own course);
+    // walls and mountainsides first, so the paths, breaches and gates through them show on top
+    const under = (A) => (E.TERRAIN[A.kind].blocks ? 0 : 1);
+    for (const A of [...T.areas].sort((a, b) => under(a) - under(b))) {
       const w = A.x1 - A.x0, h = A.y1 - A.y0;
+      const x0 = Math.max(-2, A.x0), x1 = Math.min(E.W + 2, A.x1), y0 = Math.max(-2, A.y0), y1 = Math.min(E.H + 2, A.y1);
+      if (A.kind === 'mountain') { // slopes as rows of peaks, snow on some when the look has it
+        g.fillStyle = 'rgba(124,110,86,0.34)'; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+        for (let i = 0; i < Math.round((x1 - x0) * (y1 - y0) / 420); i++) {
+          const x = x0 + rnd() * (x1 - x0 - 14), y = y0 + 12 + rnd() * (y1 - y0 - 12), l = 6 + rnd() * 8;
+          g.fillStyle = 'rgba(92,78,58,0.22)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l * 0.5, y - l); g.lineTo(x + l, y); g.fill();
+          g.strokeStyle = 'rgba(84,70,50,0.55)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l * 0.5, y - l); g.lineTo(x + l, y); g.stroke();
+          if (look.snow && rnd() < 0.35) { g.fillStyle = 'rgba(250,250,246,0.9)'; g.beginPath(); g.moveTo(x + l * 0.32, y - l * 0.64); g.lineTo(x + l * 0.5, y - l); g.lineTo(x + l * 0.68, y - l * 0.64); g.fill(); }
+        }
+      }
+      if (A.kind === 'wall') { // dressed stone in courses, crenellated on the defenders' side
+        g.fillStyle = '#C3B595'; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+        g.fillStyle = 'rgba(96,80,56,0.28)'; g.fillRect(x0, y1 - 5, x1 - x0, 5);
+        g.strokeStyle = 'rgba(110,92,64,0.45)'; g.lineWidth = 0.8;
+        for (let y = y0 + 7, r = 0; y < y1 - 4; y += 7, r++) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); for (let x = x0 + (r % 2) * 7; x < x1; x += 14) { g.beginPath(); g.moveTo(x, y - 7); g.lineTo(x, y); g.stroke(); } }
+        g.fillStyle = '#9C8C6C'; for (let x = x0 + 2; x < x1 - 4; x += 9) g.fillRect(x, y0 - 3, 5, 4);
+      }
+      if (A.kind === 'path') { // a shepherd's track: trodden earth with a dashed line along it
+        g.fillStyle = 'rgba(226,214,180,0.85)'; g.fillRect(x0 + 8, y0 + 8, x1 - x0 - 16, y1 - y0 - 16);
+        const along = w > h, mid = along ? (y0 + y1) / 2 : (x0 + x1) / 2;
+        g.strokeStyle = 'rgba(150,128,90,0.7)'; g.lineWidth = 1.2; g.setLineDash([4, 5]); g.beginPath();
+        if (along) { g.moveTo(x0 + 8, mid); g.lineTo(x1 - 8, mid); } else { g.moveTo(mid, y0 + 8); g.lineTo(mid, y1 - 8); }
+        g.stroke(); g.setLineDash([]);
+      }
+      if (A.kind === 'breach') { // the wall thrown down: a slope of rubble
+        g.fillStyle = look.base; g.fillRect(x0, y0 - 4, x1 - x0, y1 - y0 + 8);
+        g.fillStyle = 'rgba(176,160,124,0.55)'; g.beginPath(); g.ellipse((x0 + x1) / 2, (y0 + y1) / 2, w / 2, h / 2, 0, 0, 6.3); g.fill();
+        for (let i = 0; i < Math.round(w * h / 40); i++) { g.fillStyle = `rgba(${120 + Math.round(rnd() * 40)},${106 + Math.round(rnd() * 30)},80,${0.5 + rnd() * 0.4})`; g.fillRect(x0 + rnd() * w, y0 + rnd() * h, 2 + rnd() * 3, 1.5 + rnd() * 2); }
+      }
+      if (A.kind === 'gate') { // a gate between two towers
+        g.fillStyle = 'rgba(160,140,104,0.5)'; g.fillRect(x0 + 8, y0, x1 - x0 - 16, y1 - y0);
+        g.fillStyle = '#A9997A'; g.fillRect(x0 - 4, y0 - 4, 14, y1 - y0 + 6); g.fillRect(x1 - 10, y0 - 4, 14, y1 - y0 + 6);
+        g.strokeStyle = 'rgba(96,80,56,0.6)'; g.lineWidth = 1; g.strokeRect(x0 - 4, y0 - 4, 14, y1 - y0 + 6); g.strokeRect(x1 - 10, y0 - 4, 14, y1 - y0 + 6);
+      }
       if (A.kind === 'woods') for (let i = 0; i < Math.round(w * h / 260); i++) trees(A.x0 + 6 + rnd() * (w - 12), A.y0 + 6 + rnd() * (h - 12), 1, 3);
       if (A.kind === 'rough') {
         g.fillStyle = 'rgba(150,132,96,0.16)'; g.beginPath(); g.ellipse(A.x0 + w / 2, A.y0 + h / 2, w / 2, h / 2, 0, 0, 6.3); g.fill();
@@ -182,6 +220,17 @@ export const Render = (function () {
       label('G U L F   O F   I S S U S', 22, 330, '#3D5A6C', -1.5708);
       label('A M A N U S', 846, 412, '#6E5634', 0);
       trees(760, 60, 5, 12); trees(860, 120, 6, 14);
+    }
+    if (id === 'tyre') {
+      // the island city behind its wall: roofs packed up to the rampart (the plan of the streets is invented)
+      for (let i = 0; i < 70; i++) { const x = 10 + rnd() * (E.W - 30), y = 6 + rnd() * 84, w = 8 + rnd() * 10, h = 6 + rnd() * 6; g.fillStyle = rnd() < 0.5 ? 'rgba(201,162,122,0.35)' : 'rgba(181,142,102,0.3)'; g.fillRect(x, y, w, h); }
+      label('T Y R E', 12, 20, '#6E5634', 0);
+    }
+    if (id === 'persianGate') {
+      // the Zagros: the pass walled across, a shepherd's path round through the mountains
+      label('Z A G R O S', 640, 412, '#5E5444', 0);
+      label('shepherd’s path', 116, 252, '#6E5634', -1.5708);
+      label('to Persepolis ↑', 310, 16, '#6E5634', 0);
     }
     if (id === 'gaugamela') {
       // a plain levelled for chariots: smoothed tracks across it; the low hills behind are invented

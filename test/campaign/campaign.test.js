@@ -138,7 +138,9 @@ test('a life that wins every battle it can reach is complete once no built battl
   assert.equal(L.endedBy, 'complete');
   assert.ok(L.done.granicus && L.done.issus, 'it went past the Granicus');
   assert.ok(Object.keys(K.BATTLES).filter((b) => K.BATTLES[b].built && L.open.includes(b)).length === 0);
-  assert.ok(K.legacy(L).world.includes('Asia Minor'));
+  const mine = Object.keys(L.cities).filter((c) => L.cities[c].holder === 'you');
+  assert.deepEqual(K.legacy(L).world, K.REGIONS.filter((r) => r.cities.every((c) => mine.includes(c))).map((r) => r.name), 'the legacy names the lands still held');
+  assert.ok(L.done.persianGate, 'it reached the Persian Gate');
 });
 
 test('the known world: every battle and city is on the map, every city raises troops the engine knows, every region is held city by city', () => {

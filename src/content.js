@@ -357,6 +357,71 @@ export const CONTENT = {
         fled: { title: 'The Great King flees', text: 'His chariot turns away from the fighting. Men who see it go lose heart all along the line.' },
       },
     },
+
+    // The fall of Tyre: Arrian 2.16–24 (Mythical General mode; the assault by land is invented)
+    tyre: {
+      teaser: 'The island city would not let you in. Now its wall is breached.', title: 'Tyre', short: 'TYRE · 332 BC', year: '332 BC', date: 'Summer 332 BC', you: 'the king of Macedon', against: 'Tyre',
+      sides: { carthage: 'Macedon', rome: 'Tyre' }, palette: { rome: 'senate' }, mythical: true, go: 'Into the breach',
+      setting: 'The city wall, broken open at last, with the Tyrians massed behind it and slingers on the rampart. The real assault came from ships; here your mole has reached the wall and you go in by land.',
+      inHistory: { text: 'Alexander wished to sacrifice to the Tyrian Heracles. The Tyrians would admit no Persian or Macedonian into their city, so he besieged it.', source: 'ARRIAN 2.16' },
+      stakes: { win: 'Tyre and Egypt are yours', lose: 'wounded, a year lost from your life' },
+      chips: [['One breach in the wall', 'warm'], ['Slingers on the rampart', 'warm'], ['Nobody climbs the wall', 'earth']],
+      unscoutedInLife: ['mercs'],
+      scout: 'Citizens line the rampart on both sides of the breach, with slingers at either end. A picked guard stands behind the gap, and mercenaries behind the guard.',
+      grounds: {
+        steady: 'The engines have opened one breach. The rest of the wall stands.',
+        early: 'A forced march: a second breach by the harbour is still open, before the Tyrians can wall it up. Your men are tired.',
+      },
+      deployTip: 'Drag units anywhere in the blue zone. The breach is the only way in, and rubble is bad footing. Slingers on the rampart outrange your archers.',
+      chapter: [],
+      debrief: [
+        { kicker: 'WHAT REALLY HAPPENED', title: 'From the ships', body: 'The last assault came from the sea. Engine-ships shook down a stretch of wall; when the breach was wide enough, other ships laid gangways onto it, and the hypaspists and Coenus’s brigade went up.', quote: '“Admetus was the first to mount the wall”', source: 'ARRIAN 2.23', after: 'He was killed there, but the men behind him took the wall.' },
+        { kicker: 'THE CITY', title: 'Tyre falls', body: 'The Tyrians made a last stand by the chapel of Agenor. Those who fled into the temple of Heracles, the king Azemilcus among them, were spared; about thirty thousand others were sold as slaves.', source: 'after ARRIAN 2.24' },
+        { kicker: 'WHY IT MATTERED', title: 'The road to Egypt', body: 'Persia’s fleet had lost its best harbour on the coast. After one more siege, at Gaza, Egypt opened its gates without a fight (Arrian 2.26–3.1).' },
+      ],
+      dispatches: {
+        start: { title: 'The breach', quote: '“he shook down a large piece of the wall”', source: 'ARRIAN 2.23 · the engine-ships at work', note: 'In the game: nobody climbs a wall. The breach is the only way in, and rubble is bad footing. Slingers on the high rampart outrange your archers.' },
+        contact: { title: 'Up into the breach', quote: '“the shield-bearing guards mounted valiantly along these upon the wall”', source: 'ARRIAN 2.23 · the hypaspists, on the gangways' },
+        rear: { title: 'Behind them', text: 'Your men are behind the Tyrian line. Men packed along a wall have nowhere to turn.' },
+        romanRout: { title: 'The defenders break', text: 'Men leave the rampart and run into the streets.' },
+        ourRout: { title: 'Your men are giving way', text: 'They are breaking in the breach. Ride to them, select the wavering unit and Rally to the Standard.' },
+        rally: { title: 'The king among them', text: 'You climb the rubble beside them. They see you, and they hold.' },
+        danger: { title: 'In the press', text: 'You are in the fighting. If you fall, the army falls with you. Pull back.' },
+      },
+    },
+
+    // Ariobarzanes's wall: Arrian 3.18 (Mythical General mode)
+    persianGate: {
+      teaser: 'A wall across the only road to Persepolis, and an army on the heights above it.', title: 'The Persian Gate', short: 'PERSIAN GATE · 330 BC', year: '330 BC', date: 'Winter 331–330 BC', you: 'the king of Macedon', against: 'Ariobarzanes',
+      sides: { carthage: 'Macedon', rome: 'Persia' }, palette: { rome: 'senate' }, mythical: true, go: 'Up the pass',
+      setting: 'A narrow pass in the mountains, walled across from cliff to cliff, with slingers and archers on the heights on either side. The snow on the peaks is invented scenery.',
+      inHistory: { text: 'On the road to Persepolis, Ariobarzanes, the satrap of Persis, was waiting in the pass with forty thousand foot and seven hundred horse.', source: 'ARRIAN 3.18' },
+      stakes: { win: 'Persepolis is yours', lose: 'wounded, a year lost from your life' },
+      chips: [['Walled across', 'warm'], ['Heights on both sides', 'earth'], ['A shepherd’s path', 'cool']],
+      unscoutedInLife: ['guard', 'horse'],
+      scout: 'Foot behind the wall, slingers and archers on the heights. Prisoners say they can lead you round by another way to the far end of the pass (Arrian 3.18).',
+      grounds: {
+        steady: 'The wall runs from cliff to cliff, with one gate in the middle.',
+        early: 'A forced march: the wall is not finished, and a wide gap is open in the middle. Your men are tired.',
+      },
+      deployTip: 'Nobody climbs the wall or the mountainsides. To send men round, drag their route along the shepherd’s path.',
+      chapter: [],
+      debrief: [
+        { kicker: 'WHAT REALLY HAPPENED', title: 'Round by night', body: 'The first assault was driven back under missiles from the heights. Then prisoners led Alexander round by a rough, narrow path, marching by night. Craterus stayed at the wall, ordered to attack when he heard the trumpets.', quote: '“the trumpets gave the signal to Craterus”', source: 'ARRIAN 3.18', after: 'Attacked from both sides at once, the Persians broke.' },
+        { kicker: 'THE SATRAP', title: 'Into the mountains', body: 'Many Persians were cut down at close quarters; others fell from the precipices as they fled. Arrian says Ariobarzanes escaped into the mountains with a few horsemen. Curtius says he was caught and killed soon after.', source: 'after ARRIAN 3.18 · CURTIUS 5.4' },
+        { kicker: 'WHY IT MATTERED', title: 'Persepolis', body: 'Alexander reached Persepolis before its guards could plunder the treasury. Against Parmenio’s advice, he burned the Persian palace (Arrian 3.18).' },
+      ],
+      dispatches: {
+        start: { title: 'The wall', quote: '“had built a wall across the pass”', source: 'ARRIAN 3.18 · Ariobarzanes, satrap of Persis', note: 'In the game: nobody climbs the wall or the mountainsides. The gate is the only way through the wall, unless you go round by the path.' },
+        contact: { title: 'Missiles from above', quote: '“the enemy assailing them with missiles from engines of war placed upon higher ground”', source: 'ARRIAN 3.18 · the first assault' },
+        rear: { title: 'Behind the wall', text: 'Your men have come down behind the wall. The Persians are facing the wrong way.' },
+        romanRout: { title: 'A Persian line breaks', text: 'Men leave the wall and run for the heights.' },
+        ourRout: { title: 'Your men are giving way', text: 'They are breaking in the pass. Ride to them, select the wavering unit and Rally to the Standard.' },
+        rally: { title: 'The king among them', text: 'You ride up among them. They see you, and they hold.' },
+        danger: { title: 'In the press', text: 'You are in the fighting. If you fall, the army falls with you. Pull back.' },
+        fled: { title: 'Ariobarzanes flees', text: 'He rides for the mountains with a few horsemen. His men see him go.' },
+      },
+    },
   },
 
   dispatches: {

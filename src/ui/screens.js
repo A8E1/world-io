@@ -63,6 +63,8 @@ function gradeRows(b) {
     case 'chaeronea': { const sb = U.find((u) => u.id === 'sacredBand'); return [['The Sacred Band broken', sb && sb.state !== 'ok' ? 'A' : 'C'], ['Skirmishers kept alive', U.filter((u) => u.side === E.P && E.TYPES[u.type].ranged).every((u) => u.state !== 'dead') ? 'A' : 'B'], flank, risk]; }
     case 'issus': return [['Darius driven from the field', ev('fled') ? 'A' : 'C'], flank, cost, risk];
     case 'gaugamela': { const ch = U.filter((u) => u.side === E.R && u.type === 'chariots'); return [['The chariots stopped', ch.every((u) => u.state !== 'ok') ? 'A' : 'B'], ['Darius driven from the field', ev('fled') ? 'A' : 'C'], flank, risk]; }
+    case 'tyre': { const sl = U.filter((u) => u.side === E.R && E.TYPES[u.type].ranged), quiet = sl.filter((u) => u.state !== 'ok' || u.ammo <= 0).length; return [['The rampart cleared', quiet === sl.length ? 'A' : quiet ? 'B' : 'C'], flank, cost, risk]; }
+    case 'persianGate': return [['Came down behind the wall', U.some((u) => u.side === E.R && u.rearHits > 0) ? 'A' : 'C'], ['Ariobarzanes driven from the field', ev('fled') ? 'A' : 'C'], cost, risk];
     case 'granicus': { const horse = U.filter((u) => u.side === E.R && E.isCav(u)), broke = horse.filter((u) => u.state !== 'ok').length; return [['The satraps’ horse broken', broke === horse.length ? 'A' : broke >= horse.length / 2 ? 'B' : 'C'], flank, cost, risk]; }
     case 'pharsalus': { const lab = U.find((u) => u.id === 'labienus'); return [['Pompey’s cavalry broken', lab && lab.state !== 'ok' ? 'A' : 'C'], ['Fourth line kept hidden until needed', ev('ambush') && s.firstRear !== null ? 'A' : ev('ambush') ? 'B' : 'C'], flank, risk]; }
     default: {
@@ -80,6 +82,8 @@ const VERDICT = {
   chaeronea: (win) => win ? 'The phalanx held them, and the horse found the gap.' : 'Let the pikes hold the front; send the horse where the hoplites cannot turn.',
   issus: (win) => win ? 'The river did not stop you, and the Great King did not wait to be taken.' : 'Cross where there are no stockades, hold the horse by the sea, and strike at the king.',
   gaugamela: (win) => win ? 'The chariots spent themselves, and a gap opened where the Great King stood.' : 'Meet the chariots with javelins, keep your flanks, and wait for their line to open.',
+  tyre: (win) => win ? 'The rampart was cleared, and your best men went in first.' : 'Clear the rampart with missiles, send your best men into the breach, and feed the rest in behind them.',
+  persianGate: (win) => win ? 'They were watching the wall when you came down behind it.' : 'The wall will not fall from the front alone. Find another way, and strike from both sides at once.',
   granicus: (win) => win ? 'You got across, and the horse on the bank could not hold you.' : 'Find firm footing, soften the bank with arrows, and strike where the phalanx has them pinned.',
 };
 function endHTML() {

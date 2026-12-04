@@ -42,6 +42,18 @@ test('every battle uses known troop types and kinds of ground', () => {
   }
 });
 
+test('a Mythical doctrine fits every ground: all your units inside its deployment zone, none on another', () => {
+  for (const [id, sc] of Object.entries(E.SCENARIOS)) if (sc.player === 'you') for (const T of [sc.T, ...Object.values(sc.grounds || {})]) for (const key of Object.keys(E.FORMATIONS)) {
+    const U = sc.setup().filter((u) => u.side === E.P), Z = T.deploy;
+    E.applyFormation(U, key, Z);
+    for (const a of U) assert.ok(a.x - a.w / 2 >= Z.x0 && a.x + a.w / 2 <= Z.x1 && a.y - a.d / 2 >= Z.y0 && a.y + a.d / 2 <= Z.y1, `${id} ${key}: ${a.id} outside the zone`);
+    for (let i = 0; i < U.length; i++) for (let j = i + 1; j < U.length; j++) {
+      const a = U[i], c = U[j];
+      assert.ok(Math.abs(a.x - c.x) >= (a.w + c.w) / 2 || Math.abs(a.y - c.y) >= (a.d + c.d) / 2, `${id} ${key}: ${a.id} overlaps ${c.id}`);
+    }
+  }
+});
+
 test('a formation never stacks two of your units on each other (Cannae and Chaeronea)', () => {
   for (const id of ['cannae', 'chaeronea']) for (const key of Object.keys(E.FORMATIONS)) {
     const U = E.SCENARIOS[id].setup().filter((u) => u.side === E.P && u.type !== 'general');

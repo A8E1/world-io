@@ -150,6 +150,34 @@ export const plans = {
     if (s.ride && s.go && idle(c)) { const d = f(b, 'darius'); charge(b, 'companions', d && d.state !== 'dead' && E.dist(d, c) < 260 ? d : nearest(b, c, E.isInf) || nearest(b, c)); }
     if (b.t > 150) for (const u of b.units) if (u.side === E.P && u.type !== 'general' && idle(u) && !(E.TYPES[u.type].ranged && u.ammo > 0)) charge(b, u.id, nearest(b, u));
   },
+  /** Tyre: archers and Agrianians shoot down the slingers on the rampart; the hypaspists go in first by the breach,
+   *  and `hammer` seconds after they are through the phalanx and the horse follow them in and turn on the citizens. */
+  tyre: (b, o) => {
+    const s = b._s || (b._s = {}), mine = (id) => f(b, id), shooter = (u) => !!E.TYPES[u.type].ranged, gap = /** @type {[number, number][]} */ ([[426, 222], [426, 128]]);
+    for (const id of ['archers', 'agrianians']) { const u = mine(id); if (idle(u) && u.ammo > 0) { const t = nearest(b, u, shooter); if (t) charge(b, id, t); } }
+    if (!s.go) { s.go = 1; E.issueOrder(b, 'hypaspists', { type: 'path', pts: gap }); }
+    const h = mine('hypaspists');
+    if (!s.inside && (!ok(h) || h.y < 150)) s.inside = b.t;
+    if (s.inside && idle(h)) charge(b, 'hypaspists', nearest(b, h));
+    if (s.inside && b.t >= s.inside + (o.hammer || 0)) for (const id of ['phalanxC', 'phalanxR', 'phalanxL', 'companions', 'thessalians']) {
+      const u = mine(id); if (!idle(u) || (s[id] && b.t < s[id] + 8)) continue;
+      if (u.y > 150) { E.issueOrder(b, id, { type: 'path', pts: gap }); s[id] = b.t; } else charge(b, id, nearest(b, u, (e) => !shooter(e)) || nearest(b, u));
+    }
+  },
+  /** The Persian Gate: the king takes the hypaspists, Perdiccas's brigade, the archers, the Agrianians and the
+   *  Companions round by the shepherd's path; once they are all down behind the wall they fall on it, and `signal`
+   *  seconds later Craterus storms the gate. */
+  persianGate: (b, o) => {
+    const s = b._s || (b._s = {}), mine = (id) => f(b, id), shooter = (u) => !!E.TYPES[u.type].ranged;
+    const party = { hypaspists: 44, phalanxR: 76, archers: 92, agrianians: 36, companions: 60 };
+    if (!s.go) { s.go = 1; for (const [id, y] of Object.entries(party)) E.issueOrder(b, id, { type: 'path', pts: /** @type {[number, number][]} */ ([[300, 392], [80, 392], [80, y], [262, y]]) }); }
+    if (!s.behind && Object.keys(party).map(mine).every((u) => !ok(u) || (u.y < 110 && u.x > 200))) s.behind = b.t;
+    if (s.behind) for (const id of Object.keys(party)) { const u = mine(id); if (ok(u) && !u.pending.length && (!u.order || u.order.type === 'path') && !u.engagedTime) charge(b, id, shooter(u) && u.ammo > 0 ? nearest(b, u, shooter) || nearest(b, u) : nearest(b, u, (e) => !shooter(e)) || nearest(b, u)); }
+    if (s.behind && b.t >= s.behind + (o.signal || 0)) for (const id of ['phalanxC', 'phalanxL']) {
+      const u = mine(id); if (!idle(u)) continue;
+      if (u.y > 150) E.issueOrder(b, id, { type: 'path', pts: [[450, 214], [450, 120]] }); else charge(b, id, nearest(b, u, (e) => !shooter(e)) || nearest(b, u));
+    }
+  },
   /** The Granicus with missiles only. */
   granicusShootOnly: (b) => {
     for (const id of ['archers', 'thracians']) { const u = f(b, id); if (idle(u) && u.ammo > 0) { const t = nearest(b, u); if (t) charge(b, id, t); } }

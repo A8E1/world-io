@@ -39,7 +39,7 @@ export function select(ids) { S.sel = ids; S.mode = null; setPanelOpen(); S.pane
 /** The armies at the start of a deployment: a Mythical battle deploys by your doctrine, Cannae by its preset. */
 function freshUnits(formation) {
   const u = E.SCENARIOS[S.scn].setup(S.myth ? { ...S.myth.opts, name: S.myth.name } : undefined);
-  if (S.myth) E.applyFormation(u, S.myth.doctrine); else if (formation && S.scn === 'cannae') E.applyFormation(u, formation);
+  if (S.myth) E.applyFormation(u, S.myth.doctrine, ground().deploy); else if (formation && S.scn === 'cannae') E.applyFormation(u, formation);
   Render.reset(); return u;
 }
 

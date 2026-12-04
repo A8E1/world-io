@@ -328,8 +328,18 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     woods: { label: "Woods", speed: 0.6, hide: true, cover: 0.5 },
     stream: { label: "Deep water", speed: 0.5, tire: 1.6, footing: 0.6 },
     // the Granicus: fast, deep in places, but no Trebia
-    bank: { label: "Steep bank", speed: 0.55, tire: 0.8, noCharge: true, footing: 0.6 }
+    bank: { label: "Steep bank", speed: 0.55, tire: 0.8, noCharge: true, footing: 0.6 },
     // climbing out of the water under the enemy's eyes
+    wall: { label: "Wall", blocks: true },
+    // a city wall or a rampart of stones: go round, or through a breach
+    breach: { label: "Breach", speed: 0.6, tire: 0.6, noCharge: true, footing: 0.75 },
+    // rubble where the wall has come down
+    gate: { label: "Gate", speed: 0.5, noCharge: true, footing: 0.75 },
+    // the one way through a wall
+    mountain: { label: "Mountainside", blocks: true },
+    // no way across for formed troops, but by a path
+    path: { label: "Mountain path", speed: 0.55, tire: 0.25, noCharge: true }
+    // a shepherd's way round
   };
   var K_SHOT = 55e-4;
   var K_SHOCK = 700;
@@ -429,7 +439,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   var RIGHT = 0;
   var UP = -HALF_PI;
   var DOWN = HALF_PI;
-  var ground = (o) => Object.assign({}, CANNAE_T, { riverX: 0, routeMinX: -40, routeMaxX: W + 40, hills: [], dead: [], areas: [], wind: null, flee: null, ai: { rear: [0, -1] } }, o);
+  var ground = (o) => {
+    const T = Object.assign({}, CANNAE_T, { riverX: 0, routeMinX: -40, routeMaxX: W + 40, hills: [], dead: [], areas: [], wind: null, flee: null, ai: { rear: [0, -1] } }, o);
+    return Object.assign(T, { blocks: T.areas.some((A) => TERRAIN[A.kind].blocks) });
+  };
   var TREBIA_T = ground({
     id: "trebia",
     areas: [{ kind: "river", x0: 575, x1: 618, y0: -50, y1: H + 50 }],
@@ -773,6 +786,88 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   function gaugamelaSetup(o) {
     return mythSetup(GAUGAMELA_ARMIES, o);
   }
+  var TYRE_WALL = { kind: "wall", x0: -50, x1: W + 50, y0: 148, y1: 190 };
+  var tyreGround = (o) => ground(Object.assign({
+    id: "tyre",
+    missiles: true,
+    hills: [{ x: 450, y: 124, rx: 540, ry: 26 }],
+    // the rampart behind the wall
+    deploy: { x0: 60, x1: 840, y0: 240, y1: 406 },
+    sight: [240, 260],
+    reveal: 60,
+    ai: { rear: [0, -1], holdInf: true, holdCav: true, patience: 1e9, standFast: true },
+    enemyBroke: "Tyre has fallen"
+  }, o));
+  var TYRE_BREACH = { kind: "breach", x0: 388, x1: 464, y0: 146, y1: 192 };
+  var TYRE_T = tyreGround({ areas: [TYRE_BREACH, TYRE_WALL] });
+  var TYRE_ARMIES = {
+    you: [
+      // Arrian 2.23: the hypaspists under Admetus, Coenus's brigade; archers and Agrianians to clear the battlements
+      { id: "thessalians", role: "horseL", type: "thessalians", name: "Thessalian horse", men: 1500, w: 44, d: 16 },
+      { id: "agrianians", role: "screenL", type: "javelins", name: "Agrianians", men: 1e3, w: 56, d: 10 },
+      { id: "phalanxL", role: "centreL", type: "phalanx", name: "Phalanx (left)", men: 6e3, w: 70, d: 24 },
+      { id: "phalanxC", role: "centre", type: "phalanx", name: "Coenus’s brigade", men: 6e3, w: 70, d: 24 },
+      { id: "phalanxR", role: "centreR", type: "phalanx", name: "Phalanx (right)", men: 6e3, w: 70, d: 24 },
+      { id: "archers", role: "screenR", type: "archers", name: "Archers", men: 1200, w: 56, d: 10 },
+      { id: "hypaspists", role: "footR", type: "hypaspists", name: "Hypaspists", men: 3e3, w: 52, d: 20 },
+      { id: "companions", role: "horseR", type: "companions", name: "Companion cavalry", men: 1800, w: 46, d: 16 }
+    ],
+    at: { horseL: [110, 330], screenL: [300, 250], centreL: [240, 300], centre: [370, 300], centreR: [500, 300], screenR: [560, 250], footR: [630, 300], flankR: [720, 300], horseR: [790, 330], footL: [140, 360], reserve1: [300, 362], reserve2: [600, 362] },
+    general: [440, 362],
+    enemy: [
+      { id: "slingersL", type: "slingers", name: "Slingers on the rampart", men: 1200, x: 200, y: 130, w: 60, d: 10 },
+      { id: "citizensL", type: "lineInf", name: "Tyrian citizens", men: 6e3, x: 290, y: 132, w: 100, d: 20 },
+      { id: "guard", type: "heavyInf", name: "Guard of the breach", men: 5e3, x: 426, y: 102, w: 80, d: 24 },
+      { id: "citizensR", type: "lineInf", name: "Tyrian citizens (harbour)", men: 6e3, x: 570, y: 132, w: 100, d: 20 },
+      { id: "slingersR", type: "slingers", name: "Slingers by the harbour", men: 1200, x: 690, y: 130, w: 60, d: 10 },
+      { id: "mercs", type: "heavyInf", name: "Mercenaries", men: 3e3, x: 426, y: 58, w: 60, d: 20 },
+      { id: "azemilcus", type: "general", name: "King Azemilcus", men: 1, x: 430, y: 28, w: 18, d: 18 }
+    ]
+  };
+  function tyreSetup(o) {
+    return mythSetup(TYRE_ARMIES, o);
+  }
+  var PASS_MOUNTAINS = [{ kind: "mountain", x0: -50, x1: 300, y0: -50, y1: H + 50 }, { kind: "mountain", x0: 600, x1: W + 50, y0: -50, y1: H + 50 }];
+  var PASS_PATH = [{ kind: "path", x0: 50, x1: 310, y0: 372, y1: H + 50 }, { kind: "path", x0: 50, x1: 110, y0: 70, y1: H + 50 }, { kind: "path", x0: 50, x1: 300, y0: 30, y1: 100 }];
+  var gateGround = (o) => ground(Object.assign({
+    id: "persianGate",
+    missiles: true,
+    hills: [{ x: 230, y: 150, rx: 90, ry: 90 }, { x: 680, y: 150, rx: 100, ry: 100 }],
+    // the heights over the wall
+    deploy: { x0: 300, x1: 600, y0: 230, y1: 406 },
+    sight: [240, 260],
+    reveal: 60,
+    ai: { rear: [0, -1], holdInf: true, holdCav: true, patience: 1e9, standFast: true, flees: 90 },
+    enemyBroke: "Ariobarzanes’s army has broken"
+  }, o));
+  var PASS_GATE = { kind: "gate", x0: 424, x1: 476, y0: 148, y1: 192 };
+  var GATE_T = gateGround({ areas: [...PASS_PATH, PASS_GATE, { kind: "wall", x0: 300, x1: 600, y0: 150, y1: 190 }, ...PASS_MOUNTAINS] });
+  var GATE_ARMIES = {
+    you: [
+      // Arrian 3.18: Craterus at the wall; the king round by the path with the hypaspists, Agrianians and archers
+      { id: "agrianians", role: "screenL", type: "javelins", name: "Agrianians", men: 1e3, w: 50, d: 10 },
+      { id: "archers", role: "screenR", type: "archers", name: "Archers", men: 1200, w: 50, d: 10 },
+      { id: "phalanxL", role: "centreL", type: "phalanx", name: "Craterus’s brigade", men: 6e3, w: 64, d: 24 },
+      { id: "phalanxC", role: "centre", type: "phalanx", name: "Meleager’s brigade", men: 6e3, w: 64, d: 24 },
+      { id: "phalanxR", role: "centreR", type: "phalanx", name: "Perdiccas’s brigade", men: 6e3, w: 64, d: 24 },
+      { id: "hypaspists", role: "footR", type: "hypaspists", name: "Hypaspists", men: 3e3, w: 50, d: 20 },
+      { id: "companions", role: "horseR", type: "companions", name: "Companion cavalry", men: 1500, w: 44, d: 16 }
+    ],
+    at: { horseL: [340, 380], screenL: [360, 248], centreL: [340, 296], centre: [450, 296], centreR: [560, 296], screenR: [540, 248], footR: [450, 350], flankR: [560, 350], horseR: [560, 390], footL: [340, 350], reserve1: [380, 396], reserve2: [520, 396] },
+    general: [450, 392],
+    enemy: [
+      { id: "slingersL", type: "slingers", name: "Slingers on the heights", men: 1500, x: 240, y: 150, w: 50, d: 10, a: 1.2 },
+      { id: "wallL", type: "lineInf", name: "Persian foot (left of the wall)", men: 6e3, x: 376, y: 130, w: 100, d: 22 },
+      { id: "wallR", type: "lineInf", name: "Persian foot (right of the wall)", men: 6e3, x: 524, y: 130, w: 100, d: 22 },
+      { id: "archersR", type: "archers", name: "Archers on the heights", men: 1500, x: 660, y: 150, w: 50, d: 10, a: 1.9 },
+      { id: "guard", type: "heavyInf", name: "Persian guard", men: 4e3, x: 450, y: 92, w: 70, d: 22 },
+      { id: "horse", type: "persianHorse", name: "Persian horse", men: 700, x: 450, y: 58, w: 40, d: 14 },
+      { id: "ariobarzanes", type: "general", name: "Ariobarzanes", men: 1, x: 450, y: 30, w: 18, d: 18 }
+    ]
+  };
+  function gateSetup(o) {
+    return mythSetup(GATE_ARMIES, o);
+  }
   var SCENARIOS = {
     cannae: { id: "cannae", T: CANNAE_T, setup: cannaeSetup, player: "hannibal", enemy: "consul" },
     trebia: { id: "trebia", T: TREBIA_T, setup: trebiaSetup, player: "hannibal", enemy: "sempronius" },
@@ -782,7 +877,9 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     chaeronea: { id: "chaeronea", T: CHAERONEA_T, setup: chaeroneaSetup, player: "you", enemy: "chares" },
     granicus: { id: "granicus", T: GRANICUS_T, grounds: GRANICUS_GROUNDS, setup: granicusSetup, player: "you", enemy: "satraps" },
     issus: { id: "issus", T: ISSUS_T, grounds: { early: issusGround({ areas: [ISSUS_RIVER, { kind: "rough", x0: 800, x1: 900, y0: 150, y1: 420 }] }) }, setup: issusSetup, player: "you", enemy: "darius" },
-    gaugamela: { id: "gaugamela", T: GAUGAMELA_T, grounds: { early: GAUGAMELA_T }, setup: gaugamelaSetup, player: "you", enemy: "darius" }
+    gaugamela: { id: "gaugamela", T: GAUGAMELA_T, grounds: { early: GAUGAMELA_T }, setup: gaugamelaSetup, player: "you", enemy: "darius" },
+    tyre: { id: "tyre", T: TYRE_T, grounds: { early: tyreGround({ areas: [TYRE_BREACH, { kind: "breach", x0: 640, x1: 704, y0: 146, y1: 192 }, TYRE_WALL] }) }, setup: tyreSetup, player: "you", enemy: "azemilcus" },
+    persianGate: { id: "persianGate", T: GATE_T, grounds: { early: gateGround({ areas: [...PASS_PATH, { kind: "wall", x0: 300, x1: 370, y0: 150, y1: 190 }, { kind: "wall", x0: 530, x1: 600, y0: 150, y1: 190 }, ...PASS_MOUNTAINS] }) }, setup: gateSetup, player: "you", enemy: "ariobarzanes" }
   };
   var FORMATIONS = {
     line: { name: "Straight line", pos: { horseL: [112, 262], footL: [250, 262], centreL: [345, 262], centre: [443, 262], centreR: [541, 262], footR: [636, 262], horseR: [720, 262], general: [443, 320], screenL: [345, 238], screenR: [541, 238], flankR: [790, 280] } },
@@ -795,14 +892,35 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     hammer: { name: "Hammer and anvil", doctrineOnly: true, pos: { horseL: [110, 306], footL: [180, 300], centreL: [230, 272], centre: [350, 272], centreR: [470, 272], footR: [580, 272], flankR: [690, 280], horseR: [800, 306], general: [350, 344], screenL: [290, 240], screenR: [530, 240], reserve1: [200, 356], reserve2: [520, 356] } }
   };
   var PRESETS = Object.keys(FORMATIONS).filter((k) => !FORMATIONS[k].doctrineOnly);
-  function applyFormation(units, key) {
+  function applyFormation(units, key, zone) {
     const f = FORMATIONS[key];
     if (!f) return;
-    for (const u of units) if (u.side === P && u.role && f.pos[u.role]) {
-      u.x = f.pos[u.role][0];
-      u.y = f.pos[u.role][1];
-      u.hidden = false;
+    const placed = [];
+    for (const u of units) if (u.side === P) {
+      if (u.role && f.pos[u.role]) {
+        u.x = f.pos[u.role][0];
+        u.y = f.pos[u.role][1];
+        u.hidden = false;
+      }
+      if (zone) {
+        fitInZone(u, zone, placed);
+        placed.push(u);
+      }
     }
+  }
+  function fitInZone(u, Z, placed) {
+    const lo = [Z.x0 + u.w / 2 + 2, Z.y0 + u.d / 2 + 2], hi = [Z.x1 - u.w / 2 - 2, Z.y1 - u.d / 2 - 2];
+    const tx = Math.min(hi[0], Math.max(lo[0], u.x)), ty = Math.min(hi[1], Math.max(lo[1], u.y));
+    const free = (x, y) => placed.every((o) => Math.abs(o.x - x) >= (o.w + u.w) / 2 + 4 || Math.abs(o.y - y) >= (o.d + u.d) / 2 + 4);
+    let best = free(tx, ty) ? [tx, ty] : null, bd = best ? 0 : 1e9;
+    if (!best) for (let x = lo[0]; x <= hi[0]; x += 4) for (let y = lo[1]; y <= hi[1]; y += 4) {
+      const dd = (x - tx) * (x - tx) + (y - ty) * (y - ty);
+      if (dd < bd && free(x, y)) {
+        bd = dd;
+        best = [x, y];
+      }
+    }
+    [u.x, u.y] = best || [tx, ty];
   }
   function wrap(a) {
     while (a > PI) a -= TAU;
@@ -1573,11 +1691,28 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   function advance(u, len) {
     return slide(u, dcos(u.a) * len, dsin(u.a) * len);
   }
+  function blocked(x, y) {
+    const k = areaAt(
+      /** @type {any} */
+      { x, y }
+    );
+    return !!k && !!TERRAIN[k].blocks;
+  }
   function slide(u, dx, dy) {
     const ox = u.x, oy = u.y;
-    u.x = Math.min(u.state === "routing" ? CUR.routeMaxX : W - 6, Math.max(u.state === "routing" ? CUR.routeMinX : CUR.riverX + 6, u.x + dx));
-    u.y = Math.min(H + 40, Math.max(-40, u.y + dy));
-    if (u.state !== "routing") u.y = Math.min(CUR.maxY, Math.max(8, u.y));
+    const put = (x, y) => {
+      u.x = Math.min(u.state === "routing" ? CUR.routeMaxX : W - 6, Math.max(u.state === "routing" ? CUR.routeMinX : CUR.riverX + 6, x));
+      u.y = Math.min(H + 40, Math.max(-40, y));
+      if (u.state !== "routing") u.y = Math.min(CUR.maxY, Math.max(8, u.y));
+    };
+    put(ox + dx, oy + dy);
+    if (CUR.blocks && blocked(u.x, u.y) && !blocked(ox, oy)) {
+      put(ox + dx, oy);
+      if (blocked(u.x, u.y)) {
+        put(ox, oy + dy);
+        if (blocked(u.x, u.y)) put(ox, oy);
+      }
+    }
     return dhyp(u.x - ox, u.y - oy);
   }
   function romanAI(b) {
@@ -1814,7 +1949,9 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         chaeronea: { base: "#E4D8B0", patches: ["rgba(204,206,156,0.7)", "rgba(228,210,160,0.7)"], grass: "rgba(104,112,66,0.5)", trees: "#869A6C" },
         granicus: { base: "#E2DAB4", patches: ["rgba(196,206,150,0.7)", "rgba(222,212,168,0.7)"], grass: "rgba(96,110,62,0.5)", trees: "#7F9468" },
         issus: { base: "#E3D9B2", patches: ["rgba(200,204,150,0.7)", "rgba(226,210,164,0.7)"], grass: "rgba(100,112,66,0.5)", trees: "#7E9266" },
-        gaugamela: { base: "#E8D9AE", patches: ["rgba(222,200,150,0.7)", "rgba(214,204,160,0.5)"], grass: "rgba(130,120,74,0.4)", trees: "#A09A6A" }
+        gaugamela: { base: "#E8D9AE", patches: ["rgba(222,200,150,0.7)", "rgba(214,204,160,0.5)"], grass: "rgba(130,120,74,0.4)", trees: "#A09A6A" },
+        tyre: { base: "#E6DABA", patches: ["rgba(214,200,160,0.7)", "rgba(200,204,170,0.5)"], grass: "rgba(110,112,80,0.35)", trees: "#8A9670" },
+        persianGate: { base: "#DCD6C2", patches: ["rgba(196,196,176,0.7)", "rgba(214,206,180,0.6)"], grass: "rgba(100,104,84,0.4)", trees: "#6F7F62", snow: true }
       }[id];
       g.fillStyle = look.base;
       g.fillRect(0, 0, engine_default.W, engine_default.H);
@@ -1879,8 +2016,101 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
           g.stroke();
         }
       }
-      for (const A of T.areas) {
+      const under = (A) => engine_default.TERRAIN[A.kind].blocks ? 0 : 1;
+      for (const A of [...T.areas].sort((a, b) => under(a) - under(b))) {
         const w = A.x1 - A.x0, h = A.y1 - A.y0;
+        const x0 = Math.max(-2, A.x0), x1 = Math.min(engine_default.W + 2, A.x1), y0 = Math.max(-2, A.y0), y1 = Math.min(engine_default.H + 2, A.y1);
+        if (A.kind === "mountain") {
+          g.fillStyle = "rgba(124,110,86,0.34)";
+          g.fillRect(x0, y0, x1 - x0, y1 - y0);
+          for (let i = 0; i < Math.round((x1 - x0) * (y1 - y0) / 420); i++) {
+            const x = x0 + rnd() * (x1 - x0 - 14), y = y0 + 12 + rnd() * (y1 - y0 - 12), l = 6 + rnd() * 8;
+            g.fillStyle = "rgba(92,78,58,0.22)";
+            g.beginPath();
+            g.moveTo(x, y);
+            g.lineTo(x + l * 0.5, y - l);
+            g.lineTo(x + l, y);
+            g.fill();
+            g.strokeStyle = "rgba(84,70,50,0.55)";
+            g.lineWidth = 1;
+            g.beginPath();
+            g.moveTo(x, y);
+            g.lineTo(x + l * 0.5, y - l);
+            g.lineTo(x + l, y);
+            g.stroke();
+            if (look.snow && rnd() < 0.35) {
+              g.fillStyle = "rgba(250,250,246,0.9)";
+              g.beginPath();
+              g.moveTo(x + l * 0.32, y - l * 0.64);
+              g.lineTo(x + l * 0.5, y - l);
+              g.lineTo(x + l * 0.68, y - l * 0.64);
+              g.fill();
+            }
+          }
+        }
+        if (A.kind === "wall") {
+          g.fillStyle = "#C3B595";
+          g.fillRect(x0, y0, x1 - x0, y1 - y0);
+          g.fillStyle = "rgba(96,80,56,0.28)";
+          g.fillRect(x0, y1 - 5, x1 - x0, 5);
+          g.strokeStyle = "rgba(110,92,64,0.45)";
+          g.lineWidth = 0.8;
+          for (let y = y0 + 7, r = 0; y < y1 - 4; y += 7, r++) {
+            g.beginPath();
+            g.moveTo(x0, y);
+            g.lineTo(x1, y);
+            g.stroke();
+            for (let x = x0 + r % 2 * 7; x < x1; x += 14) {
+              g.beginPath();
+              g.moveTo(x, y - 7);
+              g.lineTo(x, y);
+              g.stroke();
+            }
+          }
+          g.fillStyle = "#9C8C6C";
+          for (let x = x0 + 2; x < x1 - 4; x += 9) g.fillRect(x, y0 - 3, 5, 4);
+        }
+        if (A.kind === "path") {
+          g.fillStyle = "rgba(226,214,180,0.85)";
+          g.fillRect(x0 + 8, y0 + 8, x1 - x0 - 16, y1 - y0 - 16);
+          const along = w > h, mid = along ? (y0 + y1) / 2 : (x0 + x1) / 2;
+          g.strokeStyle = "rgba(150,128,90,0.7)";
+          g.lineWidth = 1.2;
+          g.setLineDash([4, 5]);
+          g.beginPath();
+          if (along) {
+            g.moveTo(x0 + 8, mid);
+            g.lineTo(x1 - 8, mid);
+          } else {
+            g.moveTo(mid, y0 + 8);
+            g.lineTo(mid, y1 - 8);
+          }
+          g.stroke();
+          g.setLineDash([]);
+        }
+        if (A.kind === "breach") {
+          g.fillStyle = look.base;
+          g.fillRect(x0, y0 - 4, x1 - x0, y1 - y0 + 8);
+          g.fillStyle = "rgba(176,160,124,0.55)";
+          g.beginPath();
+          g.ellipse((x0 + x1) / 2, (y0 + y1) / 2, w / 2, h / 2, 0, 0, 6.3);
+          g.fill();
+          for (let i = 0; i < Math.round(w * h / 40); i++) {
+            g.fillStyle = `rgba(${120 + Math.round(rnd() * 40)},${106 + Math.round(rnd() * 30)},80,${0.5 + rnd() * 0.4})`;
+            g.fillRect(x0 + rnd() * w, y0 + rnd() * h, 2 + rnd() * 3, 1.5 + rnd() * 2);
+          }
+        }
+        if (A.kind === "gate") {
+          g.fillStyle = "rgba(160,140,104,0.5)";
+          g.fillRect(x0 + 8, y0, x1 - x0 - 16, y1 - y0);
+          g.fillStyle = "#A9997A";
+          g.fillRect(x0 - 4, y0 - 4, 14, y1 - y0 + 6);
+          g.fillRect(x1 - 10, y0 - 4, 14, y1 - y0 + 6);
+          g.strokeStyle = "rgba(96,80,56,0.6)";
+          g.lineWidth = 1;
+          g.strokeRect(x0 - 4, y0 - 4, 14, y1 - y0 + 6);
+          g.strokeRect(x1 - 10, y0 - 4, 14, y1 - y0 + 6);
+        }
         if (A.kind === "woods") for (let i = 0; i < Math.round(w * h / 260); i++) trees(A.x0 + 6 + rnd() * (w - 12), A.y0 + 6 + rnd() * (h - 12), 1, 3);
         if (A.kind === "rough") {
           g.fillStyle = "rgba(150,132,96,0.16)";
@@ -2162,6 +2392,19 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         label2("A M A N U S", 846, 412, "#6E5634", 0);
         trees(760, 60, 5, 12);
         trees(860, 120, 6, 14);
+      }
+      if (id === "tyre") {
+        for (let i = 0; i < 70; i++) {
+          const x = 10 + rnd() * (engine_default.W - 30), y = 6 + rnd() * 84, w = 8 + rnd() * 10, h = 6 + rnd() * 6;
+          g.fillStyle = rnd() < 0.5 ? "rgba(201,162,122,0.35)" : "rgba(181,142,102,0.3)";
+          g.fillRect(x, y, w, h);
+        }
+        label2("T Y R E", 12, 20, "#6E5634", 0);
+      }
+      if (id === "persianGate") {
+        label2("Z A G R O S", 640, 412, "#5E5444", 0);
+        label2("shepherd’s path", 116, 252, "#6E5634", -1.5708);
+        label2("to Persepolis ↑", 310, 16, "#6E5634", 0);
       }
       if (id === "gaugamela") {
         g.strokeStyle = "rgba(176,156,112,0.18)";
@@ -3229,6 +3472,87 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
           trampled: { title: "Runaway teams", text: "Panicked horses drag their chariots back through the ranks, their own side’s included." },
           fled: { title: "The Great King flees", text: "His chariot turns away from the fighting. Men who see it go lose heart all along the line." }
         }
+      },
+      // The fall of Tyre: Arrian 2.16–24 (Mythical General mode; the assault by land is invented)
+      tyre: {
+        teaser: "The island city would not let you in. Now its wall is breached.",
+        title: "Tyre",
+        short: "TYRE · 332 BC",
+        year: "332 BC",
+        date: "Summer 332 BC",
+        you: "the king of Macedon",
+        against: "Tyre",
+        sides: { carthage: "Macedon", rome: "Tyre" },
+        palette: { rome: "senate" },
+        mythical: true,
+        go: "Into the breach",
+        setting: "The city wall, broken open at last, with the Tyrians massed behind it and slingers on the rampart. The real assault came from ships; here your mole has reached the wall and you go in by land.",
+        inHistory: { text: "Alexander wished to sacrifice to the Tyrian Heracles. The Tyrians would admit no Persian or Macedonian into their city, so he besieged it.", source: "ARRIAN 2.16" },
+        stakes: { win: "Tyre and Egypt are yours", lose: "wounded, a year lost from your life" },
+        chips: [["One breach in the wall", "warm"], ["Slingers on the rampart", "warm"], ["Nobody climbs the wall", "earth"]],
+        unscoutedInLife: ["mercs"],
+        scout: "Citizens line the rampart on both sides of the breach, with slingers at either end. A picked guard stands behind the gap, and mercenaries behind the guard.",
+        grounds: {
+          steady: "The engines have opened one breach. The rest of the wall stands.",
+          early: "A forced march: a second breach by the harbour is still open, before the Tyrians can wall it up. Your men are tired."
+        },
+        deployTip: "Drag units anywhere in the blue zone. The breach is the only way in, and rubble is bad footing. Slingers on the rampart outrange your archers.",
+        chapter: [],
+        debrief: [
+          { kicker: "WHAT REALLY HAPPENED", title: "From the ships", body: "The last assault came from the sea. Engine-ships shook down a stretch of wall; when the breach was wide enough, other ships laid gangways onto it, and the hypaspists and Coenus’s brigade went up.", quote: "“Admetus was the first to mount the wall”", source: "ARRIAN 2.23", after: "He was killed there, but the men behind him took the wall." },
+          { kicker: "THE CITY", title: "Tyre falls", body: "The Tyrians made a last stand by the chapel of Agenor. Those who fled into the temple of Heracles, the king Azemilcus among them, were spared; about thirty thousand others were sold as slaves.", source: "after ARRIAN 2.24" },
+          { kicker: "WHY IT MATTERED", title: "The road to Egypt", body: "Persia’s fleet had lost its best harbour on the coast. After one more siege, at Gaza, Egypt opened its gates without a fight (Arrian 2.26–3.1)." }
+        ],
+        dispatches: {
+          start: { title: "The breach", quote: "“he shook down a large piece of the wall”", source: "ARRIAN 2.23 · the engine-ships at work", note: "In the game: nobody climbs a wall. The breach is the only way in, and rubble is bad footing. Slingers on the high rampart outrange your archers." },
+          contact: { title: "Up into the breach", quote: "“the shield-bearing guards mounted valiantly along these upon the wall”", source: "ARRIAN 2.23 · the hypaspists, on the gangways" },
+          rear: { title: "Behind them", text: "Your men are behind the Tyrian line. Men packed along a wall have nowhere to turn." },
+          romanRout: { title: "The defenders break", text: "Men leave the rampart and run into the streets." },
+          ourRout: { title: "Your men are giving way", text: "They are breaking in the breach. Ride to them, select the wavering unit and Rally to the Standard." },
+          rally: { title: "The king among them", text: "You climb the rubble beside them. They see you, and they hold." },
+          danger: { title: "In the press", text: "You are in the fighting. If you fall, the army falls with you. Pull back." }
+        }
+      },
+      // Ariobarzanes's wall: Arrian 3.18 (Mythical General mode)
+      persianGate: {
+        teaser: "A wall across the only road to Persepolis, and an army on the heights above it.",
+        title: "The Persian Gate",
+        short: "PERSIAN GATE · 330 BC",
+        year: "330 BC",
+        date: "Winter 331–330 BC",
+        you: "the king of Macedon",
+        against: "Ariobarzanes",
+        sides: { carthage: "Macedon", rome: "Persia" },
+        palette: { rome: "senate" },
+        mythical: true,
+        go: "Up the pass",
+        setting: "A narrow pass in the mountains, walled across from cliff to cliff, with slingers and archers on the heights on either side. The snow on the peaks is invented scenery.",
+        inHistory: { text: "On the road to Persepolis, Ariobarzanes, the satrap of Persis, was waiting in the pass with forty thousand foot and seven hundred horse.", source: "ARRIAN 3.18" },
+        stakes: { win: "Persepolis is yours", lose: "wounded, a year lost from your life" },
+        chips: [["Walled across", "warm"], ["Heights on both sides", "earth"], ["A shepherd’s path", "cool"]],
+        unscoutedInLife: ["guard", "horse"],
+        scout: "Foot behind the wall, slingers and archers on the heights. Prisoners say they can lead you round by another way to the far end of the pass (Arrian 3.18).",
+        grounds: {
+          steady: "The wall runs from cliff to cliff, with one gate in the middle.",
+          early: "A forced march: the wall is not finished, and a wide gap is open in the middle. Your men are tired."
+        },
+        deployTip: "Nobody climbs the wall or the mountainsides. To send men round, drag their route along the shepherd’s path.",
+        chapter: [],
+        debrief: [
+          { kicker: "WHAT REALLY HAPPENED", title: "Round by night", body: "The first assault was driven back under missiles from the heights. Then prisoners led Alexander round by a rough, narrow path, marching by night. Craterus stayed at the wall, ordered to attack when he heard the trumpets.", quote: "“the trumpets gave the signal to Craterus”", source: "ARRIAN 3.18", after: "Attacked from both sides at once, the Persians broke." },
+          { kicker: "THE SATRAP", title: "Into the mountains", body: "Many Persians were cut down at close quarters; others fell from the precipices as they fled. Arrian says Ariobarzanes escaped into the mountains with a few horsemen. Curtius says he was caught and killed soon after.", source: "after ARRIAN 3.18 · CURTIUS 5.4" },
+          { kicker: "WHY IT MATTERED", title: "Persepolis", body: "Alexander reached Persepolis before its guards could plunder the treasury. Against Parmenio’s advice, he burned the Persian palace (Arrian 3.18)." }
+        ],
+        dispatches: {
+          start: { title: "The wall", quote: "“had built a wall across the pass”", source: "ARRIAN 3.18 · Ariobarzanes, satrap of Persis", note: "In the game: nobody climbs the wall or the mountainsides. The gate is the only way through the wall, unless you go round by the path." },
+          contact: { title: "Missiles from above", quote: "“the enemy assailing them with missiles from engines of war placed upon higher ground”", source: "ARRIAN 3.18 · the first assault" },
+          rear: { title: "Behind the wall", text: "Your men have come down behind the wall. The Persians are facing the wrong way." },
+          romanRout: { title: "A Persian line breaks", text: "Men leave the wall and run for the heights." },
+          ourRout: { title: "Your men are giving way", text: "They are breaking in the pass. Ride to them, select the wavering unit and Rally to the Standard." },
+          rally: { title: "The king among them", text: "You ride up among them. They see you, and they hold." },
+          danger: { title: "In the press", text: "You are in the fighting. If you fall, the army falls with you. Pull back." },
+          fled: { title: "Ariobarzanes flees", text: "He rides for the mountains with a few horsemen. His men see him go." }
+        }
       }
     },
     dispatches: {
@@ -3684,9 +4008,9 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       ]
     },
     issus: { built: true, legend: 40, growth: 0.1, opens: ["tyre"], loseCities: ["sardis"], routes: MARCH },
-    tyre: { built: false, legend: 40, growth: 0.06, opens: ["gaugamela", "carthage"], loseCities: [], routes: MARCH },
+    tyre: { built: true, legend: 40, growth: 0.06, opens: ["gaugamela", "carthage"], loseCities: [], routes: MARCH },
     gaugamela: { built: true, legend: 60, growth: 0.1, opens: ["persianGate", "arabia"], loseCities: ["tyre", "memphis"], routes: MARCH },
-    persianGate: { built: false, legend: 40, growth: 0.06, opens: ["jaxartes"], loseCities: ["babylon"], routes: MARCH },
+    persianGate: { built: true, legend: 40, growth: 0.06, opens: ["jaxartes"], loseCities: ["babylon"], routes: MARCH },
     jaxartes: { built: false, legend: 40, growth: 0.06, opens: ["hydaspes"], loseCities: ["persepolis"], routes: MARCH },
     hydaspes: { built: false, legend: 60, growth: 0.08, opens: [], loseCities: ["maracanda"], routes: MARCH },
     rome: { built: false, whatIf: true, legend: 60, growth: 0.1, opens: ["carthage"], loseCities: ["thebes"], routes: MARCH },
@@ -4383,6 +4707,12 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         const ch = U.filter((u) => u.side === engine_default.R && u.type === "chariots");
         return [["The chariots stopped", ch.every((u) => u.state !== "ok") ? "A" : "B"], ["Darius driven from the field", ev("fled") ? "A" : "C"], flank, risk];
       }
+      case "tyre": {
+        const sl = U.filter((u) => u.side === engine_default.R && engine_default.TYPES[u.type].ranged), quiet = sl.filter((u) => u.state !== "ok" || u.ammo <= 0).length;
+        return [["The rampart cleared", quiet === sl.length ? "A" : quiet ? "B" : "C"], flank, cost, risk];
+      }
+      case "persianGate":
+        return [["Came down behind the wall", U.some((u) => u.side === engine_default.R && u.rearHits > 0) ? "A" : "C"], ["Ariobarzanes driven from the field", ev("fled") ? "A" : "C"], cost, risk];
       case "granicus": {
         const horse = U.filter((u) => u.side === engine_default.R && engine_default.isCav(u)), broke = horse.filter((u) => u.state !== "ok").length;
         return [["The satraps’ horse broken", broke === horse.length ? "A" : broke >= horse.length / 2 ? "B" : "C"], flank, cost, risk];
@@ -4406,6 +4736,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     chaeronea: (win) => win ? "The phalanx held them, and the horse found the gap." : "Let the pikes hold the front; send the horse where the hoplites cannot turn.",
     issus: (win) => win ? "The river did not stop you, and the Great King did not wait to be taken." : "Cross where there are no stockades, hold the horse by the sea, and strike at the king.",
     gaugamela: (win) => win ? "The chariots spent themselves, and a gap opened where the Great King stood." : "Meet the chariots with javelins, keep your flanks, and wait for their line to open.",
+    tyre: (win) => win ? "The rampart was cleared, and your best men went in first." : "Clear the rampart with missiles, send your best men into the breach, and feed the rest in behind them.",
+    persianGate: (win) => win ? "They were watching the wall when you came down behind it." : "The wall will not fall from the front alone. Find another way, and strike from both sides at once.",
     granicus: (win) => win ? "You got across, and the horse on the bank could not hold you." : "Find firm footing, soften the bank with arrows, and strike where the phalanx has them pinned."
   };
   function endHTML() {
@@ -4636,7 +4968,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   }
   function freshUnits(formation) {
     const u = engine_default.SCENARIOS[S.scn].setup(S.myth ? { ...S.myth.opts, name: S.myth.name } : void 0);
-    if (S.myth) engine_default.applyFormation(u, S.myth.doctrine);
+    if (S.myth) engine_default.applyFormation(u, S.myth.doctrine, ground2().deploy);
     else if (formation && S.scn === "cannae") engine_default.applyFormation(u, formation);
     render_default.reset();
     return u;
