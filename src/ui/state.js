@@ -59,6 +59,17 @@ export function hit(p, side) {
   return best;
 }
 
+/** Volleys still in the air, in battle time (drawing only; age in ticks). */
+export function volleysInFlight() {
+  const b = B(); if (!b) return [];
+  const out = [];
+  for (let i = b.events.length - 1; i >= 0; i--) {
+    const e = b.events[i]; if (b.tick - e.tick > 45) break;
+    if (e.key === 'volley') out.push({ x: e.x, y: e.y, tx: e.tx, ty: e.ty, from: e.from, to: e.to, what: e.what, age: b.tick - e.tick });
+  }
+  return out;
+}
+
 /** Rally waves still spreading, in battle time (so pausing freezes them and replays show them). */
 export function rallyWaves() {
   const b = B(); if (!b) return [];

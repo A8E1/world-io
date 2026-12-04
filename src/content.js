@@ -1,6 +1,8 @@
 // ===== world.io history & teaching content =====
 // Quotations are from public-domain translations: Polybius (Loeb, W. R. Paton), Livy (Canon Roberts, 1905),
-// Plutarch (Loeb, B. Perrin), Caesar (Loeb, A. G. Peskett). Everything else is plain retelling.
+// Plutarch (Loeb, B. Perrin), Caesar (Loeb, A. G. Peskett), Diodorus (in W. S. Davis, Readings in Ancient
+// History, 1912), Polyaenus (R. Shepherd, 1793), Frontinus (Loeb, C. E. Bennett). Everything else is plain retelling.
+// Mythical General battles (Chaeronea, the Granicus) stretch the truth on purpose and say so; legends are credited.
 export const CONTENT = {
   // ===== The library: every battle's chapter (read before you fight) and debrief (after) =====
   // Quotations: Polybius (Loeb, W. R. Paton), Caesar, Civil War (Loeb, A. G. Peskett),
@@ -120,6 +122,31 @@ export const CONTENT = {
         start: { title: 'Pompey’s order', quote: '“to await Caesar’s attack without moving from their position”', source: 'CAESAR, CIVIL WAR 3.92', note: 'In the game: Pompey’s legions stand still at first. His cavalry will not.' },
         ambush: { title: 'The fourth line', text: 'The hidden cohorts charge. Caesar has told them to strike at the riders’ faces.', source: 'after PLUTARCH, CAESAR 45' },
         contact: { title: 'The lines meet', text: 'Caesar’s veterans close with Pompey’s waiting legions.' },
+      },
+    },
+
+    // Mythical General mode, Macedon (not in the library): reached from a life, or ?play=chaeronea
+    chaeronea: {
+      teaser: 'Athens and Thebes have joined against your father. You are eighteen, and the left wing is yours.', title: 'Chaeronea', short: 'CHAERONEA · 338 BC', year: '338 BC', date: 'August 338 BC', you: 'Philip’s son', against: 'Athens & Thebes',
+      sides: { carthage: 'Macedon', rome: 'The Greeks' }, palette: null, mythical: true,
+      chips: [['The Cephisus on your left', 'cool'], ['Pikes against hoplites', 'earth'], ['Slingers on the heights', 'warm']],
+      scout: 'The Thebans hold the river end of the Greek line, the <b>Sacred Band</b> at its very edge. The Athenians stand under the town’s heights, with slingers above them. Javelinmen screen the Greek centre.',
+      deployTip: 'Drag units anywhere in the blue zone. The grove by the river hides horsemen. Missile troops shoot only when they stand still, with a clear line.',
+      chapter: [],
+      debrief: [
+        { kicker: 'WHAT REALLY HAPPENED', title: 'The Sacred Band', body: 'Diodorus says Philip gave his son one wing, with his most experienced generals beside him, and led the other himself. Alexander broke the Greek line where the Thebans stood, while Philip drove back the Athenians in front of him.', quote: '“the first to break the ranks of the Sacred Band of the Thebans”', source: 'PLUTARCH, ALEXANDER 9.2 · as it is said', after: 'Polyaenus says Philip gave ground on purpose to draw the Athenians on (4.2.2). Historians still debate whether Alexander led cavalry or infantry that day.' },
+        { kicker: 'THE COST', title: 'The three hundred', body: 'Diodorus counts more than a thousand Athenians killed and two thousand taken (16.86). Plutarch tells how Philip, walking the field, found the Sacred Band lying where they had faced his phalanx.', quote: '“Perish miserably they who think that these men did or suffered aught disgraceful.”', source: 'PHILIP · PLUTARCH, PELOPIDAS 18.5', after: 'In Plutarch’s own day an old oak by the Cephisus was still called Alexander’s oak, where he had pitched his tent (Alexander 9.2). The grove on your map is invented.' },
+        { kicker: 'WHY IT MATTERED', title: 'Greece is Macedon’s', body: 'The Greek cities would never again face Macedon as equals. Two years later Philip was dead, and his son was king, with an army that had learned to win together.' },
+      ],
+      dispatches: {
+        start: { title: 'Two armies', quote: '“about thirty thousand foot and two thousand horse”', source: 'DIODORUS 16.85 · your father’s army', note: 'In the game: pikes hold any front but turn slowly and break from the flank. Missile troops shoot when halted, out of contact, with a clear line, and fall back from spears.' },
+        contact: { title: 'The Athenians come on', quote: '“We will pursue them to the heart of Macedonia.”', source: 'STRATOCLES, ATHENIAN GENERAL · POLYAENUS 4.2.2' },
+        rear: { title: 'Into their rear', text: 'Horsemen are behind the hoplites. A hoplite’s shield covers the man to his left; struck from behind, the whole line feels it.' },
+        romanRout: { title: 'A Greek line breaks', text: 'Men who lose their place in the line lose everything. The gap runs along the ranks like a tear in cloth.' },
+        ourRout: { title: 'Your line is giving way', text: 'Your men are breaking. Ride to them, select the wavering unit and Rally to the Standard before the gap spreads.' },
+        rally: { title: 'The king’s son', text: 'You ride into their ranks. Men who see you among them stop looking over their shoulders.' },
+        danger: { title: 'In the press', text: 'You are in the fighting. If you fall, the army falls with you. Pull back.' },
+        ambush: { title: 'From the grove', text: 'They waited among the trees by the river. Now they are in the enemy’s flank before he knows they are there.' },
       },
     },
   },

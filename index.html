@@ -200,22 +200,45 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     lightCav: { label: "Light cavalry", cls: "cav", shape: "chevron", tone: "light", speed: 38, turn: 3, atk: 0.7, resist: 0.75, missile: 1, tip: "Fast skirmishers · harass and pursue" },
     general: { label: "Commander", cls: "general", shape: "star", tone: "dark", speed: 26, turn: 4, atk: 0, resist: 1, missile: 0, tip: "Morale aura · sends the messengers" },
     // War elephants: a terrifying charge, but skittish. A panicked elephant tramples anyone in its way.
-    elephant: { label: "War elephants", cls: "beast", shape: "dot", tone: "beast", speed: 18, turn: 1.4, atk: 2, resist: 1.9, missile: 0.9, tip: "Terrifying charge · panics and tramples both sides" }
+    elephant: { label: "War elephants", cls: "beast", shape: "dot", tone: "beast", speed: 18, turn: 1.4, atk: 2, resist: 1.9, missile: 0.9, tip: "Terrifying charge · panics and tramples both sides" },
+    // Macedon (Mythical General mode)
+    phalanx: { label: "Pike phalanx", cls: "inf", shape: "square", tone: "dark", speed: 9, turn: 0.45, atk: 0.85, resist: 0.8, guard: 0.7, exposed: 1.5, missile: 0.55, tip: "A hedge of pikes: near-unbreakable from the front · slow to turn, weak in the flank" },
+    hypaspists: { label: "Hypaspists", cls: "inf", shape: "square", tone: "dark", speed: 11, turn: 1.1, atk: 1.1, resist: 0.7, missile: 0.45, tip: "Picked shield-bearers · quick enough to join the phalanx to the horse" },
+    companions: { label: "Companion cavalry", cls: "cav", shape: "triangle", tone: "dark", speed: 32, turn: 2.6, atk: 1.35, resist: 0.85, missile: 1.1, tip: "The hammer · strike a flank the phalanx has pinned" },
+    thessalians: { label: "Thessalian horse", cls: "cav", shape: "triangle", tone: "dark", speed: 31, turn: 2.9, atk: 1.15, resist: 0.8, missile: 1.1, tip: "Steady horsemen · hold a wing against greater numbers" },
+    // Missile troops: they shoot only when halted, out of contact, with a clear line and the target in their arc
+    archers: { label: "Archers", cls: "light", shape: "ring", tone: "light", speed: 12, turn: 2.4, atk: 0.3, resist: 1.5, guard: 2, missile: 0.6, ranged: { range: 100, arc: 1.1, reload: 120, ammo: 24, shot: 1.4, what: "arrows" }, skirmish: 34, tip: "Long range · deadly to horses and skirmishers, and to any flank" },
+    slingers: { label: "Slingers", cls: "light", shape: "ring", tone: "light", speed: 13, turn: 2.4, atk: 0.3, resist: 1.5, guard: 2, missile: 0.6, ranged: { range: 85, arc: 1, reload: 120, ammo: 30, shot: 1.2, what: "stones" }, skirmish: 32, tip: "Many volleys · from high ground they outrange archers" },
+    javelins: { label: "Javelin skirmishers", cls: "light", shape: "ring", tone: "light", speed: 14, turn: 2.6, atk: 0.55, resist: 1.3, guard: 2, missile: 0.6, ranged: { range: 42, arc: 0.9, reload: 150, ammo: 5, shot: 2.2, what: "javelins" }, skirmish: 26, tip: "A few javelins thrown close · then away before the spears arrive" }
   };
   var VS = {
-    heavyInf: { heavyInf: 1, lineInf: 1.1, heavyCav: 0.9, lightCav: 0.8, elephant: 0.7 },
-    lineInf: { heavyInf: 0.9, lineInf: 1, heavyCav: 0.85, lightCav: 0.8, elephant: 0.6 },
-    heavyCav: { heavyInf: 0.45, lineInf: 0.6, heavyCav: 1, lightCav: 0.9, elephant: 0.4 },
-    lightCav: { heavyInf: 0.3, lineInf: 0.35, heavyCav: 0.75, lightCav: 1, elephant: 0.9 },
-    elephant: { heavyInf: 1.3, lineInf: 1.5, heavyCav: 1.7, lightCav: 1.7, elephant: 1 }
+    heavyInf: { heavyInf: 1, lineInf: 1.1, heavyCav: 0.9, lightCav: 0.8, elephant: 0.7, phalanx: 0.8, hypaspists: 0.95, companions: 0.9, thessalians: 0.9, archers: 1.3, slingers: 1.3, javelins: 1.2 },
+    lineInf: { heavyInf: 0.9, lineInf: 1, heavyCav: 0.85, lightCav: 0.8, elephant: 0.6, phalanx: 0.7, hypaspists: 0.85, companions: 0.85, thessalians: 0.85, archers: 1.2, slingers: 1.2, javelins: 1.1 },
+    heavyCav: { heavyInf: 0.45, lineInf: 0.6, heavyCav: 1, lightCav: 0.9, elephant: 0.4, phalanx: 0.3, hypaspists: 0.45, companions: 0.9, thessalians: 1, archers: 2.2, slingers: 2.2, javelins: 2 },
+    lightCav: { heavyInf: 0.3, lineInf: 0.35, heavyCav: 0.75, lightCav: 1, elephant: 0.9, phalanx: 0.2, hypaspists: 0.3, companions: 0.7, thessalians: 0.8, archers: 2.2, slingers: 2.2, javelins: 2 },
+    elephant: { heavyInf: 1.3, lineInf: 1.5, heavyCav: 1.7, lightCav: 1.7, elephant: 1, phalanx: 1.1, hypaspists: 1.3, companions: 1.7, thessalians: 1.7, archers: 1.6, slingers: 1.6, javelins: 1.4 },
+    phalanx: { heavyInf: 1.1, lineInf: 1.2, heavyCav: 1.4, lightCav: 1.3, elephant: 0.9, phalanx: 1, hypaspists: 1.05, companions: 1.4, thessalians: 1.4, archers: 1.3, slingers: 1.3, javelins: 1.2 },
+    hypaspists: { heavyInf: 1.05, lineInf: 1.15, heavyCav: 0.95, lightCav: 0.85, elephant: 0.75, phalanx: 0.85, hypaspists: 1, companions: 0.95, thessalians: 0.95, archers: 1.3, slingers: 1.3, javelins: 1.2 },
+    companions: { heavyInf: 0.55, lineInf: 0.7, heavyCav: 1.15, lightCav: 1.1, elephant: 0.45, phalanx: 0.35, hypaspists: 0.55, companions: 1, thessalians: 1.1, archers: 2.4, slingers: 2.4, javelins: 2.2 },
+    thessalians: { heavyInf: 0.5, lineInf: 0.65, heavyCav: 1.05, lightCav: 1.05, elephant: 0.4, phalanx: 0.3, hypaspists: 0.5, companions: 0.9, thessalians: 1, archers: 2.2, slingers: 2.2, javelins: 2 },
+    archers: { heavyInf: 0.5, lineInf: 0.6, heavyCav: 0.5, lightCav: 0.6, elephant: 0.4, phalanx: 0.4, hypaspists: 0.5, companions: 0.45, thessalians: 0.5, archers: 1, slingers: 1, javelins: 0.9 },
+    slingers: { heavyInf: 0.5, lineInf: 0.6, heavyCav: 0.5, lightCav: 0.6, elephant: 0.4, phalanx: 0.4, hypaspists: 0.5, companions: 0.45, thessalians: 0.5, archers: 1, slingers: 1, javelins: 0.9 },
+    javelins: { heavyInf: 0.6, lineInf: 0.7, heavyCav: 0.6, lightCav: 0.7, elephant: 0.5, phalanx: 0.5, hypaspists: 0.6, companions: 0.55, thessalians: 0.6, archers: 1.1, slingers: 1.1, javelins: 1 }
   };
   var isInf = (u) => TYPES[u.type].cls === "inf";
   var isCav = (u) => TYPES[u.type].cls === "cav";
   var TERRAIN = {
-    hill: { label: "High ground", attack: 1.2 },
-    river: { label: "River", speed: 0.4, tire: 3.2 }
+    hill: { label: "High ground", attack: 1.2, range: 1.3 },
+    mist: { label: "Mist", range: 0.5 },
+    // circles in a ground's `mists`
+    river: { label: "River", speed: 0.4, tire: 3.2 },
     // the Trebia: breast-high and icy
+    ford: { label: "Ford", speed: 0.7, tire: 1.2 },
+    rough: { label: "Rough ground", speed: 0.65, tire: 0.6, noCharge: true },
+    woods: { label: "Woods", speed: 0.6, hide: true, cover: 0.5 }
   };
+  var K_SHOT = 55e-4;
+  var K_SHOCK = 700;
   function areaAt(u, T) {
     for (const A of (T || CUR).areas) if (u.x >= A.x0 && u.x <= A.x1 && u.y >= A.y0 && u.y <= A.y1) return A.kind;
     return null;
@@ -231,7 +254,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   var RALLY_COOLDOWN = 90 * 30;
   var RALLY_BOOST = 10 * 30;
   function mkUnit(o) {
-    return Object.assign({
+    const u = Object.assign({
       morale: 100,
       fatigue: 0,
       state: "ok",
@@ -252,6 +275,12 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       story: null,
       attackedFrom: []
     }, o, { maxMen: o.men });
+    const RG = TYPES[u.type].ranged;
+    if (RG) {
+      u.ammo = RG.ammo;
+      u.reload = 0;
+    }
+    return u;
   }
   function cannaeSetup() {
     const U = [];
@@ -297,7 +326,9 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     ai: null,
     elephants: false,
     lanes: false,
-    enemyBroke: "The Roman army has broken"
+    enemyBroke: "The Roman army has broken",
+    mists: [],
+    missiles: false
   };
   var CUR = CANNAE_T;
   var LEFT = PI;
@@ -441,12 +472,52 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     Rm({ id: "pompey", type: "general", name: "Pompey", men: 1, x: 650, y: 60, w: 18, d: 18 });
     return U;
   }
+  var CHAERONEA_T = ground({
+    id: "chaeronea",
+    riverX: RIVER_X,
+    routeMinX: 0,
+    missiles: true,
+    hills: [{ x: 840, y: 92, rx: 112, ry: 70 }],
+    areas: [{ kind: "woods", x0: 58, x1: 176, y0: 318, y1: 402 }, { kind: "rough", x0: 712, x1: 896, y0: 166, y1: 226 }],
+    deploy: { x0: 52, x1: 888, y0: 236, y1: 406 },
+    sight: [240, 260],
+    reveal: 56,
+    ai: { rear: [0, -1] },
+    enemyBroke: "The Greek line has broken"
+  });
+  function chaeroneaSetup(o) {
+    const U = [];
+    const C = (x) => U.push(mkUnit(Object.assign({ side: P, a: UP }, x))), G = (x) => U.push(mkUnit(Object.assign({ side: R, a: DOWN }, x)));
+    C({ id: "companions", type: "companions", name: "Companion cavalry", men: 1500, x: 104, y: 300, w: 44, d: 16 });
+    C({ id: "javL", type: "javelins", name: "Javelinmen", men: 1200, x: 250, y: 244, w: 64, d: 10 });
+    C({ id: "phalanxL", type: "phalanx", name: "Phalanx (left)", men: 6e3, x: 186, y: 284, w: 70, d: 24 });
+    C({ id: "phalanxC", type: "phalanx", name: "Phalanx (centre)", men: 6e3, x: 318, y: 284, w: 70, d: 24 });
+    C({ id: "phalanxR", type: "phalanx", name: "Phalanx (right)", men: 6e3, x: 450, y: 284, w: 70, d: 24 });
+    C({ id: "archers", type: "archers", name: "Archers", men: 800, x: 480, y: 244, w: 50, d: 10 });
+    C({ id: "hypaspists", type: "hypaspists", name: "Hypaspists", men: 3e3, x: 574, y: 284, w: 52, d: 20 });
+    C({ id: "allies", type: "lineInf", name: "Allied foot", men: 5e3, x: 680, y: 284, w: 64, d: 18 });
+    C({ id: "thessalians", type: "thessalians", name: "Thessalian horse", men: 600, x: 796, y: 296, w: 36, d: 14 });
+    C({ id: "you", type: "general", name: o && o.name || "The prince", men: 1, x: 330, y: 346, w: 18, d: 18 });
+    G({ id: "sacredBand", type: "heavyInf", name: "Sacred Band & Thebans", men: 4e3, x: 104, y: 140, w: 50, d: 22 });
+    G({ id: "thebans", type: "heavyInf", name: "Theban hoplites", men: 8e3, x: 202, y: 140, w: 80, d: 24 });
+    G({ id: "boeotianHorse", type: "heavyCav", name: "Boeotian horse", men: 800, x: 260, y: 92, w: 40, d: 14 });
+    G({ id: "alliesC", type: "lineInf", name: "Corinthians & Achaeans", men: 5e3, x: 336, y: 140, w: 80, d: 18 });
+    G({ id: "greekJav", type: "javelins", name: "Greek javelinmen", men: 1500, x: 400, y: 178, w: 70, d: 10 });
+    G({ id: "alliesR", type: "lineInf", name: "Allied Greeks", men: 5e3, x: 462, y: 140, w: 80, d: 18 });
+    G({ id: "athenians", type: "heavyInf", name: "Athenian hoplites", men: 6e3, x: 590, y: 140, w: 70, d: 22 });
+    G({ id: "athenians2", type: "heavyInf", name: "Athenian hoplites (left)", men: 4e3, x: 696, y: 146, w: 60, d: 22 });
+    G({ id: "slingers", type: "slingers", name: "Slingers on the heights", men: 600, x: 790, y: 96, w: 40, d: 10 });
+    G({ id: "athenianHorse", type: "lightCav", name: "Athenian horse", men: 600, x: 820, y: 168, w: 36, d: 14 });
+    G({ id: "chares", type: "general", name: "Chares", men: 1, x: 560, y: 66, w: 18, d: 18 });
+    return U;
+  }
   var SCENARIOS = {
     cannae: { id: "cannae", T: CANNAE_T, setup: cannaeSetup, player: "hannibal", enemy: "consul" },
     trebia: { id: "trebia", T: TREBIA_T, setup: trebiaSetup, player: "hannibal", enemy: "sempronius" },
     trasimene: { id: "trasimene", T: TRASIMENE_T, setup: trasimeneSetup, player: "hannibal", enemy: "flaminius" },
     zama: { id: "zama", T: ZAMA_T, setup: zamaSetup, player: "hannibal", enemy: "scipio" },
-    pharsalus: { id: "pharsalus", T: PHARSALUS_T, setup: pharsalusSetup, player: "caesar", enemy: "pompey" }
+    pharsalus: { id: "pharsalus", T: PHARSALUS_T, setup: pharsalusSetup, player: "caesar", enemy: "pompey" },
+    chaeronea: { id: "chaeronea", T: CHAERONEA_T, setup: chaeroneaSetup, player: "you", enemy: "chares" }
   };
   var FORMATIONS = {
     line: { name: "Straight line", pos: { hasdrubal: [112, 262], afrL: [250, 262], gaul1: [345, 262], gaul2: [443, 262], gaul3: [541, 262], afrR: [636, 262], numid: [720, 262], hannibal: [443, 320] } },
@@ -496,8 +567,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     return false;
   }
   function inDeadGround(u, T) {
-    for (const D of (T || CUR).dead) if (u.x >= D.x0 && u.x <= D.x1 && u.y >= D.y0 && u.y <= D.y1) return true;
-    return false;
+    T = T || CUR;
+    for (const D of T.dead) if (u.x >= D.x0 && u.x <= D.x1 && u.y >= D.y0 && u.y <= D.y1) return true;
+    const k = T.areas.length ? areaAt(u, T) : null;
+    return !!(k && TERRAIN[k].hide);
   }
   function attackDir(def, att) {
     const l = toLocal(def, att.x, att.y);
@@ -510,6 +583,96 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   }
   var alive = (u) => u.state !== "dead";
   var fighting = (u) => u.state === "ok";
+  function inMist(u, T) {
+    for (const M of (T || CUR).mists) {
+      const dx = u.x - M.x, dy = u.y - M.y;
+      if (dx * dx + dy * dy < M.r * M.r) return true;
+    }
+    return false;
+  }
+  function rangeOf(s, t, T) {
+    T = T || CUR;
+    let r = TYPES[s.type].ranged.range;
+    if (onHill(s, T) && !onHill(t, T)) r *= TERRAIN.hill.range;
+    if (T.mists.length && (inMist(s, T) || inMist(t, T))) r *= TERRAIN.mist.range;
+    return r;
+  }
+  function crosses(ax, ay, bx, by, f) {
+    const p = toLocal(f, ax, ay), q = toLocal(f, bx, by), df = q.f - p.f, ds = q.s - p.s;
+    let t0 = 0, t1 = 1;
+    const clip = (den, num) => {
+      if (den === 0) return num >= 0;
+      const t = num / den;
+      if (den > 0) {
+        if (t < t1) t1 = t;
+      } else if (t > t0) t0 = t;
+      return t0 <= t1;
+    };
+    return clip(df, f.d / 2 - p.f) && clip(-df, f.d / 2 + p.f) && clip(ds, f.w / 2 - p.s) && clip(-ds, f.w / 2 + p.s);
+  }
+  function lineClear(b, s, t) {
+    for (const f of b.units) if (f !== s && f.side === s.side && alive(f) && f.type !== "general" && crosses(s.x, s.y, t.x, t.y, f)) return false;
+    return true;
+  }
+  function inReach(s, t) {
+    const RG = TYPES[s.type].ranged, dx = t.x - s.x, dy = t.y - s.y, dd = dhyp(dx, dy) || 1;
+    return distToRect(s.x, s.y, t) <= rangeOf(s, t) && (dx * dcos(s.a) + dy * dsin(s.a)) / dd >= dcos(RG.arc);
+  }
+  function shootable(b, s, t) {
+    return !!t && t.side !== s.side && alive(t) && t.type !== "general" && (s.side === P ? t.seen : !t.hidden) && inReach(s, t) && lineClear(b, s, t);
+  }
+  function missileTarget(b, s) {
+    const o = s.order, want = o && o.type === "charge" ? b.byId[o.target] : null;
+    if (shootable(b, s, want)) return want;
+    let best = null, bd = 1e9;
+    for (const e of b.units) {
+      if (e.side === s.side || !alive(e)) continue;
+      const d = distToRect(s.x, s.y, e);
+      if (d < bd && shootable(b, s, e)) {
+        bd = d;
+        best = e;
+      }
+    }
+    return best;
+  }
+  function volleys(b, U, contacts, dmg, mor) {
+    for (const s of U) {
+      const RG = TYPES[s.type].ranged;
+      if (!RG || !alive(s)) continue;
+      if (s.reload > 0) s.reload--;
+      s.blocked = false;
+      if (s.state !== "ok" || s.ammo <= 0 || s.moving || contacts.get(s).length) continue;
+      const want = s.order && s.order.type === "charge" ? b.byId[s.order.target] : null;
+      if (want && alive(want) && inReach(s, want) && !lineClear(b, s, want)) s.blocked = true;
+      if (s.reload > 0) continue;
+      const t = missileTarget(b, s);
+      if (!t) continue;
+      const dir = attackDir(t, s), TD = TYPES[t.type];
+      let k = Math.min(s.men, 3e3) * RG.shot * K_SHOT * (dir === "front" ? TD.missile : Math.max(TD.missile, 1) * (dir === "rear" ? 1.3 : 1.1));
+      const k2 = CUR.areas.length ? areaAt(t) : null;
+      if (k2 && TERRAIN[k2].cover) k *= TERRAIN[k2].cover;
+      dmg.set(t, dmg.get(t) + k);
+      mor.set(t, mor.get(t) + k / Math.max(t.men, 300) * K_SHOCK * TD.resist);
+      s.ammo--;
+      s.reload = RG.reload;
+      s.shotAt = t.id;
+      s.lastShot = b.tick;
+      t.underFire = b.tick;
+      say(b, "", "fx", "volley", { x: s.x, y: s.y, tx: t.x, ty: t.y, from: s.id, to: t.id, side: s.side, what: RG.what, hit: k });
+    }
+  }
+  function skirmishThreat(u, U, contacts) {
+    if (contacts.some((e) => TYPES[e.type].speed > TYPES[u.type].speed)) return null;
+    let th = null, td = TYPES[u.type].skirmish;
+    for (const e of U) if (e.side !== u.side && fighting(e) && e.type !== "general" && !TYPES[e.type].skirmish) {
+      const d = distToRect(u.x, u.y, e);
+      if (d < td) {
+        td = d;
+        th = e;
+      }
+    }
+    return th;
+  }
   function fingerprint(b) {
     let h = 2166136261;
     const mix = (v) => {
@@ -537,6 +700,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       mix(!!u.hidden);
       mix(u.order ? JSON.stringify(u.order) : "-");
       mix(u.pending.length);
+      if (u.ammo !== void 0) {
+        mix(u.ammo);
+        mix(u.reload);
+      }
     }
     return (h >>> 0).toString(16).padStart(8, "0");
   }
@@ -720,6 +887,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       press.set(u, { x: 0, y: 0, p: 0 });
       u.attackedFrom = [];
     }
+    if (CUR.missiles) volleys(b, U, contacts, dmg, mor);
     for (const a of U) {
       if (!alive(a) || a.type === "general") continue;
       const foes = contacts.get(a).filter((x) => x.type !== "general");
@@ -734,6 +902,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         if (dir !== "front") vs = Math.max(vs, 1);
         const dirMul = dir === "front" ? 1 : dir === "flank" ? 2.2 : 3.2;
         let pow = Math.min(a.men, 9e3) * TYPES[a.type].atk * vs * dirMul * (1 - 0.4 * a.fatigue / 100);
+        const DT = TYPES[d.type];
+        if (dir === "front" ? DT.guard : DT.exposed) pow *= dir === "front" ? DT.guard : DT.exposed;
         pow /= foes.length;
         if (attackDir(a, d) !== "front") pow *= 0.35;
         if (a.chargeTime > 0) pow *= 1.9;
@@ -836,10 +1006,12 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     }
     for (const u of U) {
       if (!alive(u)) continue;
-      const T = TYPES[u.type];
+      const T = TYPES[u.type], RG = T.ranged;
       const cs = contacts.get(u).filter((x) => x.type !== "general" && x.state === "ok");
       const fatMul = 1 - 0.35 * u.fatigue / 100;
       let moved = 0;
+      const flee = T.skirmish && u.state === "ok" && !(u.ammo <= 0 && u.order && u.order.type === "charge") ? skirmishThreat(u, U, cs) : null;
+      if (T.skirmish) u.evading = !!flee;
       if (u.state === "routing") {
         let fx = 0, fy = 0;
         for (const e of U) if (e.side !== u.side && fighting(e) && e.type !== "general") {
@@ -868,7 +1040,17 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
           if (!tg || !alive(tg)) u.order = null;
         }
         const ord = u.order;
-        if (ord && ord.type === "withdraw") {
+        if (flee) {
+          const g = general(b, u.side), dx = u.x - flee.x, dy = u.y - flee.y, n = dhyp(dx, dy) || 1;
+          let fx = dx / n, fy = dy / n;
+          if (g && alive(g)) {
+            const gx = g.x - u.x, gy = g.y - u.y, gn = dhyp(gx, gy) || 1;
+            fx += 0.6 * gx / gn;
+            fy += 0.6 * gy / gn;
+          }
+          const fn = dhyp(fx, fy) || 1, stp = T.speed * fatMul * (cs.length ? 0.7 : 1) * dt;
+          moved = slide(u, fx / fn * stp, fy / fn * stp);
+        } else if (ord && ord.type === "withdraw") {
           const back = u.a + PI, stp = T.speed * 0.6 * fatMul * dt;
           moved = slide(u, dcos(back) * stp, dsin(back) * stp);
           ord.left -= moved;
@@ -902,7 +1084,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
           if (ord.type === "rally" && dd < 28) {
             doRally(b, u, b.byId[ord.target]);
             u.order = null;
-          } else if (dd < 3) {
+          } else if (RG && ord.type === "charge" && u.ammo > 0 && distToRect(u.x, u.y, b.byId[ord.target]) <= rangeOf(u, b.byId[ord.target]) * 0.92) u.a = turnTo(u.a, datan2(ty - u.y, tx - u.x), T.turn * dt);
+          else if (dd < 3) {
             if (ord.type === "path" && ord.i < ord.pts.length - 1) ord.i++;
             else u.order = ord.face !== void 0 && ord.face !== null ? { type: "face", a: ord.face } : null;
           } else {
@@ -927,11 +1110,23 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
           u.a = turnTo(u.a, ord.a, T.turn * dt);
           if (Math.abs(wrap(ord.a - u.a)) < 0.02) u.order = null;
         } else if (ord && ord.type === "hold") u.order = null;
+        else if (!ord && RG && u.ammo > 0 && u.state === "ok") {
+          let t = null, bd = 1e9;
+          for (const e of U) {
+            if (e.side === u.side || !alive(e) || e.type === "general" || !(u.side === P ? e.seen : !e.hidden)) continue;
+            const d = distToRect(u.x, u.y, e);
+            if (d < bd && d <= rangeOf(u, e)) {
+              bd = d;
+              t = e;
+            }
+          }
+          if (t) u.a = turnTo(u.a, datan2(t.y - u.y, t.x - u.x), T.turn * dt);
+        }
       }
       if (isCav(u)) {
         if (moved > 0) u.moveTime += dt;
         else if (!cs.length) u.moveTime = 0;
-        if (cs.length && u.moveTime > 1.5 && u.chargeTime === 0) {
+        if (cs.length && u.moveTime > 1.5 && u.chargeTime === 0 && !(CUR.areas.length && areaAt(u) && TERRAIN[areaAt(u)].noCharge)) {
           u.chargeTime = 3;
           u.moveTime = 0;
         }
@@ -1093,6 +1288,23 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         u.order = { type: "move", x: A.march.x, y: A.march.y + (u.y - A.march.y) * 0.5 };
         continue;
       }
+      if (TYPES[u.type].ranged) {
+        if (u.ammo > 0) {
+          let tgt = null, ts = 1e9;
+          for (const f of foes) {
+            const s2 = dist(u, f) - (isCav(f) ? 60 : 0);
+            if (s2 < ts) {
+              ts = s2;
+              tgt = f;
+            }
+          }
+          if (tgt) u.order = { type: "charge", target: tgt.id };
+        } else if (!u.order) {
+          const g = general(b, R);
+          if (g && alive(g)) u.order = { type: "move", x: Math.round(g.x), y: Math.round(g.y) };
+        }
+        continue;
+      }
       const near = foes.filter((f) => dist(u, f) < 75);
       if (A.escapeW && !foes.some((f) => dist(u, f) < 140)) {
         u.order = { type: "move", x: A.escapeW.x, y: A.escapeW.y };
@@ -1132,6 +1344,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     R,
     WIND,
     TYPES,
+    VS,
     TERRAIN,
     FORMATIONS,
     RALLY_COOLDOWN,
@@ -1140,6 +1353,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     areaAt,
     isInf,
     isCav,
+    rangeOf,
+    inReach,
+    lineClear,
+    inMist,
     applyFormation,
     newBattle,
     fingerprint,
@@ -1170,7 +1387,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   var engine_default = ENGINE;
 
   // src/render.js
-  var Render = /* @__PURE__ */ (function() {
+  var Render = (function() {
     const COL = {
       carthage: { dark: "#1F4E8C", light: "#4F7BB5", beast: "#3A5F8F", edge: "#0F2D57" },
       rome: { dark: "#C2551F", light: "#D98A63", beast: "#B5653A", edge: "#7A2E0C" },
@@ -1189,7 +1406,9 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       shield: { sx: 7.5, sf: 7, size: 5.2 },
       triangle: { sx: 9, sf: 8.5, size: 7 },
       chevron: { sx: 11, sf: 10, size: 7 },
-      dot: { sx: 9, sf: 9, size: 7.5 }
+      dot: { sx: 9, sf: 9, size: 7.5 },
+      ring: { sx: 9.5, sf: 8, size: 4.2 }
+      // missile troops in loose order: open rings
     };
     function buildTerrain(id) {
       if (!id || id === "cannae") return buildCannae();
@@ -1205,7 +1424,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         trebia: { base: "#E2E0D2", patches: ["rgba(196,202,176,0.6)", "rgba(214,214,200,0.7)"], grass: "rgba(110,118,96,0.45)", trees: "#8C9A7C" },
         trasimene: { base: "#E2D9B6", patches: ["rgba(190,204,150,0.7)", "rgba(206,214,170,0.6)"], grass: "rgba(96,110,62,0.5)", trees: "#8FA273" },
         zama: { base: "#E8D6AE", patches: ["rgba(222,196,146,0.7)", "rgba(206,196,150,0.5)"], grass: "rgba(130,120,70,0.45)", trees: "#A3A06E" },
-        pharsalus: { base: "#E3D8B4", patches: ["rgba(198,206,160,0.7)", "rgba(226,212,166,0.7)"], grass: "rgba(96,110,62,0.5)", trees: "#8FA273" }
+        pharsalus: { base: "#E3D8B4", patches: ["rgba(198,206,160,0.7)", "rgba(226,212,166,0.7)"], grass: "rgba(96,110,62,0.5)", trees: "#8FA273" },
+        chaeronea: { base: "#E4D8B0", patches: ["rgba(204,206,156,0.7)", "rgba(228,210,160,0.7)"], grass: "rgba(104,112,66,0.5)", trees: "#869A6C" }
       }[id];
       g.fillStyle = look.base;
       g.fillRect(0, 0, engine_default.W, engine_default.H);
@@ -1270,6 +1490,43 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
           g.stroke();
         }
       }
+      for (const A of T.areas) {
+        const w = A.x1 - A.x0, h = A.y1 - A.y0;
+        if (A.kind === "woods") for (let i = 0; i < Math.round(w * h / 260); i++) trees(A.x0 + 6 + rnd() * (w - 12), A.y0 + 6 + rnd() * (h - 12), 1, 3);
+        if (A.kind === "rough") {
+          g.fillStyle = "rgba(150,132,96,0.16)";
+          g.beginPath();
+          g.ellipse(A.x0 + w / 2, A.y0 + h / 2, w / 2, h / 2, 0, 0, 6.3);
+          g.fill();
+          for (let i = 0; i < Math.round(w * h / 140); i++) {
+            g.fillStyle = `rgba(118,104,80,${0.35 + rnd() * 0.3})`;
+            g.beginPath();
+            g.arc(A.x0 + rnd() * w, A.y0 + rnd() * h, 1.2 + rnd() * 2.4, 0, 6.3);
+            g.fill();
+          }
+        }
+      }
+      const edgeRiver = (name) => {
+        const river = () => {
+          g.beginPath();
+          g.moveTo(26, -10);
+          g.bezierCurveTo(46, 70, 14, 140, 30, 210);
+          g.bezierCurveTo(44, 290, 12, 350, 28, 430);
+        };
+        g.strokeStyle = "#C9BC98";
+        g.lineWidth = 40;
+        river();
+        g.stroke();
+        g.strokeStyle = "#A9C6D4";
+        g.lineWidth = 24;
+        river();
+        g.stroke();
+        g.strokeStyle = "#BFD6E1";
+        g.lineWidth = 10;
+        river();
+        g.stroke();
+        label2(name, 16, 250, "#3D5A6C", -1.45);
+      };
       if (id === "trebia") {
         const Z = T.areas.find((A) => A.kind === "river"), mid = (Z.x0 + Z.x1) / 2;
         const river = () => {
@@ -1376,25 +1633,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         g.stroke();
       }
       if (id === "pharsalus") {
-        const river = () => {
-          g.beginPath();
-          g.moveTo(26, -10);
-          g.bezierCurveTo(46, 70, 14, 140, 30, 210);
-          g.bezierCurveTo(44, 290, 12, 350, 28, 430);
-        };
-        g.strokeStyle = "#C9BC98";
-        g.lineWidth = 40;
-        river();
-        g.stroke();
-        g.strokeStyle = "#A9C6D4";
-        g.lineWidth = 24;
-        river();
-        g.stroke();
-        g.strokeStyle = "#BFD6E1";
-        g.lineWidth = 10;
-        river();
-        g.stroke();
-        label2("E N I P E U S", 16, 250, "#3D5A6C", -1.45);
+        edgeRiver("E N I P E U S");
         for (let i = 0; i < 5; i++) {
           const hx = 160 + i * 170;
           g.strokeStyle = "rgba(140,118,76,0.35)";
@@ -1406,6 +1645,22 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         trees(860, 300, 5, 12);
         trees(120, 400, 4, 12);
         trees(500, 410, 4, 10);
+      }
+      if (id === "chaeronea") {
+        edgeRiver("C E P H I S U S");
+        const hl = T.hills[0];
+        g.fillStyle = "rgba(196,148,110,0.55)";
+        for (const [dx, dy] of [[-10, -6], [4, -10], [14, -2], [-2, 4], [10, 8]]) g.fillRect(hl.x + dx - 4, hl.y + dy - 3, 8, 6);
+        label2("CHAERONEA", hl.x - 30, hl.y + 26, "#6E5634", 0);
+        g.lineCap = "round";
+        g.strokeStyle = "#DCC9A0";
+        g.lineWidth = 6;
+        g.beginPath();
+        g.moveTo(-10, 200);
+        g.bezierCurveTo(240, 186, 560, 214, 910, 120);
+        g.stroke();
+        trees(500, 410, 4, 10);
+        trees(880, 300, 3, 10);
       }
       g.strokeStyle = look.grass;
       g.lineWidth = 1.1;
@@ -1607,7 +1862,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
         let s = (c - (cols - 1) / 2) * L.sx, f = u.d / 2 - L.sf / 2 - r * L.sf;
         if (L === LAYOUT.shield && r % 2) s += L.sx / 2 * (c < cols - 1 ? 1 : -1);
-        if (L === LAYOUT.chevron) {
+        if (L === LAYOUT.chevron || L === LAYOUT.ring) {
           s += (rnd() - 0.5) * 5;
           f += (rnd() - 0.5) * 4;
         }
@@ -1764,7 +2019,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         ctx2.lineTo(-w / 2, y(1));
         ctx2.lineTo(-w / 2, y(0.62));
         ctx2.closePath();
-      } else if (shape === "dot") ctx2.ellipse(0, 0, w / 2, d / 2, 0, 0, 6.3);
+      } else if (shape === "dot" || shape === "ring") ctx2.ellipse(0, 0, w / 2, d / 2, 0, 0, 6.3);
     }
     function drawSoldiers(ctx2, u, opts) {
       const bd = bodies.get(u.id);
@@ -1793,8 +2048,12 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
           ctx2.translate(d.x, d.y);
           ctx2.rotate(d.a + Math.PI / 2);
           ctx2.scale(bob, bob);
-          shapePath(ctx2, shape, L.size, L.size * (shape === "square" || shape === "dot" ? 1 : 1.05));
-          ctx2.fill();
+          shapePath(ctx2, shape, L.size, L.size * (shape === "square" || shape === "dot" || shape === "ring" ? 1 : 1.05));
+          if (shape === "ring") {
+            ctx2.strokeStyle = ctx2.fillStyle;
+            ctx2.lineWidth = 1.3;
+            ctx2.stroke();
+          } else ctx2.fill();
           ctx2.restore();
         }
       }
@@ -1818,6 +2077,12 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
             shapePath(ctx2, "dot", L.size, L.size);
             ctx2.fill();
           }
+        } else if (shape === "ring") {
+          ctx2.strokeStyle = col;
+          ctx2.lineWidth = 1.8;
+          ctx2.strokeRect(-w / 2, -d / 2, w, d);
+          ctx2.globalAlpha = bd.shapeA * base * 0.2;
+          ctx2.fillRect(-w / 2, -d / 2, w, d);
         } else {
           shapePath(ctx2, shape, w, d);
           ctx2.fill();
@@ -1919,11 +2184,57 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     function iconSVG(type, side, w = 30, h = 20) {
       const col = colorOf(side || "carthage", type), shape = shapeOf(type);
       const pts = { square: "0,0 30,0 30,20 0,20", shield: "0,0 30,0 30,11 15,20 0,11", triangle: "15,0 30,20 0,20", chevron: "15,0 30,12.4 30,20 15,8.4 0,20 0,12.4" }[shape];
+      if (shape === "ring") return `<svg width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true">${[6, 15, 24].map((x, i) => `<circle cx="${x}" cy="${i % 2 ? 7 : 13}" r="3.6" fill="none" stroke="${col}" stroke-width="2"/>`).join("")}</svg>`;
       if (shape === "dot") return `<svg width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true"><ellipse cx="8" cy="10" rx="7" ry="7" fill="${col}"/><ellipse cx="22" cy="10" rx="7" ry="7" fill="${col}"/></svg>`;
       if (!pts) return `<svg width="${h}" height="${h}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#FBF9F4" stroke="${col}" stroke-width="2"/><path d="M10 4.5 L11.4 8.2 L15.3 8.3 L12.2 10.7 L13.3 14.5 L10 12.3 L6.7 14.5 L7.8 10.7 L4.7 8.3 L8.6 8.2 Z" fill="${col}"/></svg>`;
       return `<svg width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true"><polygon points="${pts}" fill="${col}"/></svg>`;
     }
-    return { buildTerrain, reset, update, drawSoldiers, drawDust, drawRallyWave, drawGeneral, drawGhostOutline, shapePath, iconSVG, colors, colorOf, setPalette, bodies };
+    function drawVolley(ctx2, v) {
+      const dx = v.tx - v.x, dy = v.ty - v.y, dist2 = Math.sqrt(dx * dx + dy * dy), flight = Math.max(8, dist2 / 6);
+      const p = v.age / flight;
+      if (p >= 1) return;
+      const n = v.what === "javelins" ? 4 : 6, nx = -dy / (dist2 || 1), ny = dx / (dist2 || 1), lift = dist2 * 0.18 * Math.sin(Math.PI * p);
+      ctx2.save();
+      ctx2.strokeStyle = "#1C1B19";
+      ctx2.fillStyle = "#1C1B19";
+      ctx2.globalAlpha = 0.55 * (1 - p * 0.4);
+      ctx2.lineCap = "round";
+      for (let i = 0; i < n; i++) {
+        const off = (i - (n - 1) / 2) * 3.2, q = Math.min(1, p + i % 3 * 0.04), x = v.x + dx * q + nx * off, y = v.y + dy * q + ny * off - lift;
+        if (v.what === "stones") {
+          ctx2.beginPath();
+          ctx2.arc(x, y, 0.9, 0, 6.3);
+          ctx2.fill();
+          continue;
+        }
+        const len = v.what === "javelins" ? 5 : 3.2;
+        ctx2.lineWidth = v.what === "javelins" ? 1 : 0.8;
+        ctx2.beginPath();
+        ctx2.moveTo(x - dx / dist2 * len, y - dy / dist2 * len);
+        ctx2.lineTo(x, y);
+        ctx2.stroke();
+      }
+      ctx2.restore();
+      ctx2.globalAlpha = 1;
+    }
+    function drawFiringArc(ctx2, u, range, arc) {
+      ctx2.save();
+      ctx2.translate(u.x, u.y);
+      ctx2.rotate(u.a);
+      ctx2.fillStyle = "rgba(31,78,140,0.07)";
+      ctx2.strokeStyle = "rgba(31,78,140,0.35)";
+      ctx2.setLineDash([3, 4]);
+      ctx2.lineWidth = 1;
+      ctx2.beginPath();
+      ctx2.moveTo(0, 0);
+      ctx2.arc(0, 0, range, -arc, arc);
+      ctx2.closePath();
+      ctx2.fill();
+      ctx2.stroke();
+      ctx2.restore();
+      ctx2.setLineDash([]);
+    }
+    return { buildTerrain, reset, update, drawSoldiers, drawDust, drawRallyWave, drawVolley, drawFiringArc, drawGeneral, drawGhostOutline, shapePath, iconSVG, colors, colorOf, setPalette, bodies, SHAPES: [...Object.keys(LAYOUT), "star"] };
   })();
   var render_default = Render;
 
@@ -2080,6 +2391,38 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
           ambush: { title: "The fourth line", text: "The hidden cohorts charge. Caesar has told them to strike at the riders’ faces.", source: "after PLUTARCH, CAESAR 45" },
           contact: { title: "The lines meet", text: "Caesar’s veterans close with Pompey’s waiting legions." }
         }
+      },
+      // Mythical General mode, Macedon (not in the library): reached from a life, or ?play=chaeronea
+      chaeronea: {
+        teaser: "Athens and Thebes have joined against your father. You are eighteen, and the left wing is yours.",
+        title: "Chaeronea",
+        short: "CHAERONEA · 338 BC",
+        year: "338 BC",
+        date: "August 338 BC",
+        you: "Philip’s son",
+        against: "Athens & Thebes",
+        sides: { carthage: "Macedon", rome: "The Greeks" },
+        palette: null,
+        mythical: true,
+        chips: [["The Cephisus on your left", "cool"], ["Pikes against hoplites", "earth"], ["Slingers on the heights", "warm"]],
+        scout: "The Thebans hold the river end of the Greek line, the <b>Sacred Band</b> at its very edge. The Athenians stand under the town’s heights, with slingers above them. Javelinmen screen the Greek centre.",
+        deployTip: "Drag units anywhere in the blue zone. The grove by the river hides horsemen. Missile troops shoot only when they stand still, with a clear line.",
+        chapter: [],
+        debrief: [
+          { kicker: "WHAT REALLY HAPPENED", title: "The Sacred Band", body: "Diodorus says Philip gave his son one wing, with his most experienced generals beside him, and led the other himself. Alexander broke the Greek line where the Thebans stood, while Philip drove back the Athenians in front of him.", quote: "“the first to break the ranks of the Sacred Band of the Thebans”", source: "PLUTARCH, ALEXANDER 9.2 · as it is said", after: "Polyaenus says Philip gave ground on purpose to draw the Athenians on (4.2.2). Historians still debate whether Alexander led cavalry or infantry that day." },
+          { kicker: "THE COST", title: "The three hundred", body: "Diodorus counts more than a thousand Athenians killed and two thousand taken (16.86). Plutarch tells how Philip, walking the field, found the Sacred Band lying where they had faced his phalanx.", quote: "“Perish miserably they who think that these men did or suffered aught disgraceful.”", source: "PHILIP · PLUTARCH, PELOPIDAS 18.5", after: "In Plutarch’s own day an old oak by the Cephisus was still called Alexander’s oak, where he had pitched his tent (Alexander 9.2). The grove on your map is invented." },
+          { kicker: "WHY IT MATTERED", title: "Greece is Macedon’s", body: "The Greek cities would never again face Macedon as equals. Two years later Philip was dead, and his son was king, with an army that had learned to win together." }
+        ],
+        dispatches: {
+          start: { title: "Two armies", quote: "“about thirty thousand foot and two thousand horse”", source: "DIODORUS 16.85 · your father’s army", note: "In the game: pikes hold any front but turn slowly and break from the flank. Missile troops shoot when halted, out of contact, with a clear line, and fall back from spears." },
+          contact: { title: "The Athenians come on", quote: "“We will pursue them to the heart of Macedonia.”", source: "STRATOCLES, ATHENIAN GENERAL · POLYAENUS 4.2.2" },
+          rear: { title: "Into their rear", text: "Horsemen are behind the hoplites. A hoplite’s shield covers the man to his left; struck from behind, the whole line feels it." },
+          romanRout: { title: "A Greek line breaks", text: "Men who lose their place in the line lose everything. The gap runs along the ranks like a tear in cloth." },
+          ourRout: { title: "Your line is giving way", text: "Your men are breaking. Ride to them, select the wavering unit and Rally to the Standard before the gap spreads." },
+          rally: { title: "The king’s son", text: "You ride into their ranks. Men who see you among them stop looking over their shoulders." },
+          danger: { title: "In the press", text: "You are in the fighting. If you fall, the army falls with you. Pull back." },
+          ambush: { title: "From the grove", text: "They waited among the trees by the river. Now they are in the enemy’s flank before he knows they are there." }
+        }
       }
     },
     dispatches: {
@@ -2212,6 +2555,17 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       }
     }
     return best;
+  }
+  function volleysInFlight() {
+    const b = B();
+    if (!b) return [];
+    const out = [];
+    for (let i = b.events.length - 1; i >= 0; i--) {
+      const e = b.events[i];
+      if (b.tick - e.tick > 45) break;
+      if (e.key === "volley") out.push({ x: e.x, y: e.y, tx: e.tx, ty: e.ty, from: e.from, to: e.to, what: e.what, age: b.tick - e.tick });
+    }
+    return out;
   }
   function rallyWaves() {
     const b = B();
@@ -2447,6 +2801,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       }
       case "zama":
         return [["Elephants kept off your own men", ev("trampled") ? "C" : "A"], ["Veterans held for the decisive moment", U.filter((u) => u.id.startsWith("vet")).every((u) => u.state === "ok") ? "A" : "B"], flank, risk];
+      case "chaeronea": {
+        const sb = U.find((u) => u.id === "sacredBand");
+        return [["The Sacred Band broken", sb && sb.state !== "ok" ? "A" : "C"], ["Skirmishers kept alive", U.filter((u) => u.side === engine_default.P && engine_default.TYPES[u.type].ranged).every((u) => u.state !== "dead") ? "A" : "B"], flank, risk];
+      }
       case "pharsalus": {
         const lab = U.find((u) => u.id === "labienus");
         return [["Pompey’s cavalry broken", lab && lab.state !== "ok" ? "A" : "C"], ["Fourth line kept hidden until needed", ev("ambush") && s.firstRear !== null ? "A" : ev("ambush") ? "B" : "C"], flank, risk];
@@ -2462,7 +2820,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     trebia: (win) => win ? "They waded the river cold and hungry, and you were waiting." : "Make them come to you across the river, and keep Mago hidden until they are committed.",
     trasimene: (win) => win ? "The column never formed a line." : "Wait until the column is deep in the valley, then close the way back.",
     zama: (win) => win ? "You beat the general who had studied you." : "Watch the Roman horse: if it leaves the field, it will be back.",
-    pharsalus: (win) => win ? "The horsemen broke on the cohorts, as Caesar planned." : "Hold the fourth line hidden until Pompey’s horse commits to your flank."
+    pharsalus: (win) => win ? "The horsemen broke on the cohorts, as Caesar planned." : "Hold the fourth line hidden until Pompey’s horse commits to your flank.",
+    chaeronea: (win) => win ? "The phalanx held them, and the horse found the gap." : "Let the pikes hold the front; send the horse where the hoplites cannot turn."
   };
   function endHTML() {
     const b = S.b, s = b.stats, win = b.over.win, T = content_default.battles[b.scenario || "cannae"];
@@ -2740,10 +3099,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   }
 
   // src/ui/orders.js
-  function describe(o, b) {
+  function describe(o, b, u) {
     if (!o) return "Waiting";
-    const t = o.target && b && b.byId[o.target];
-    return { move: "Move", path: "Move along the route", charge: "Charge" + (t ? " " + t.name : ""), withdraw: "Fall back", face: "Face", hold: "Hold", rally: "Riding to rally " + (t ? t.name : "") }[o.type] || o.type;
+    const t = o.target && b && b.byId[o.target], shoots = u && engine_default.TYPES[u.type].ranged && u.ammo > 0;
+    return { move: "Move", path: "Move along the route", charge: (shoots ? "Shoot at" : "Charge") + (t ? " " + t.name : ""), withdraw: "Fall back", face: "Face", hold: "Hold", rally: "Riding to rally " + (t ? t.name : "") }[o.type] || o.type;
   }
   function order(ids, mk) {
     const b = S.b;
@@ -2818,6 +3177,14 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   function story(u, b) {
     if (u.state === "routing") return "They're running. Rally them!";
     if (u.hidden) return "Hidden in dead ground, waiting.";
+    const RG = engine_default.TYPES[u.type].ranged;
+    if (RG) {
+      if (u.evading) return "Falling back before the spears reach them.";
+      if (u.blocked) return "Your own men are in their line of fire.";
+      if (u.ammo > 0 && u.lastShot !== void 0 && b.tick - u.lastShot < RG.reload + 30 && b.byId[u.shotAt]) return `Shooting at the ${b.byId[u.shotAt].name}.`;
+      if (u.ammo === 0) return `Out of ${RG.what}.`;
+    }
+    if (u.underFire !== void 0 && b.tick - u.underFire < 90 && !(u.attackedFrom || []).length) return "Under missile fire.";
     const dirs = u.attackedFrom || [];
     if (dirs.includes("rear")) return "Attacked from behind!";
     if (dirs.includes("flank")) return "Attacked in the flank!";
@@ -2835,8 +3202,11 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       const u2 = selUnits()[0];
       if (u2 && own(u2)) {
         const fx = [];
-        if (engine_default.onHill(u2, ground2())) fx.push(["+", "On high ground: +20% when charging downhill"]);
-        if (engine_default.inDeadGround(u2, ground2())) fx.push(["+", "Dead ground: can hide until it moves"]);
+        const RG = engine_default.TYPES[u2.type].ranged, k = engine_default.areaAt(u2, ground2());
+        if (engine_default.onHill(u2, ground2())) fx.push(["+", RG ? `On high ground: shoots ${Math.round((engine_default.TERRAIN.hill.range - 1) * 100)}% further` : "On high ground: +20% when charging downhill"]);
+        if (engine_default.inDeadGround(u2, ground2())) fx.push(["+", k === "woods" ? "In the woods: can hide until it moves; arrows lose half their force" : "Dead ground: can hide until it moves"]);
+        if (k === "rough") fx.push(["−", "Rough ground: slow going, and horsemen cannot gather a charge"]);
+        if (RG) fx.push(["·", `${RG.ammo} volleys of ${RG.what} · reach ${RG.range} · shoots only when halted, with a clear line`]);
         if (u2.hidden) fx.push(["−", "Your line is thinner while they wait"]);
         if (!fx.length) fx.push(["·", ground2().dead.length ? "Drag it into dead ground to set an ambush" : "Drag it anywhere in the blue zone"]);
         return `<div style="display:flex;gap:10px;align-items:center">${render_default.iconSVG(u2.type, u2.side)}<div><h3>${esc(u2.name)}</h3><div class="muted">${engine_default.TYPES[u2.type].label} · ${u2.type === "general" ? "Commander" : strengthText(u2, u2.men)}</div></div></div>
@@ -2878,7 +3248,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       <div class="sec" style="font-size:12px">Safety ${Math.max(0, Math.round(u.hp))}% · ${u.hp < 75 ? "in danger!" : "well guarded"}</div>
       <div class="status" style="background:#E4ECF6;color:#0F2D57">Troops near him hold far longer. Orders travel by messenger from wherever he stands.</div>
       <div class="sec muted">Rally to the Standard: ${ready2 ? "ready" : "recharging · " + cd2 + "s"}. Select a wavering unit to use it.</div>
-      <div class="sec muted">${esc(describe(u.order, b))}</div>`;
+      <div class="sec muted">${esc(describe(u.order, b, u))}</div>`;
     }
     const lost = u.maxMen - u.men, trend = u.moraleHist.length ? u.morale - u.moraleHist[0] : 0;
     const arrow = trend < -3 ? " ↓" : trend > 3 ? " ↑" : "";
@@ -2892,12 +3262,17 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     <div class="sec" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div><div style="display:flex;justify-content:space-between;font-size:11px"><span class="muted">Morale</span><b style="color:${u.morale > 70 ? "#1F4E8C" : "#9A4A12"}">${moraleWord(u)}${arrow}</b></div><div class="bar2"><div style="width:${Math.max(0, u.morale)}%;background:${u.morale > 70 ? "#1F4E8C" : u.morale > 40 ? "#D98A3D" : "#C2551F"}"></div></div></div>
       <div><div style="display:flex;justify-content:space-between;font-size:11px"><span class="muted">Fatigue</span><b>${fatigueWord(u)}</b></div><div class="bar2"><div style="width:${u.fatigue}%;background:#8A8273"></div></div></div></div>
+    ${engine_default.TYPES[u.type].ranged ? ammoHTML(u) : ""}
     <div class="status" style="background:${eng ? "#F6E3D8" : "#EFE9DC"};color:${eng ? "#5C2408" : "#3B3830"}">${eng ? "<b>Engaged " + (u.attackedFrom || []).join(" & ") + ".</b> " : ""}${esc(story(u, b))}</div>
-    <div class="sec muted">${pend ? `Order: ${esc(describe(pend.order, b))} · arrives in ${((pend.at - b.tick) / 30).toFixed(1)}s <a href="#" data-act="recallUnit" data-id="${u.id}">Recall</a>` : "Order: " + esc(describe(u.order, b))}</div>
+    <div class="sec muted">${pend ? `Order: ${esc(describe(pend.order, b, u))} · arrives in ${((pend.at - b.tick) / 30).toFixed(1)}s <a href="#" data-act="recallUnit" data-id="${u.id}">Recall</a>` : "Order: " + esc(describe(u.order, b, u))}</div>
     ${u.state === "ok" ? `<div class="btns"><button data-act="hold">Hold</button><button data-act="face" class="${S.mode === "face" ? "on" : ""}">Face…</button><button data-act="withdraw">Fall back</button></div>` : ""}
     ${canRally && u.state !== "dead" ? `<div class="rally"><div style="font-family:Cinzel,serif;font-size:14px">Rally to the Standard</div>
       <div class="rtext" style="font-size:11px;line-height:1.4;color:#CFC6B4;margin-top:3px">${esc(h.name)} rides into their ranks. Morale surges; a rout can be stopped. He's exposed while there.</div>
       <button data-act="rally" ${ready ? "" : "disabled"}>${ready ? "Rally them" : "Recharging · " + cd + "s"}</button></div>` : ""}`;
+  }
+  function ammoHTML(u) {
+    const RG = engine_default.TYPES[u.type].ranged;
+    return `<div class="sec"><div style="display:flex;justify-content:space-between;font-size:11px"><span class="muted">${RG.what[0].toUpperCase() + RG.what.slice(1)}</span><b>${u.ammo} of ${RG.ammo} volleys</b></div><div class="bar2"><div style="width:${u.ammo / RG.ammo * 100}%;background:#5E594F"></div></div></div>`;
   }
   function updatePanel(force) {
     const h = panelHTML();
@@ -3138,10 +3513,12 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       drawn.add(u.id);
     }
     for (const r of rallyWaves()) render_default.drawRallyWave(ctx, r);
+    for (const v of volleysInFlight()) if (canSee(byId(v.from)) || canSee(byId(v.to))) render_default.drawVolley(ctx, v);
     if (S.scn === "trasimene") mist(b);
     for (const u of U) {
       if (u.state === "dead" || !canSee(u)) continue;
-      const sel = S.sel.includes(u.id);
+      const sel = S.sel.includes(u.id), RG = engine_default.TYPES[u.type].ranged;
+      if (RG && u.side === engine_default.P && u.state === "ok" && (sel || sc === "deploy" && S.sel.includes(u.id))) render_default.drawFiringArc(ctx, u, RG.range * (engine_default.onHill(u, ground2()) ? engine_default.TERRAIN.hill.range : 1), RG.arc);
       if (sel) {
         ctx.strokeStyle = "#1C1B19";
         ctx.lineWidth = 1.5;
@@ -3214,7 +3591,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
           ctx.stroke();
         }
         const eta = (engine_default.messengerTicks(S.b, u) / 30).toFixed(1);
-        const txt = (foe ? "Charge " + foe.name : S.sel.length > 1 && S.sel.includes(u.id) ? "Move " + S.sel.length + " units" : "Move here") + " · " + eta + "s";
+        const txt = (foe ? (engine_default.TYPES[u.type].ranged && u.ammo > 0 ? "Shoot at " : "Charge ") + foe.name : S.sel.length > 1 && S.sel.includes(u.id) ? "Move " + S.sel.length + " units" : "Move here") + " · " + eta + "s";
         ctx.font = "600 11px Inter, sans-serif";
         const tw = ctx.measureText(txt).width + 14;
         ctx.fillStyle = foe ? "#7A2E0C" : "#1C1B19";
@@ -3525,7 +3902,9 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     pending: u.pending ? u.pending.length : 0,
     order: u.order ? u.order.type : null,
     nextOrder: u.pending && u.pending.length ? u.pending[0].order.type : null,
-    beasts: u.beasts || 0
+    beasts: u.beasts || 0,
+    ammo: u.ammo === void 0 ? null : u.ammo,
+    evading: !!u.evading
   });
   function installHook() {
     window.__worldio = {
@@ -3742,7 +4121,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     if (!b || S.screen !== "battle") return;
     while (S.evIdx < b.events.length) {
       const e = b.events[S.evIdx++];
-      if (e.key === "end") continue;
+      if (e.key === "end" || e.kind === "fx") continue;
       if (e.kind !== "info" || e.key === "contact") toast(e.text, e.kind);
       if (!S.tutorial && DISPATCH_KEYS[e.key]) showDispatch(DISPATCH_KEYS[e.key]);
     }
@@ -3835,7 +4214,9 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   if (window.visualViewport) window.visualViewport.addEventListener("resize", refit);
   if ("ResizeObserver" in window) new ResizeObserver(refit).observe($("field"));
   resize();
-  go("menu");
+  var preview = new URLSearchParams(location.search).get("play");
+  if (preview && engine_default.SCENARIOS[preview] && content_default.battles[preview]) startDeploy(null, preview);
+  else go("menu");
   requestAnimationFrame(frame);
   installHook();
 })();

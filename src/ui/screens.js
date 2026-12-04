@@ -52,6 +52,7 @@ function gradeRows(b) {
     case 'trebia': return [['Made them cross the river to you', U.filter((u) => u.side === E.R && E.isInf(u)).some((u) => u.x < 560) ? 'A' : 'C'], ['Mago struck from behind', s.firstRear !== null && ev('ambush') ? 'A' : ev('ambush') ? 'B' : 'C'], ['Elephants kept off your own men', ev('trampled') ? 'C' : 'A'], risk];
     case 'trasimene': { const esc2 = (s.escaped || 0) / s.roman0; return [['The trap stayed shut', esc2 < 0.05 ? 'A' : esc2 < 0.2 ? 'B' : 'C'], flank, cost, risk]; }
     case 'zama': return [['Elephants kept off your own men', ev('trampled') ? 'C' : 'A'], ['Veterans held for the decisive moment', U.filter((u) => u.id.startsWith('vet')).every((u) => u.state === 'ok') ? 'A' : 'B'], flank, risk];
+    case 'chaeronea': { const sb = U.find((u) => u.id === 'sacredBand'); return [['The Sacred Band broken', sb && sb.state !== 'ok' ? 'A' : 'C'], ['Skirmishers kept alive', U.filter((u) => u.side === E.P && E.TYPES[u.type].ranged).every((u) => u.state !== 'dead') ? 'A' : 'B'], flank, risk]; }
     case 'pharsalus': { const lab = U.find((u) => u.id === 'labienus'); return [['Pompey’s cavalry broken', lab && lab.state !== 'ok' ? 'A' : 'C'], ['Fourth line kept hidden until needed', ev('ambush') && s.firstRear !== null ? 'A' : ev('ambush') ? 'B' : 'C'], flank, risk]; }
     default: {
       const centerBroke = U.filter((u) => u.type === 'lineInf' && u.state !== 'ok').length;
@@ -65,6 +66,7 @@ const VERDICT = {
   trasimene: (win) => win ? 'The column never formed a line.' : 'Wait until the column is deep in the valley, then close the way back.',
   zama: (win) => win ? 'You beat the general who had studied you.' : 'Watch the Roman horse: if it leaves the field, it will be back.',
   pharsalus: (win) => win ? 'The horsemen broke on the cohorts, as Caesar planned.' : 'Hold the fourth line hidden until Pompey’s horse commits to your flank.',
+  chaeronea: (win) => win ? 'The phalanx held them, and the horse found the gap.' : 'Let the pikes hold the front; send the horse where the hoplites cannot turn.',
 };
 function endHTML() {
   const b = S.b, s = b.stats, win = b.over.win, T = C.battles[b.scenario || 'cannae'];

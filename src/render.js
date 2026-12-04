@@ -21,6 +21,7 @@ export const Render = (function () {
     triangle: { sx: 9, sf: 8.5, size: 7 },
     chevron: { sx: 11, sf: 10, size: 7 },
     dot: { sx: 9, sf: 9, size: 7.5 },
+    ring: { sx: 9.5, sf: 8, size: 4.2 }, // missile troops in loose order: open rings
   };
 
   // ---------- terrain ----------
@@ -38,6 +39,7 @@ export const Render = (function () {
       trasimene: { base: '#E2D9B6', patches: ['rgba(190,204,150,0.7)', 'rgba(206,214,170,0.6)'], grass: 'rgba(96,110,62,0.5)', trees: '#8FA273' },
       zama: { base: '#E8D6AE', patches: ['rgba(222,196,146,0.7)', 'rgba(206,196,150,0.5)'], grass: 'rgba(130,120,70,0.45)', trees: '#A3A06E' },
       pharsalus: { base: '#E3D8B4', patches: ['rgba(198,206,160,0.7)', 'rgba(226,212,166,0.7)'], grass: 'rgba(96,110,62,0.5)', trees: '#8FA273' },
+      chaeronea: { base: '#E4D8B0', patches: ['rgba(204,206,156,0.7)', 'rgba(228,210,160,0.7)'], grass: 'rgba(104,112,66,0.5)', trees: '#869A6C' },
     }[id];
     g.fillStyle = look.base; g.fillRect(0, 0, E.W, E.H);
     const patch = (x, y, rx, ry, col) => { const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, col); gr.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); g.save(); g.translate(x, y); g.scale(rx, ry); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, 6.3); g.fill(); g.restore(); };
@@ -58,6 +60,23 @@ export const Render = (function () {
       g.save(); g.translate(hl.x, hl.y); g.scale(hl.rx * 1.1, hl.ry * 1.1); g.fillStyle = hg; g.beginPath(); g.arc(0, 0, 1, 0, 6.3); g.fill(); g.restore();
       for (let i = 0; i < 4; i++) { const f = 1 - i * 0.22; g.strokeStyle = `rgba(140,118,76,${0.35 + i * 0.12})`; g.lineWidth = 1.1; g.beginPath(); g.ellipse(hl.x + i * 2, hl.y - i * 2, hl.rx * f, hl.ry * f, 0, 0, 6.3); g.stroke(); }
     }
+    // kinds of ground from the engine's `areas` (rivers are drawn per battle, as each runs its own course)
+    for (const A of T.areas) {
+      const w = A.x1 - A.x0, h = A.y1 - A.y0;
+      if (A.kind === 'woods') for (let i = 0; i < Math.round(w * h / 260); i++) trees(A.x0 + 6 + rnd() * (w - 12), A.y0 + 6 + rnd() * (h - 12), 1, 3);
+      if (A.kind === 'rough') {
+        g.fillStyle = 'rgba(150,132,96,0.16)'; g.beginPath(); g.ellipse(A.x0 + w / 2, A.y0 + h / 2, w / 2, h / 2, 0, 0, 6.3); g.fill();
+        for (let i = 0; i < Math.round(w * h / 140); i++) { g.fillStyle = `rgba(118,104,80,${0.35 + rnd() * 0.3})`; g.beginPath(); g.arc(A.x0 + rnd() * w, A.y0 + rnd() * h, 1.2 + rnd() * 2.4, 0, 6.3); g.fill(); }
+      }
+    }
+    /** A river along the western edge, which no one crosses (Pharsalus, Chaeronea). */
+    const edgeRiver = (name) => {
+      const river = () => { g.beginPath(); g.moveTo(26, -10); g.bezierCurveTo(46, 70, 14, 140, 30, 210); g.bezierCurveTo(44, 290, 12, 350, 28, 430); };
+      g.strokeStyle = '#C9BC98'; g.lineWidth = 40; river(); g.stroke();
+      g.strokeStyle = '#A9C6D4'; g.lineWidth = 24; river(); g.stroke();
+      g.strokeStyle = '#BFD6E1'; g.lineWidth = 10; river(); g.stroke();
+      label(name, 16, 250, '#3D5A6C', -1.45);
+    };
     if (id === 'trebia') {
       // the Trebia, running north to south between the armies, with sandy banks
       const Z = T.areas.find((A) => A.kind === 'river'), mid = (Z.x0 + Z.x1) / 2;
@@ -98,13 +117,18 @@ export const Render = (function () {
     }
     if (id === 'pharsalus') {
       // the Enipeus on the western flank, the plain, hills to the north behind Pompey's camp
-      const river = () => { g.beginPath(); g.moveTo(26, -10); g.bezierCurveTo(46, 70, 14, 140, 30, 210); g.bezierCurveTo(44, 290, 12, 350, 28, 430); };
-      g.strokeStyle = '#C9BC98'; g.lineWidth = 40; river(); g.stroke();
-      g.strokeStyle = '#A9C6D4'; g.lineWidth = 24; river(); g.stroke();
-      g.strokeStyle = '#BFD6E1'; g.lineWidth = 10; river(); g.stroke();
-      label('E N I P E U S', 16, 250, '#3D5A6C', -1.45);
+      edgeRiver('E N I P E U S');
       for (let i = 0; i < 5; i++) { const hx = 160 + i * 170; g.strokeStyle = 'rgba(140,118,76,0.35)'; g.lineWidth = 1.1; g.beginPath(); g.ellipse(hx, 4, 90, 26, 0, 0, 6.3); g.stroke(); }
       trees(860, 300, 5, 12); trees(120, 400, 4, 12); trees(500, 410, 4, 10);
+    }
+    if (id === 'chaeronea') {
+      // the Cephisus on your left, the town's heights behind the Athenians; the grove and fields are invented
+      edgeRiver('C E P H I S U S');
+      const hl = T.hills[0];
+      g.fillStyle = 'rgba(196,148,110,0.55)'; for (const [dx, dy] of [[-10, -6], [4, -10], [14, -2], [-2, 4], [10, 8]]) g.fillRect(hl.x + dx - 4, hl.y + dy - 3, 8, 6);
+      label('CHAERONEA', hl.x - 30, hl.y + 26, '#6E5634', 0);
+      g.lineCap = 'round'; g.strokeStyle = '#DCC9A0'; g.lineWidth = 6; g.beginPath(); g.moveTo(-10, 200); g.bezierCurveTo(240, 186, 560, 214, 910, 120); g.stroke();
+      trees(500, 410, 4, 10); trees(880, 300, 3, 10);
     }
     // grass and stones everywhere
     g.strokeStyle = look.grass; g.lineWidth = 1.1;
@@ -192,7 +216,7 @@ export const Render = (function () {
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       let s = (c - (cols - 1) / 2) * L.sx, f = u.d / 2 - L.sf / 2 - r * L.sf;
       if (L === LAYOUT.shield && r % 2) s += L.sx / 2 * (c < cols - 1 ? 1 : -1);
-      if (L === LAYOUT.chevron) { s += (rnd() - 0.5) * 5; f += (rnd() - 0.5) * 4; }
+      if (L === LAYOUT.chevron || L === LAYOUT.ring) { s += (rnd() - 0.5) * 5; f += (rnd() - 0.5) * 4; }
       out.push({ s, f, row: r, rows, sc: (rnd() - 0.5) * 44, fc: (rnd() - 0.5) * 30, pace: 0.85 + rnd() * 0.4, wob: rnd() * 6.3 });
     }
     return out;
@@ -283,7 +307,7 @@ export const Render = (function () {
     else if (shape === 'shield') { ctx.moveTo(-w / 2, -d / 2); ctx.lineTo(w / 2, -d / 2); ctx.lineTo(w / 2, -d / 2 + 0.55 * d); ctx.lineTo(0, d / 2); ctx.lineTo(-w / 2, -d / 2 + 0.55 * d); ctx.closePath(); }
     else if (shape === 'triangle') { ctx.moveTo(0, -d / 2); ctx.lineTo(w / 2, d / 2); ctx.lineTo(-w / 2, d / 2); ctx.closePath(); }
     else if (shape === 'chevron') { const y = (p) => -d / 2 + p * d; ctx.moveTo(0, y(0)); ctx.lineTo(w / 2, y(0.62)); ctx.lineTo(w / 2, y(1)); ctx.lineTo(0, y(0.42)); ctx.lineTo(-w / 2, y(1)); ctx.lineTo(-w / 2, y(0.62)); ctx.closePath(); }
-    else if (shape === 'dot') ctx.ellipse(0, 0, w / 2, d / 2, 0, 0, 6.3);
+    else if (shape === 'dot' || shape === 'ring') ctx.ellipse(0, 0, w / 2, d / 2, 0, 0, 6.3);
   }
   function drawSoldiers(ctx, u, opts) {
     const bd = bodies.get(u.id); if (!bd) return;
@@ -301,7 +325,8 @@ export const Render = (function () {
         ctx.globalAlpha = dotA; ctx.fillStyle = d.flash > 0.25 ? '#D9A441' : col;
         const bob = sp > 6 ? 1 + 0.12 * Math.sin(d.ph) : 1;
         ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.a + Math.PI / 2); ctx.scale(bob, bob);
-        shapePath(ctx, shape, L.size, L.size * (shape === 'square' || shape === 'dot' ? 1 : 1.05)); ctx.fill();
+        shapePath(ctx, shape, L.size, L.size * (shape === 'square' || shape === 'dot' || shape === 'ring' ? 1 : 1.05));
+        if (shape === 'ring') { ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 1.3; ctx.stroke(); } else ctx.fill();
         ctx.restore();
       }
     }
@@ -311,7 +336,10 @@ export const Render = (function () {
       ctx.globalAlpha = bd.shapeA * base; ctx.fillStyle = col;
       const foot = shape === 'square' || shape === 'shield', w = u.w * (foot ? sh : 1), d = u.d;
       if (shape === 'dot') { for (let i = 0; i < bd.n; i++) { const p = bd.dots[i]; ctx.restore(); ctx.save(); ctx.globalAlpha = bd.shapeA * base; ctx.fillStyle = col; ctx.translate(p.x, p.y); ctx.rotate(u.a + Math.PI / 2); shapePath(ctx, 'dot', L.size, L.size); ctx.fill(); } }
-      else {
+      else if (shape === 'ring') { // a hollow band: loose order, halted
+        ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.strokeRect(-w / 2, -d / 2, w, d);
+        ctx.globalAlpha = bd.shapeA * base * 0.2; ctx.fillRect(-w / 2, -d / 2, w, d);
+      } else {
         shapePath(ctx, shape, w, d); ctx.fill();
         if (foot) { ctx.fillStyle = c.edge; ctx.fillRect(-w / 2, -d / 2, w, 3); }
         if (bd.glow > 0.05) { ctx.globalAlpha = bd.shapeA * base * bd.glow * 0.8; ctx.fillStyle = '#D9A441'; shapePath(ctx, shape, w, d); ctx.fill(); }
@@ -361,11 +389,33 @@ export const Render = (function () {
   function iconSVG(type, side, w = 30, h = 20) {
     const col = colorOf(side || 'carthage', type), shape = shapeOf(type);
     const pts = { square: '0,0 30,0 30,20 0,20', shield: '0,0 30,0 30,11 15,20 0,11', triangle: '15,0 30,20 0,20', chevron: '15,0 30,12.4 30,20 15,8.4 0,20 0,12.4' }[shape];
+    if (shape === 'ring') return `<svg width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true">${[6, 15, 24].map((x, i) => `<circle cx="${x}" cy="${i % 2 ? 7 : 13}" r="3.6" fill="none" stroke="${col}" stroke-width="2"/>`).join('')}</svg>`;
     if (shape === 'dot') return `<svg width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true"><ellipse cx="8" cy="10" rx="7" ry="7" fill="${col}"/><ellipse cx="22" cy="10" rx="7" ry="7" fill="${col}"/></svg>`;
     if (!pts) return `<svg width="${h}" height="${h}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#FBF9F4" stroke="${col}" stroke-width="2"/><path d="M10 4.5 L11.4 8.2 L15.3 8.3 L12.2 10.7 L13.3 14.5 L10 12.3 L6.7 14.5 L7.8 10.7 L4.7 8.3 L8.6 8.2 Z" fill="${col}"/></svg>`;
     return `<svg width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true"><polygon points="${pts}" fill="${col}"/></svg>`;
   }
-  return { buildTerrain, reset, update, drawSoldiers, drawDust, drawRallyWave, drawGeneral, drawGhostOutline, shapePath, iconSVG, colors, colorOf, setPalette, bodies };
+  // arrows, stones and javelins in flight: drawn from 'volley' events, in battle time; age in ticks
+  function drawVolley(ctx, v) {
+    const dx = v.tx - v.x, dy = v.ty - v.y, dist = Math.sqrt(dx * dx + dy * dy), flight = Math.max(8, dist / 6);
+    const p = v.age / flight; if (p >= 1) return;
+    const n = v.what === 'javelins' ? 4 : 6, nx = -dy / (dist || 1), ny = dx / (dist || 1), lift = dist * 0.18 * Math.sin(Math.PI * p);
+    ctx.save(); ctx.strokeStyle = '#1C1B19'; ctx.fillStyle = '#1C1B19'; ctx.globalAlpha = 0.55 * (1 - p * 0.4); ctx.lineCap = 'round';
+    for (let i = 0; i < n; i++) {
+      const off = (i - (n - 1) / 2) * 3.2, q = Math.min(1, p + (i % 3) * 0.04), x = v.x + dx * q + nx * off, y = v.y + dy * q + ny * off - lift;
+      if (v.what === 'stones') { ctx.beginPath(); ctx.arc(x, y, 0.9, 0, 6.3); ctx.fill(); continue; }
+      const len = v.what === 'javelins' ? 5 : 3.2; ctx.lineWidth = v.what === 'javelins' ? 1 : 0.8;
+      ctx.beginPath(); ctx.moveTo(x - dx / dist * len, y - dy / dist * len); ctx.lineTo(x, y); ctx.stroke();
+    }
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  /** The firing arc and reach of a selected missile unit, faint, so you can place it. */
+  function drawFiringArc(ctx, u, range, arc) {
+    ctx.save(); ctx.translate(u.x, u.y); ctx.rotate(u.a);
+    ctx.fillStyle = 'rgba(31,78,140,0.07)'; ctx.strokeStyle = 'rgba(31,78,140,0.35)'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, range, -arc, arc); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore(); ctx.setLineDash([]);
+  }
+  return { buildTerrain, reset, update, drawSoldiers, drawDust, drawRallyWave, drawVolley, drawFiringArc, drawGeneral, drawGhostOutline, shapePath, iconSVG, colors, colorOf, setPalette, bodies, SHAPES: [...Object.keys(LAYOUT), 'star'] };
 })();
 
 export default Render;

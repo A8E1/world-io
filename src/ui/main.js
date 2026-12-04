@@ -2,7 +2,8 @@
 import E from '../engine.js';
 import Render from '../render.js';
 import { $, S, FINE, unitsNow, byId, rallyWaves } from './state.js';
-import { go, resize } from './flow.js';
+import { go, resize, startDeploy } from './flow.js';
+import C from '../content.js';
 import { toast } from './orders.js';
 import { showDispatch } from './dispatch.js';
 import { updatePanel } from './panel.js';
@@ -19,7 +20,7 @@ function processEvents() {
   const b = S.b; if (!b || S.screen !== 'battle') return;
   while (S.evIdx < b.events.length) {
     const e = b.events[S.evIdx++];
-    if (e.key === 'end') continue;
+    if (e.key === 'end' || e.kind === 'fx') continue;
     if (e.kind !== 'info' || e.key === 'contact') toast(e.text, e.kind);
     if (!S.tutorial && DISPATCH_KEYS[e.key]) showDispatch(DISPATCH_KEYS[e.key]);
   }
@@ -75,6 +76,9 @@ window.addEventListener('resize', refit);
 window.addEventListener('orientationchange', () => { refit(); setTimeout(refit, 300); });
 if (window.visualViewport) window.visualViewport.addEventListener('resize', refit);
 if ('ResizeObserver' in window) new ResizeObserver(refit).observe($('field'));
-resize(); go('menu');
+resize();
+// a preview link opens a battle that has no place in the menu yet: ?play=chaeronea
+const preview = new URLSearchParams(location.search).get('play');
+if (preview && E.SCENARIOS[preview] && C.battles[preview]) startDeploy(null, preview); else go('menu');
 requestAnimationFrame(frame);
 installHook();

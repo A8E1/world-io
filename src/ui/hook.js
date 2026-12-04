@@ -14,6 +14,7 @@ const unitView = (u) => ({
   men: u.men, maxMen: u.maxMen, morale: u.morale, fatigue: u.fatigue, state: u.state,
   hidden: !!u.hidden, seen: !!u.seen, pending: u.pending ? u.pending.length : 0, order: u.order ? u.order.type : null,
   nextOrder: u.pending && u.pending.length ? u.pending[0].order.type : null, beasts: u.beasts || 0,
+  ammo: u.ammo === undefined ? null : u.ammo, evading: !!u.evading,
 });
 
 export function installHook() {

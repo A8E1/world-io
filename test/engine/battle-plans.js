@@ -80,6 +80,31 @@ export const plans = {
     if (b.t > 25) for (const id of ['sec1', 'sec2']) { const u = f(b, id); if (idle(u)) charge(b, id, nearest(b, u, isInf)); }
     if (b.t > (o.third || 70)) { const u = f(b, 'third'); if (idle(u)) charge(b, 'third', nearest(b, u)); }
   },
+
+  /** Chaeronea: skirmishers shoot first, the phalanx pins the Greek line, the Companions ride round
+   *  the flank of whoever is fighting the left of the phalanx and strike it; the right holds. */
+  chaeronea: (b, o) => {
+    const s = b._s || (b._s = {});
+    if (!s.start) { s.start = 1; charge(b, 'javL', f(b, 'greekJav')); charge(b, 'archers', f(b, 'greekJav')); }
+    if (b.t > 6) for (const id of ['phalanxL', 'phalanxC', 'phalanxR']) { const u = f(b, id); if (idle(u)) charge(b, id, nearest(b, u, isInf)); }
+    const pl = f(b, 'phalanxL'), c = f(b, 'companions');
+    if (!s.pinned && ok(pl) && pl.engagedTime > 0) s.pinned = b.t;
+    if (s.pinned && b.t >= s.pinned + (o.hammer || 0) && ok(c)) {
+      const t = foes(b).filter(isInf).sort((x, y) => E.dist(x, pl) - E.dist(y, pl))[0];
+      if (t && !s.ride) { // round to the side of it away from the river, then in
+        s.ride = 1; const sx = -Math.sin(t.a), sy = Math.cos(t.a), k = sx > 0 ? 1 : -1, r = t.w / 2 + 34;
+        E.issueOrder(b, 'companions', { type: 'move', x: Math.round(t.x + sx * k * r), y: Math.round(Math.max(20, t.y + sy * k * r)) });
+      }
+      else if (t && s.ride && idle(c)) charge(b, 'companions', t);
+    }
+    for (const id of ['hypaspists', 'allies', 'thessalians']) { const u = f(b, id); if (idle(u) && foes(b).some((e) => E.dist(e, u) < 70)) charge(b, id, nearest(b, u)); }
+    if (b.t > 90) for (const id of ['hypaspists', 'allies', 'thessalians']) { const u = f(b, id); if (idle(u)) charge(b, id, nearest(b, u)); }
+    for (const id of ['javL', 'archers']) { const u = f(b, id); if (idle(u) && u.ammo > 0) { const t = nearest(b, u); if (t) charge(b, id, t); } }
+  },
+  /** Chaeronea with missiles only: the skirmishers shoot all day and nobody else attacks. */
+  chaeroneaShootOnly: (b) => {
+    for (const id of ['javL', 'archers']) { const u = f(b, id); if (idle(u) && u.ammo > 0) { const t = nearest(b, u); if (t) charge(b, id, t); } }
+  },
 };
 
 /** Plays a battle (up to 10 minutes) with a plan and returns it. */

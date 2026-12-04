@@ -1,7 +1,7 @@
 // Draws the field every frame. Presentation only: never changes the battle.
 import E from '../engine.js';
 import Render from '../render.js';
-import { S, ctx, view, B, unitsNow, byId, canSee, hit, rallyWaves, nearHome, ground, battleText, scenario } from './state.js';
+import { S, ctx, view, B, unitsNow, byId, canSee, hit, rallyWaves, volleysInFlight, nearHome, ground, battleText, scenario } from './state.js';
 
 function label(text, x, y, col, bold) {
   ctx.font = (bold ? '600 ' : '') + '10.5px Inter, sans-serif'; ctx.textAlign = 'center';
@@ -97,11 +97,13 @@ export function draw() {
   }
   for (const u of U) if (u.type === 'general' && u.state !== 'dead' && canSee(u)) { Render.drawGeneral(ctx, u, { glow: !!(b && u.order && u.order.type === 'rally') }); drawn.add(u.id); }
   for (const r of rallyWaves()) Render.drawRallyWave(ctx, r);
+  for (const v of volleysInFlight()) if (canSee(byId(v.from)) || canSee(byId(v.to))) Render.drawVolley(ctx, v);
   if (S.scn === 'trasimene') mist(b);
   // selection + labels
   for (const u of U) {
     if (u.state === 'dead' || !canSee(u)) continue;
-    const sel = S.sel.includes(u.id);
+    const sel = S.sel.includes(u.id), RG = E.TYPES[u.type].ranged;
+    if (RG && u.side === E.P && u.state === 'ok' && (sel || (sc === 'deploy' && S.sel.includes(u.id)))) Render.drawFiringArc(ctx, u, RG.range * (E.onHill(u, ground()) ? E.TERRAIN.hill.range : 1), RG.arc);
     if (sel) {
       ctx.strokeStyle = '#1C1B19'; ctx.lineWidth = 1.5;
       if (u.type === 'general') { ctx.beginPath(); ctx.arc(u.x, u.y, 20, 0, 6.3); ctx.stroke(); }
@@ -130,7 +132,7 @@ export function draw() {
       if (!foe) Render.drawGhostOutline(ctx, u, end[0], end[1], a, '#1F4E8C');
       else { ctx.strokeStyle = '#7A2E0C'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(foe.x, foe.y, 22, 0, 6.3); ctx.stroke(); }
       const eta = (E.messengerTicks(S.b, u) / 30).toFixed(1);
-      const txt = (foe ? 'Charge ' + foe.name : (S.sel.length > 1 && S.sel.includes(u.id) ? 'Move ' + S.sel.length + ' units' : 'Move here')) + ' · ' + eta + 's';
+      const txt = (foe ? (E.TYPES[u.type].ranged && u.ammo > 0 ? 'Shoot at ' : 'Charge ') + foe.name : (S.sel.length > 1 && S.sel.includes(u.id) ? 'Move ' + S.sel.length + ' units' : 'Move here')) + ' · ' + eta + 's';
       ctx.font = '600 11px Inter, sans-serif'; const tw = ctx.measureText(txt).width + 14;
       ctx.fillStyle = foe ? '#7A2E0C' : '#1C1B19'; ctx.fillRect(end[0] - tw / 2, end[1] + 18, tw, 18);
       ctx.fillStyle = '#FBF9F4'; ctx.textAlign = 'center'; ctx.fillText(txt, end[0], end[1] + 31);

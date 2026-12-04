@@ -1,7 +1,7 @@
 // Shapes of the battle engine's data. Checked by `npm run typecheck` (see jsconfig.json).
 export type Side = 'carthage' | 'rome';
-export type UnitType = 'heavyInf' | 'lineInf' | 'heavyCav' | 'lightCav' | 'elephant' | 'general';
-export type ScenarioId = 'cannae' | 'trebia' | 'trasimene' | 'zama' | 'pharsalus';
+export type UnitType = 'heavyInf' | 'lineInf' | 'heavyCav' | 'lightCav' | 'elephant' | 'general' | 'phalanx' | 'hypaspists' | 'companions' | 'thessalians' | 'archers' | 'slingers' | 'javelins';
+export type ScenarioId = 'cannae' | 'trebia' | 'trasimene' | 'zama' | 'pharsalus' | 'chaeronea';
 export type UnitState = 'ok' | 'routing' | 'dead';
 
 /** An order is plain data so it can be logged and replayed exactly. */

@@ -11,6 +11,14 @@ const strengthText = (u, n) => u.type === 'elephant' ? `${Math.max(1, Math.round
 function story(u, b) {
   if (u.state === 'routing') return "They're running. Rally them!";
   if (u.hidden) return 'Hidden in dead ground, waiting.';
+  const RG = E.TYPES[u.type].ranged;
+  if (RG) {
+    if (u.evading) return 'Falling back before the spears reach them.';
+    if (u.blocked) return 'Your own men are in their line of fire.';
+    if (u.ammo > 0 && u.lastShot !== undefined && b.tick - u.lastShot < RG.reload + 30 && b.byId[u.shotAt]) return `Shooting at the ${b.byId[u.shotAt].name}.`;
+    if (u.ammo === 0) return `Out of ${RG.what}.`;
+  }
+  if (u.underFire !== undefined && b.tick - u.underFire < 90 && !(u.attackedFrom || []).length) return 'Under missile fire.';
   const dirs = u.attackedFrom || [];
   if (dirs.includes('rear')) return 'Attacked from behind!';
   if (dirs.includes('flank')) return 'Attacked in the flank!';
@@ -28,8 +36,11 @@ function panelHTML() {
     const u = selUnits()[0];
     if (u && own(u)) {
       const fx = [];
-      if (E.onHill(u, ground())) fx.push(['+', 'On high ground: +20% when charging downhill']);
-      if (E.inDeadGround(u, ground())) fx.push(['+', 'Dead ground: can hide until it moves']);
+      const RG = E.TYPES[u.type].ranged, k = E.areaAt(u, ground());
+      if (E.onHill(u, ground())) fx.push(['+', RG ? `On high ground: shoots ${Math.round((E.TERRAIN.hill.range - 1) * 100)}% further` : 'On high ground: +20% when charging downhill']);
+      if (E.inDeadGround(u, ground())) fx.push(['+', k === 'woods' ? 'In the woods: can hide until it moves; arrows lose half their force' : 'Dead ground: can hide until it moves']);
+      if (k === 'rough') fx.push(['−', 'Rough ground: slow going, and horsemen cannot gather a charge']);
+      if (RG) fx.push(['·', `${RG.ammo} volleys of ${RG.what} · reach ${RG.range} · shoots only when halted, with a clear line`]);
       if (u.hidden) fx.push(['−', 'Your line is thinner while they wait']);
       if (!fx.length) fx.push(['·', ground().dead.length ? 'Drag it into dead ground to set an ambush' : 'Drag it anywhere in the blue zone']);
       return `<div style="display:flex;gap:10px;align-items:center">${Render.iconSVG(u.type, u.side)}<div><h3>${esc(u.name)}</h3><div class="muted">${E.TYPES[u.type].label} · ${u.type === 'general' ? 'Commander' : strengthText(u, u.men)}</div></div></div>
@@ -71,7 +82,7 @@ function panelHTML() {
       <div class="sec" style="font-size:12px">Safety ${Math.max(0, Math.round(u.hp))}% · ${u.hp < 75 ? 'in danger!' : 'well guarded'}</div>
       <div class="status" style="background:#E4ECF6;color:#0F2D57">Troops near him hold far longer. Orders travel by messenger from wherever he stands.</div>
       <div class="sec muted">Rally to the Standard: ${ready ? 'ready' : 'recharging · ' + cd + 's'}. Select a wavering unit to use it.</div>
-      <div class="sec muted">${esc(describe(u.order, b))}</div>`;
+      <div class="sec muted">${esc(describe(u.order, b, u))}</div>`;
   }
   const lost = u.maxMen - u.men, trend = u.moraleHist.length ? u.morale - u.moraleHist[0] : 0;
   const arrow = trend < -3 ? ' ↓' : trend > 3 ? ' ↑' : '';
@@ -85,12 +96,18 @@ function panelHTML() {
     <div class="sec" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div><div style="display:flex;justify-content:space-between;font-size:11px"><span class="muted">Morale</span><b style="color:${u.morale > 70 ? '#1F4E8C' : '#9A4A12'}">${moraleWord(u)}${arrow}</b></div><div class="bar2"><div style="width:${Math.max(0, u.morale)}%;background:${u.morale > 70 ? '#1F4E8C' : u.morale > 40 ? '#D98A3D' : '#C2551F'}"></div></div></div>
       <div><div style="display:flex;justify-content:space-between;font-size:11px"><span class="muted">Fatigue</span><b>${fatigueWord(u)}</b></div><div class="bar2"><div style="width:${u.fatigue}%;background:#8A8273"></div></div></div></div>
+    ${E.TYPES[u.type].ranged ? ammoHTML(u) : ''}
     <div class="status" style="background:${eng ? '#F6E3D8' : '#EFE9DC'};color:${eng ? '#5C2408' : '#3B3830'}">${eng ? '<b>Engaged ' + (u.attackedFrom || []).join(' & ') + '.</b> ' : ''}${esc(story(u, b))}</div>
-    <div class="sec muted">${pend ? `Order: ${esc(describe(pend.order, b))} · arrives in ${((pend.at - b.tick) / 30).toFixed(1)}s <a href="#" data-act="recallUnit" data-id="${u.id}">Recall</a>` : 'Order: ' + esc(describe(u.order, b))}</div>
+    <div class="sec muted">${pend ? `Order: ${esc(describe(pend.order, b, u))} · arrives in ${((pend.at - b.tick) / 30).toFixed(1)}s <a href="#" data-act="recallUnit" data-id="${u.id}">Recall</a>` : 'Order: ' + esc(describe(u.order, b, u))}</div>
     ${u.state === 'ok' ? `<div class="btns"><button data-act="hold">Hold</button><button data-act="face" class="${S.mode === 'face' ? 'on' : ''}">Face…</button><button data-act="withdraw">Fall back</button></div>` : ''}
     ${canRally && u.state !== 'dead' ? `<div class="rally"><div style="font-family:Cinzel,serif;font-size:14px">Rally to the Standard</div>
       <div class="rtext" style="font-size:11px;line-height:1.4;color:#CFC6B4;margin-top:3px">${esc(h.name)} rides into their ranks. Morale surges; a rout can be stopped. He's exposed while there.</div>
       <button data-act="rally" ${ready ? '' : 'disabled'}>${ready ? 'Rally them' : 'Recharging · ' + cd + 's'}</button></div>` : ''}`;
+}
+/** Volleys left, as a bar of the same family as morale and fatigue. */
+function ammoHTML(u) {
+  const RG = E.TYPES[u.type].ranged;
+  return `<div class="sec"><div style="display:flex;justify-content:space-between;font-size:11px"><span class="muted">${RG.what[0].toUpperCase() + RG.what.slice(1)}</span><b>${u.ammo} of ${RG.ammo} volleys</b></div><div class="bar2"><div style="width:${u.ammo / RG.ammo * 100}%;background:#5E594F"></div></div></div>`;
 }
 export function updatePanel(force) {
   const h = panelHTML();

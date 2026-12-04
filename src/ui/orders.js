@@ -3,10 +3,11 @@ import E from '../engine.js';
 import { $, S, esc, byId, own, hit, ground } from './state.js';
 import { lessonEvent } from './tutorial.js';
 
-export function describe(o, b) {
+/** An order in words. Missile troops with something left to throw "shoot at" rather than charge. */
+export function describe(o, b, u) {
   if (!o) return 'Waiting';
-  const t = o.target && b && b.byId[o.target];
-  return { move: 'Move', path: 'Move along the route', charge: 'Charge' + (t ? ' ' + t.name : ''), withdraw: 'Fall back', face: 'Face', hold: 'Hold', rally: 'Riding to rally ' + (t ? t.name : '') }[o.type] || o.type;
+  const t = o.target && b && b.byId[o.target], shoots = u && E.TYPES[u.type].ranged && u.ammo > 0;
+  return { move: 'Move', path: 'Move along the route', charge: (shoots ? 'Shoot at' : 'Charge') + (t ? ' ' + t.name : ''), withdraw: 'Fall back', face: 'Face', hold: 'Hold', rally: 'Riding to rally ' + (t ? t.name : '') }[o.type] || o.type;
 }
 
 /** Sends `mk(unit)` to each unit id; skips units that can't take it. */

@@ -57,7 +57,7 @@ function mulberry32(seed) {
 //   cls     what kind of troops: 'inf' (formed foot), 'light' (skirmishers on foot), 'cav', 'beast', 'general'
 //   shape   how it is drawn (render.js): square, shield, triangle, chevron, dot, ring, star; tone: dark or light
 //   speed, turn, atk, resist   march speed, turning rate, hitting power, how fast morale falls
-//   guard / exposed            optional: damage taken from the front / from the flank or rear (the pike phalanx)
+//   guard / exposed            optional: damage taken from the front / from the flank or rear (pikes; loose order)
 //   missile                    damage taken from arrows, stones and javelins coming at its front
 //   ranged                     optional: range, arc (half-angle), reload (ticks), ammo (volleys), shot (power)
 //   skirmish                   optional: falls back from formed enemies that come this close
@@ -69,13 +69,30 @@ const TYPES = {
   general: { label: 'Commander', cls: 'general', shape: 'star', tone: 'dark', speed: 26, turn: 4.0, atk: 0, resist: 1, missile: 0, tip: 'Morale aura · sends the messengers' },
   // War elephants: a terrifying charge, but skittish. A panicked elephant tramples anyone in its way.
   elephant: { label: 'War elephants', cls: 'beast', shape: 'dot', tone: 'beast', speed: 18, turn: 1.4, atk: 2.0, resist: 1.9, missile: 0.9, tip: 'Terrifying charge · panics and tramples both sides' },
+  // Macedon (Mythical General mode)
+  phalanx: { label: 'Pike phalanx', cls: 'inf', shape: 'square', tone: 'dark', speed: 9, turn: 0.45, atk: 0.85, resist: 0.8, guard: 0.7, exposed: 1.5, missile: 0.55, tip: 'A hedge of pikes: near-unbreakable from the front · slow to turn, weak in the flank' },
+  hypaspists: { label: 'Hypaspists', cls: 'inf', shape: 'square', tone: 'dark', speed: 11, turn: 1.1, atk: 1.1, resist: 0.7, missile: 0.45, tip: 'Picked shield-bearers · quick enough to join the phalanx to the horse' },
+  companions: { label: 'Companion cavalry', cls: 'cav', shape: 'triangle', tone: 'dark', speed: 32, turn: 2.6, atk: 1.35, resist: 0.85, missile: 1.1, tip: 'The hammer · strike a flank the phalanx has pinned' },
+  thessalians: { label: 'Thessalian horse', cls: 'cav', shape: 'triangle', tone: 'dark', speed: 31, turn: 2.9, atk: 1.15, resist: 0.8, missile: 1.1, tip: 'Steady horsemen · hold a wing against greater numbers' },
+  // Missile troops: they shoot only when halted, out of contact, with a clear line and the target in their arc
+  archers: { label: 'Archers', cls: 'light', shape: 'ring', tone: 'light', speed: 12, turn: 2.4, atk: 0.3, resist: 1.5, guard: 2, missile: 0.6, ranged: { range: 100, arc: 1.1, reload: 120, ammo: 24, shot: 1.4, what: 'arrows' }, skirmish: 34, tip: 'Long range · deadly to horses and skirmishers, and to any flank' },
+  slingers: { label: 'Slingers', cls: 'light', shape: 'ring', tone: 'light', speed: 13, turn: 2.4, atk: 0.3, resist: 1.5, guard: 2, missile: 0.6, ranged: { range: 85, arc: 1.0, reload: 120, ammo: 30, shot: 1.2, what: 'stones' }, skirmish: 32, tip: 'Many volleys · from high ground they outrange archers' },
+  javelins: { label: 'Javelin skirmishers', cls: 'light', shape: 'ring', tone: 'light', speed: 14, turn: 2.6, atk: 0.55, resist: 1.3, guard: 2, missile: 0.6, ranged: { range: 42, arc: 0.9, reload: 150, ammo: 5, shot: 2.2, what: 'javelins' }, skirmish: 26, tip: 'A few javelins thrown close · then away before the spears arrive' },
 };
+// Matchups in melee, attacker (row) against defender (column). Every type has a full row and column.
 const VS = {
-  heavyInf: { heavyInf: 1, lineInf: 1.1, heavyCav: 0.9, lightCav: 0.8, elephant: 0.7 },
-  lineInf: { heavyInf: 0.9, lineInf: 1, heavyCav: 0.85, lightCav: 0.8, elephant: 0.6 },
-  heavyCav: { heavyInf: 0.45, lineInf: 0.6, heavyCav: 1, lightCav: 0.9, elephant: 0.4 },
-  lightCav: { heavyInf: 0.3, lineInf: 0.35, heavyCav: 0.75, lightCav: 1, elephant: 0.9 },
-  elephant: { heavyInf: 1.3, lineInf: 1.5, heavyCav: 1.7, lightCav: 1.7, elephant: 1 },
+  heavyInf: { heavyInf: 1, lineInf: 1.1, heavyCav: 0.9, lightCav: 0.8, elephant: 0.7, phalanx: 0.8, hypaspists: 0.95, companions: 0.9, thessalians: 0.9, archers: 1.3, slingers: 1.3, javelins: 1.2 },
+  lineInf: { heavyInf: 0.9, lineInf: 1, heavyCav: 0.85, lightCav: 0.8, elephant: 0.6, phalanx: 0.7, hypaspists: 0.85, companions: 0.85, thessalians: 0.85, archers: 1.2, slingers: 1.2, javelins: 1.1 },
+  heavyCav: { heavyInf: 0.45, lineInf: 0.6, heavyCav: 1, lightCav: 0.9, elephant: 0.4, phalanx: 0.3, hypaspists: 0.45, companions: 0.9, thessalians: 1, archers: 2.2, slingers: 2.2, javelins: 2 },
+  lightCav: { heavyInf: 0.3, lineInf: 0.35, heavyCav: 0.75, lightCav: 1, elephant: 0.9, phalanx: 0.2, hypaspists: 0.3, companions: 0.7, thessalians: 0.8, archers: 2.2, slingers: 2.2, javelins: 2 },
+  elephant: { heavyInf: 1.3, lineInf: 1.5, heavyCav: 1.7, lightCav: 1.7, elephant: 1, phalanx: 1.1, hypaspists: 1.3, companions: 1.7, thessalians: 1.7, archers: 1.6, slingers: 1.6, javelins: 1.4 },
+  phalanx: { heavyInf: 1.1, lineInf: 1.2, heavyCav: 1.4, lightCav: 1.3, elephant: 0.9, phalanx: 1, hypaspists: 1.05, companions: 1.4, thessalians: 1.4, archers: 1.3, slingers: 1.3, javelins: 1.2 },
+  hypaspists: { heavyInf: 1.05, lineInf: 1.15, heavyCav: 0.95, lightCav: 0.85, elephant: 0.75, phalanx: 0.85, hypaspists: 1, companions: 0.95, thessalians: 0.95, archers: 1.3, slingers: 1.3, javelins: 1.2 },
+  companions: { heavyInf: 0.55, lineInf: 0.7, heavyCav: 1.15, lightCav: 1.1, elephant: 0.45, phalanx: 0.35, hypaspists: 0.55, companions: 1, thessalians: 1.1, archers: 2.4, slingers: 2.4, javelins: 2.2 },
+  thessalians: { heavyInf: 0.5, lineInf: 0.65, heavyCav: 1.05, lightCav: 1.05, elephant: 0.4, phalanx: 0.3, hypaspists: 0.5, companions: 0.9, thessalians: 1, archers: 2.2, slingers: 2.2, javelins: 2 },
+  archers: { heavyInf: 0.5, lineInf: 0.6, heavyCav: 0.5, lightCav: 0.6, elephant: 0.4, phalanx: 0.4, hypaspists: 0.5, companions: 0.45, thessalians: 0.5, archers: 1, slingers: 1, javelins: 0.9 },
+  slingers: { heavyInf: 0.5, lineInf: 0.6, heavyCav: 0.5, lightCav: 0.6, elephant: 0.4, phalanx: 0.4, hypaspists: 0.5, companions: 0.45, thessalians: 0.5, archers: 1, slingers: 1, javelins: 0.9 },
+  javelins: { heavyInf: 0.6, lineInf: 0.7, heavyCav: 0.6, lightCav: 0.7, elephant: 0.5, phalanx: 0.5, hypaspists: 0.6, companions: 0.55, thessalians: 0.6, archers: 1.1, slingers: 1.1, javelins: 1 },
 };
 const isInf = (u) => TYPES[u.type].cls === 'inf';
 const isCav = (u) => TYPES[u.type].cls === 'cav';
@@ -83,10 +100,17 @@ const isCav = (u) => TYPES[u.type].cls === 'cav';
 // Kinds of ground are data too. A battlefield lists its `areas` (rectangles of one kind); hills are
 // ellipses in `hills` and read their numbers from here.
 //   speed   march speed inside · tire: extra fatigue per second · hide: an ambush can wait here
+//   cover   share of missile damage that still gets through · noCharge: horsemen cannot gather a charge here
 const TERRAIN = {
-  hill: { label: 'High ground', attack: 1.2 },
+  hill: { label: 'High ground', attack: 1.2, range: 1.3 },
+  mist: { label: 'Mist', range: 0.5 }, // circles in a ground's `mists`
   river: { label: 'River', speed: 0.4, tire: 3.2 }, // the Trebia: breast-high and icy
+  ford: { label: 'Ford', speed: 0.7, tire: 1.2 },
+  rough: { label: 'Rough ground', speed: 0.65, tire: 0.6, noCharge: true },
+  woods: { label: 'Woods', speed: 0.6, hide: true, cover: 0.5 },
 };
+// a volley: casualties per man shooting, and how hard it shakes the men it lands on
+const K_SHOT = 0.0055, K_SHOCK = 700;
 /** The kind of ground a unit stands in (an `areas` entry), or null. @param {Unit} u @param {any} [T] @returns {string | null} */
 function areaAt(u, T) { for (const A of (T || CUR).areas) if (u.x >= A.x0 && u.x <= A.x1 && u.y >= A.y0 && u.y <= A.y1) return A.kind; return null; }
 function groundSpeed(u) { const k = areaAt(u); return k && TERRAIN[k].speed ? TERRAIN[k].speed : 1; }
@@ -94,12 +118,14 @@ const K_CAS = 0.0011, K_MOR = 1.0, ROUT_AT = 12, RALLY_AT = 45;
 const RALLY_COOLDOWN = 90 * 30, RALLY_BOOST = 10 * 30;
 
 function mkUnit(o) {
-  return Object.assign({
+  const u = Object.assign({
     morale: 100, fatigue: 0, state: 'ok', order: null, pending: [],
     moving: false, moveTime: 0, chargeTime: 0, engagedTime: 0, hp: 100,
     seen: o.side === P, lastSeen: null, flankHits: 0, rearHits: 0, hidden: false,
     boostUntil: -1, moraleHist: [], story: null, attackedFrom: [],
   }, o, { maxMen: o.men });
+  const RG = TYPES[u.type].ranged; if (RG) { u.ammo = RG.ammo; u.reload = 0; }
+  return u;
 }
 
 /** @returns {Unit[]} */
@@ -132,7 +158,7 @@ function cannaeSetup() {
 const CANNAE_T = {
   id: 'cannae', riverX: RIVER_X, routeMinX: 0, routeMaxX: W - 6, maxY: H - 8, lakeY: 0, exitX: 0, escapeX: 0, escapeShare: 0, veterans: null, faces: 0,
   hills: [HILL], dead: [DEAD], areas: [], deploy: DEPLOY, wind: WIND, sight: [190, 210], reveal: 70,
-  flee: null, ai: null, elephants: false, lanes: false, enemyBroke: 'The Roman army has broken',
+  flee: null, ai: null, elephants: false, lanes: false, enemyBroke: 'The Roman army has broken', mists: [], missiles: false,
 };
 let CUR = CANNAE_T;
 const LEFT = PI, RIGHT = 0, UP = -HALF_PI, DOWN = HALF_PI;
@@ -260,6 +286,45 @@ function pharsalusSetup() {
   return U;
 }
 
+// Chaeronea, August 338 BC (Mythical General mode). You are Philip's son, eighteen years old. The
+// Cephisus guards your left, where the Thebans and their Sacred Band stand; the Athenians hold the
+// Greek left under the heights by the town. The grove by the river and the rough foothills are
+// invented scenery; the river, the town's heights and the order of battle follow the sources.
+const CHAERONEA_T = ground({
+  id: 'chaeronea', riverX: RIVER_X, routeMinX: 0, missiles: true,
+  hills: [{ x: 840, y: 92, rx: 112, ry: 70 }],
+  areas: [{ kind: 'woods', x0: 58, x1: 176, y0: 318, y1: 402 }, { kind: 'rough', x0: 712, x1: 896, y0: 166, y1: 226 }],
+  deploy: { x0: 52, x1: 888, y0: 236, y1: 406 }, sight: [240, 260], reveal: 56, ai: { rear: [0, -1] },
+  enemyBroke: 'The Greek line has broken',
+});
+/** @param {{ name?: string }} [o] */
+function chaeroneaSetup(o) {
+  const U = [];
+  const C = (x) => U.push(mkUnit(Object.assign({ side: P, a: UP }, x))), G = (x) => U.push(mkUnit(Object.assign({ side: R, a: DOWN }, x)));
+  C({ id: 'companions', type: 'companions', name: 'Companion cavalry', men: 1500, x: 104, y: 300, w: 44, d: 16 });
+  C({ id: 'javL', type: 'javelins', name: 'Javelinmen', men: 1200, x: 250, y: 244, w: 64, d: 10 });
+  C({ id: 'phalanxL', type: 'phalanx', name: 'Phalanx (left)', men: 6000, x: 186, y: 284, w: 70, d: 24 });
+  C({ id: 'phalanxC', type: 'phalanx', name: 'Phalanx (centre)', men: 6000, x: 318, y: 284, w: 70, d: 24 });
+  C({ id: 'phalanxR', type: 'phalanx', name: 'Phalanx (right)', men: 6000, x: 450, y: 284, w: 70, d: 24 });
+  C({ id: 'archers', type: 'archers', name: 'Archers', men: 800, x: 480, y: 244, w: 50, d: 10 });
+  C({ id: 'hypaspists', type: 'hypaspists', name: 'Hypaspists', men: 3000, x: 574, y: 284, w: 52, d: 20 });
+  C({ id: 'allies', type: 'lineInf', name: 'Allied foot', men: 5000, x: 680, y: 284, w: 64, d: 18 });
+  C({ id: 'thessalians', type: 'thessalians', name: 'Thessalian horse', men: 600, x: 796, y: 296, w: 36, d: 14 });
+  C({ id: 'you', type: 'general', name: (o && o.name) || 'The prince', men: 1, x: 330, y: 346, w: 18, d: 18 });
+  G({ id: 'sacredBand', type: 'heavyInf', name: 'Sacred Band & Thebans', men: 4000, x: 104, y: 140, w: 50, d: 22 });
+  G({ id: 'thebans', type: 'heavyInf', name: 'Theban hoplites', men: 8000, x: 202, y: 140, w: 80, d: 24 });
+  G({ id: 'boeotianHorse', type: 'heavyCav', name: 'Boeotian horse', men: 800, x: 260, y: 92, w: 40, d: 14 });
+  G({ id: 'alliesC', type: 'lineInf', name: 'Corinthians & Achaeans', men: 5000, x: 336, y: 140, w: 80, d: 18 });
+  G({ id: 'greekJav', type: 'javelins', name: 'Greek javelinmen', men: 1500, x: 400, y: 178, w: 70, d: 10 });
+  G({ id: 'alliesR', type: 'lineInf', name: 'Allied Greeks', men: 5000, x: 462, y: 140, w: 80, d: 18 });
+  G({ id: 'athenians', type: 'heavyInf', name: 'Athenian hoplites', men: 6000, x: 590, y: 140, w: 70, d: 22 });
+  G({ id: 'athenians2', type: 'heavyInf', name: 'Athenian hoplites (left)', men: 4000, x: 696, y: 146, w: 60, d: 22 });
+  G({ id: 'slingers', type: 'slingers', name: 'Slingers on the heights', men: 600, x: 790, y: 96, w: 40, d: 10 });
+  G({ id: 'athenianHorse', type: 'lightCav', name: 'Athenian horse', men: 600, x: 820, y: 168, w: 36, d: 14 });
+  G({ id: 'chares', type: 'general', name: 'Chares', men: 1, x: 560, y: 66, w: 18, d: 18 });
+  return U;
+}
+
 /** Every playable battle: its ground, its armies, and the ids of the two commanders. */
 const SCENARIOS = {
   cannae: { id: 'cannae', T: CANNAE_T, setup: cannaeSetup, player: 'hannibal', enemy: 'consul' },
@@ -267,6 +332,7 @@ const SCENARIOS = {
   trasimene: { id: 'trasimene', T: TRASIMENE_T, setup: trasimeneSetup, player: 'hannibal', enemy: 'flaminius' },
   zama: { id: 'zama', T: ZAMA_T, setup: zamaSetup, player: 'hannibal', enemy: 'scipio' },
   pharsalus: { id: 'pharsalus', T: PHARSALUS_T, setup: pharsalusSetup, player: 'caesar', enemy: 'pompey' },
+  chaeronea: { id: 'chaeronea', T: CHAERONEA_T, setup: chaeroneaSetup, player: 'you', enemy: 'chares' },
 };
 
 // Carthaginian formation presets (positions only; ids -> [x,y])
@@ -304,7 +370,12 @@ function onHill(u, T) {
   return false;
 }
 /** @param {Unit} u @param {any} [T] */
-function inDeadGround(u, T) { for (const D of (T || CUR).dead) if (u.x >= D.x0 && u.x <= D.x1 && u.y >= D.y0 && u.y <= D.y1) return true; return false; }
+function inDeadGround(u, T) {
+  T = T || CUR;
+  for (const D of T.dead) if (u.x >= D.x0 && u.x <= D.x1 && u.y >= D.y0 && u.y <= D.y1) return true;
+  const k = T.areas.length ? areaAt(u, T) : null;
+  return !!(k && TERRAIN[k].hide);
+}
 function attackDir(def, att) {
   const l = toLocal(def, att.x, att.y);
   const nf = l.f / (def.d / 2 + 6), ns = Math.abs(l.s) / (def.w / 2 + 6);
@@ -314,6 +385,81 @@ function attackDir(def, att) {
 function facingWind(u, T) { const wd = (T || CUR).wind; return !!wd && dcos(u.a - wd.toward) < -0.5; } // facing into the wind
 const alive = (u) => u.state !== 'dead';
 const fighting = (u) => u.state === 'ok';
+
+// ---------- missiles ----------
+// Exact and deterministic like everything else: a volley lands the tick it is loosed. The arrows
+// you see in flight are drawn from the 'volley' event and never touch the battle.
+/** @param {Unit} u @param {any} [T] */
+function inMist(u, T) { for (const M of (T || CUR).mists) { const dx = u.x - M.x, dy = u.y - M.y; if (dx * dx + dy * dy < M.r * M.r) return true; } return false; }
+/** How far `s` can shoot at `t`: high ground lengthens it, mist around either of them shortens it. @param {Unit} s @param {Unit} t @param {any} [T] */
+function rangeOf(s, t, T) {
+  T = T || CUR;
+  let r = TYPES[s.type].ranged.range;
+  if (onHill(s, T) && !onHill(t, T)) r *= TERRAIN.hill.range;
+  if (T.mists.length && (inMist(s, T) || inMist(t, T))) r *= TERRAIN.mist.range;
+  return r;
+}
+/** Whether the straight line from (ax,ay) to (bx,by) passes through unit f's ranks (Liang-Barsky in f's frame). */
+function crosses(ax, ay, bx, by, f) {
+  const p = toLocal(f, ax, ay), q = toLocal(f, bx, by), df = q.f - p.f, ds = q.s - p.s;
+  let t0 = 0, t1 = 1;
+  const clip = (den, num) => {
+    if (den === 0) return num >= 0;
+    const t = num / den;
+    if (den > 0) { if (t < t1) t1 = t; } else if (t > t0) t0 = t;
+    return t0 <= t1;
+  };
+  return clip(df, f.d / 2 - p.f) && clip(-df, f.d / 2 + p.f) && clip(ds, f.w / 2 - p.s) && clip(-ds, f.w / 2 + p.s);
+}
+/** No friendly ranks between the shooter and the target. */
+function lineClear(b, s, t) {
+  for (const f of b.units) if (f !== s && f.side === s.side && alive(f) && f.type !== 'general' && crosses(s.x, s.y, t.x, t.y, f)) return false;
+  return true;
+}
+/** Within range and inside the shooter's arc (ignores the line of fire). */
+function inReach(s, t) {
+  const RG = TYPES[s.type].ranged, dx = t.x - s.x, dy = t.y - s.y, dd = dhyp(dx, dy) || 1;
+  return distToRect(s.x, s.y, t) <= rangeOf(s, t) && (dx * dcos(s.a) + dy * dsin(s.a)) / dd >= dcos(RG.arc);
+}
+function shootable(b, s, t) {
+  return !!t && t.side !== s.side && alive(t) && t.type !== 'general' && (s.side === P ? t.seen : !t.hidden) && inReach(s, t) && lineClear(b, s, t);
+}
+/** The enemy a missile unit would loose at now: its ordered target if it can, else the nearest it can. */
+function missileTarget(b, s) {
+  const o = s.order, want = o && o.type === 'charge' ? b.byId[o.target] : null;
+  if (shootable(b, s, want)) return want;
+  let best = null, bd = 1e9;
+  for (const e of b.units) { if (e.side === s.side || !alive(e)) continue; const d = distToRect(s.x, s.y, e); if (d < bd && shootable(b, s, e)) { bd = d; best = e; } }
+  return best;
+}
+function volleys(b, U, contacts, dmg, mor) {
+  for (const s of U) {
+    const RG = TYPES[s.type].ranged;
+    if (!RG || !alive(s)) continue;
+    if (s.reload > 0) s.reload--;
+    s.blocked = false;
+    if (s.state !== 'ok' || s.ammo <= 0 || s.moving || contacts.get(s).length) continue;
+    const want = s.order && s.order.type === 'charge' ? b.byId[s.order.target] : null;
+    if (want && alive(want) && inReach(s, want) && !lineClear(b, s, want)) s.blocked = true;
+    if (s.reload > 0) continue;
+    const t = missileTarget(b, s); if (!t) continue;
+    const dir = attackDir(t, s), TD = TYPES[t.type];
+    let k = Math.min(s.men, 3000) * RG.shot * K_SHOT * (dir === 'front' ? TD.missile : Math.max(TD.missile, 1) * (dir === 'rear' ? 1.3 : 1.1));
+    const k2 = CUR.areas.length ? areaAt(t) : null; if (k2 && TERRAIN[k2].cover) k *= TERRAIN[k2].cover;
+    dmg.set(t, dmg.get(t) + k);
+    mor.set(t, mor.get(t) + k / Math.max(t.men, 300) * K_SHOCK * TD.resist);
+    s.ammo--; s.reload = RG.reload; s.shotAt = t.id; s.lastShot = b.tick; t.underFire = b.tick;
+    say(b, '', 'fx', 'volley', { x: s.x, y: s.y, tx: t.x, ty: t.y, from: s.id, to: t.id, side: s.side, what: RG.what, hit: k });
+  }
+}
+/** The nearest formed enemy close enough that a skirmisher falls back from it, or null. Once
+ *  something faster than them has caught them, running is no use: they stand and fight. */
+function skirmishThreat(u, U, contacts) {
+  if (contacts.some((e) => TYPES[e.type].speed > TYPES[u.type].speed)) return null;
+  let th = null, td = TYPES[u.type].skirmish;
+  for (const e of U) if (e.side !== u.side && fighting(e) && e.type !== 'general' && !TYPES[e.type].skirmish) { const d = distToRect(u.x, u.y, e); if (d < td) { td = d; th = e; } }
+  return th;
+}
 
 // ---------- battle ----------
 // A short hash of everything that decides the battle's future. Two battles with the same
@@ -326,6 +472,7 @@ function fingerprint(b) {
   for (const u of b.units) {
     mix(u.id); mix(u.x); mix(u.y); mix(u.a); mix(u.men); mix(u.morale); mix(u.fatigue); mix(u.hp); mix(u.state); mix(!!u.hidden);
     mix(u.order ? JSON.stringify(u.order) : '-'); mix(u.pending.length);
+    if (u.ammo !== undefined) { mix(u.ammo); mix(u.reload); }
   }
   return (h >>> 0).toString(16).padStart(8, '0');
 }
@@ -464,6 +611,7 @@ function step(b) {
 
   const dmg = new Map(), mor = new Map(), press = new Map();
   for (const u of U) { dmg.set(u, 0); mor.set(u, 0); press.set(u, { x: 0, y: 0, p: 0 }); u.attackedFrom = []; }
+  if (CUR.missiles) volleys(b, U, contacts, dmg, mor);
   for (const a of U) {
     if (!alive(a) || a.type === 'general') continue;
     const foes = contacts.get(a).filter((x) => x.type !== 'general');
@@ -475,6 +623,7 @@ function step(b) {
       if (dir !== 'front') vs = Math.max(vs, 1);
       const dirMul = dir === 'front' ? 1 : dir === 'flank' ? 2.2 : 3.2;
       let pow = Math.min(a.men, 9000) * TYPES[a.type].atk * vs * dirMul * (1 - 0.4 * a.fatigue / 100);
+      const DT = TYPES[d.type]; if (dir === 'front' ? DT.guard : DT.exposed) pow *= dir === 'front' ? DT.guard : DT.exposed;
       pow /= foes.length;
       if (attackDir(a, d) !== 'front') pow *= 0.35;
       if (a.chargeTime > 0) pow *= 1.9;
@@ -549,10 +698,14 @@ function step(b) {
 
   for (const u of U) {
     if (!alive(u)) continue;
-    const T = TYPES[u.type];
+    const T = TYPES[u.type], RG = T.ranged;
     const cs = contacts.get(u).filter((x) => x.type !== 'general' && x.state === 'ok');
     const fatMul = 1 - 0.35 * u.fatigue / 100;
     let moved = 0;
+    // skirmishers fall back from formed troops toward their own army, still facing the enemy, and slip
+    // away even once caught (only horsemen are quick enough to hold them); not when ordered in empty-handed
+    const flee = T.skirmish && u.state === 'ok' && !(u.ammo <= 0 && u.order && u.order.type === 'charge') ? skirmishThreat(u, U, cs) : null;
+    if (T.skirmish) u.evading = !!flee;
     if (u.state === 'routing') {
       let fx = 0, fy = 0;
       for (const e of U) if (e.side !== u.side && fighting(e) && e.type !== 'general') { const dd = Math.max(dist(e, u), 10); fx += (u.x - e.x) / (dd * dd); fy += (u.y - e.y) / (dd * dd); }
@@ -565,7 +718,13 @@ function step(b) {
       const o = u.order;
       if (o && (o.type === 'charge' || o.type === 'rally')) { const tg = b.byId[o.target]; if (!tg || !alive(tg)) u.order = null; }
       const ord = u.order;
-      if (ord && ord.type === 'withdraw') {
+      if (flee) {
+        const g = general(b, u.side), dx = u.x - flee.x, dy = u.y - flee.y, n = dhyp(dx, dy) || 1;
+        let fx = dx / n, fy = dy / n;
+        if (g && alive(g)) { const gx = g.x - u.x, gy = g.y - u.y, gn = dhyp(gx, gy) || 1; fx += 0.6 * gx / gn; fy += 0.6 * gy / gn; }
+        const fn = dhyp(fx, fy) || 1, stp = T.speed * fatMul * (cs.length ? 0.7 : 1) * dt;
+        moved = slide(u, fx / fn * stp, fy / fn * stp);
+      } else if (ord && ord.type === 'withdraw') {
         const back = u.a + PI, stp = T.speed * 0.6 * fatMul * dt;
         moved = slide(u, dcos(back) * stp, dsin(back) * stp);
         ord.left -= moved; if (ord.left <= 0 || moved === 0) u.order = null;
@@ -581,6 +740,7 @@ function step(b) {
         else { const tg = b.byId[ord.target]; tx = tg.x; ty = tg.y; }
         const dd = dhyp(tx - u.x, ty - u.y);
         if (ord.type === 'rally' && dd < 28) { doRally(b, u, b.byId[ord.target]); u.order = null; }
+        else if (RG && ord.type === 'charge' && u.ammo > 0 && distToRect(u.x, u.y, b.byId[ord.target]) <= rangeOf(u, b.byId[ord.target]) * 0.92) u.a = turnTo(u.a, datan2(ty - u.y, tx - u.x), T.turn * dt); // in range: stand and shoot
         else if (dd < 3) {
           if (ord.type === 'path' && ord.i < ord.pts.length - 1) ord.i++;
           else u.order = ord.face !== undefined && ord.face !== null ? { type: 'face', a: ord.face } : null;
@@ -600,10 +760,15 @@ function step(b) {
         u.a = turnTo(u.a, ord.a, T.turn * dt);
         if (Math.abs(wrap(ord.a - u.a)) < 0.02) u.order = null;
       } else if (ord && ord.type === 'hold') u.order = null;
+      else if (!ord && RG && u.ammo > 0 && u.state === 'ok') { // idle missile troops turn to the nearest enemy in range
+        let t = null, bd = 1e9;
+        for (const e of U) { if (e.side === u.side || !alive(e) || e.type === 'general' || !(u.side === P ? e.seen : !e.hidden)) continue; const d = distToRect(u.x, u.y, e); if (d < bd && d <= rangeOf(u, e)) { bd = d; t = e; } }
+        if (t) u.a = turnTo(u.a, datan2(t.y - u.y, t.x - u.x), T.turn * dt);
+      }
     }
     if (isCav(u)) {
       if (moved > 0) u.moveTime += dt; else if (!cs.length) u.moveTime = 0;
-      if (cs.length && u.moveTime > 1.5 && u.chargeTime === 0) { u.chargeTime = 3; u.moveTime = 0; }
+      if (cs.length && u.moveTime > 1.5 && u.chargeTime === 0 && !(CUR.areas.length && areaAt(u) && TERRAIN[areaAt(u)].noCharge)) { u.chargeTime = 3; u.moveTime = 0; }
       if (u.chargeTime > 0) u.chargeTime = Math.max(0.0001, u.chargeTime - dt);
       if (!cs.length && u.chargeTime < 0.01) u.chargeTime = 0;
     }
@@ -735,6 +900,14 @@ function enemyAI(b) {
     }
     if (u.engagedTime > 0) continue;
     if (A.march && (!b.flags.alarm || confused)) { u.order = { type: 'move', x: A.march.x, y: A.march.y + (u.y - A.march.y) * 0.5 }; continue; }
+    if (TYPES[u.type].ranged) { // missile troops close to range (horsemen first) and shoot; empty-handed, they go back behind the line
+      if (u.ammo > 0) {
+        let tgt = null, ts = 1e9;
+        for (const f of foes) { const s2 = dist(u, f) - (isCav(f) ? 60 : 0); if (s2 < ts) { ts = s2; tgt = f; } }
+        if (tgt) u.order = { type: 'charge', target: tgt.id };
+      } else if (!u.order) { const g = general(b, R); if (g && alive(g)) u.order = { type: 'move', x: Math.round(g.x), y: Math.round(g.y) }; }
+      continue;
+    }
     const near = foes.filter((f) => dist(u, f) < 75);
     // caught in a trap, men with no enemy close by try to get out the way they came
     if (A.escapeW && !foes.some((f) => dist(u, f) < 140)) { u.order = { type: 'move', x: A.escapeW.x, y: A.escapeW.y }; continue; }
@@ -753,7 +926,7 @@ function enemyAI(b) {
   }
 }
 
-export const ENGINE = { TICK, W, H, RIVER_X, HILL, DEAD, DEPLOY, P, R, WIND, TYPES, TERRAIN, FORMATIONS, RALLY_COOLDOWN, SCENARIOS,
-  cannaeSetup, areaAt, isInf, isCav, applyFormation, newBattle, fingerprint, battleFromSetup, simulate, advanceWithLog, canOrder, step, issueOrder, messengerTicks, strength, general,
+export const ENGINE = { TICK, W, H, RIVER_X, HILL, DEAD, DEPLOY, P, R, WIND, TYPES, VS, TERRAIN, FORMATIONS, RALLY_COOLDOWN, SCENARIOS,
+  cannaeSetup, areaAt, isInf, isCav, rangeOf, inReach, lineClear, inMist, applyFormation, newBattle, fingerprint, battleFromSetup, simulate, advanceWithLog, canOrder, step, issueOrder, messengerTicks, strength, general,
   distToRect, attackDir, inContact, onHill, inDeadGround, facingWind, wrap, dsin, dcos, datan2, dhyp, mulberry32, dist, alive };
 export default ENGINE;

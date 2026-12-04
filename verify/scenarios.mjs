@@ -152,7 +152,7 @@ export const scenarios = {
       await g.press('openChapter'); await check('chapter-1');
       await g.press('chapterNext'); await check('chapter-2');
       await g.press('chapterNext'); await g.press('answer', 0); await check('chapter-question');
-      for (const id of ['cannae', 'trebia', 'trasimene', 'zama', 'pharsalus']) {
+      for (const id of ['cannae', 'trebia', 'trasimene', 'zama', 'pharsalus', 'chaeronea']) {
         await g.call('deployBattle', id, id === 'cannae' ? 'crescent' : null);
         await check(`${id}-deploy`);
         const mine = (await g.units()).find((u) => u.side === E.P && u.type !== 'general');
@@ -302,6 +302,53 @@ export const scenarios = {
       expect((await g.page.locator('.toast.recall').count()) === 0 && s.log === 0, 'the new battle starts with no toast and an empty order log');
       await g.page.keyboard.press('r');
       expect((await g.state()).log === 0, 'R recalls nothing from the old battle');
+    },
+  },
+
+  'chaeronea-preview-plays': {
+    devices: ['phone', 'mac', 'iphone11'],
+    about: 'The ?play=chaeronea preview deploys Chaeronea (not on the menu); missile troops show ammunition and their arc, both sides shoot, the battle replays exactly, and the debrief is sourced.',
+    async run(g) {
+      await g.page.goto(new URL('?play=chaeronea', g.page.url()).href);
+      await g.page.waitForFunction(() => !!window.__worldio);
+      await g.waitFor((st) => st.screen === 'deploy' && st.scenario === 'chaeronea', 'the Chaeronea deployment');
+      await g.page.waitForTimeout(250); // the panel re-renders every 150 ms
+      let s = await g.state();
+      const mine = (await g.units()).filter((u) => u.side === E.P).map((u) => u.id), drawn = await g.drawn();
+      expect(mine.every((id) => drawn.includes(id)), `all your units are drawn: ${mine.filter((id) => !drawn.includes(id))}`);
+      expect(/CHAERONEA/.test(s.top) && /Sacred Band/.test(s.panel), 'the top bar and scout report name the battle');
+      await g.tapAt(await g.screenOf('archers')); await g.page.waitForTimeout(200);
+      s = await g.state();
+      expect(/24 volleys of arrows/.test(s.panel), `the deployment panel gives the archers' ammunition (${s.panel})`);
+      await g.shot('deploy-archers');
+      await g.press('begin');
+      s = await g.waitFor((st) => st.screen === 'battle' && st.paused, 'the battle');
+      expect(s.dispatch === 'start', 'the opening dispatch');
+      expect((await g.coveredUnits()).length === 0, 'the opening dispatch hides none of your units');
+      await g.press('closeDispatch');
+      await g.call('order', ['archers'], { type: 'charge', target: 'greekJav' });
+      await g.call('advance', 1200);
+      s = await g.state();
+      const vol = s.events.filter((k) => k === 'volley').length;
+      expect(vol >= 4, `volleys were loosed (${vol})`);
+      await g.tapAt(await g.screenOf('archers')); await g.page.waitForTimeout(200);
+      s = await g.state();
+      expect(/of 24 volleys/.test(s.panel) && /(Shoot at|Shooting at|Falling back|Out of|Waiting)/.test(s.panel), `the archers' panel shows ammunition and what they do (${s.panel})`);
+      await g.shot('archers-panel-in-battle');
+      expect(await g.call('replayMatches'), 'the live battle equals the replay of its order log');
+      await g.call('go', 'menu');
+      const menu = await g.page.locator('#screen').innerText();
+      expect(!/Chaeronea/i.test(menu), 'Chaeronea is not on the menu yet');
+      await g.page.goto(new URL('?play=chaeronea', g.page.url()).href);
+      await g.page.waitForFunction(() => !!window.__worldio);
+      await g.waitFor((st) => st.screen === 'deploy', 'the deployment again');
+      await g.press('begin'); await g.waitFor((st) => st.screen === 'battle', 'battle');
+      await g.call('advance', 60000); // left alone, your army is ground down in about 25 minutes
+      await g.waitFor((st) => st.screen === 'end', 'the after-action report', 8000);
+      await g.press('endTab', 1);
+      const text = await g.page.locator('#screen').innerText();
+      expect(/PLUTARCH, ALEXANDER 9\.2/.test(text), 'the debrief credits the legend to Plutarch');
+      await g.shot('debrief');
     },
   },
 

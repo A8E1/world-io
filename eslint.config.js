@@ -18,7 +18,13 @@ export default [
       'no-empty': ['error', { allowEmptyCatch: false }],
     },
   },
-  { files: ['src/**/*.js'], languageOptions: { globals: globals.browser } },
+  {
+    files: ['src/**/*.js'], languageOptions: { globals: globals.browser },
+    rules: {
+      // troop types are data: what kind of troops a unit is comes from TYPES[type].cls, never its name
+      'no-restricted-syntax': ['error', { selector: "CallExpression[callee.property.name='endsWith'][callee.object.property.name='type']", message: 'Classify troops with isInf/isCav (TYPES[type].cls), not by the type name.' }],
+    },
+  },
   { files: ['scripts/**', 'test/**', 'verify/**', 'eslint.config.js'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
   {
     // The battle engine: pure, deterministic, no page access.
