@@ -6,7 +6,6 @@ import { describe } from './orders.js';
 
 const moraleWord = (u) => u.state === 'routing' ? 'Routing' : u.morale > 70 ? 'Steady' : u.morale > 40 ? 'Shaken' : 'Wavering';
 const fatigueWord = (u) => u.fatigue < 30 ? 'Fresh' : u.fatigue < 65 ? 'Tired' : 'Exhausted';
-const TIP = { heavyInf: 'Holds the line · deadly on a flank', lineInf: 'Brave but brittle · keep your general near', heavyCav: 'Breaks cavalry · weak against spear fronts', lightCav: 'Fast skirmishers · harass and pursue', elephant: 'Terrifying charge · panics and tramples both sides', general: 'Morale aura · sends the messengers' };
 /** How many men (or elephants) a unit has, as the player reads it. */
 const strengthText = (u, n) => u.type === 'elephant' ? `${Math.max(1, Math.round(u.beasts * n / u.maxMen))} elephants` : fmt(n) + ' men';
 function story(u, b) {
@@ -17,7 +16,7 @@ function story(u, b) {
   if (dirs.includes('flank')) return 'Attacked in the flank!';
   const h = E.general(b, E.P);
   if (dirs.length && u.morale < 45) return h && h.state !== 'dead' && E.dist(h, u) < 95 ? `${h.name} is among them. Bloodied, but holding.` : 'Giving ground step by step.';
-  if (u.fatigue > 30 && ground().water.length && E.inWater(u, ground())) return 'Wading the icy river.';
+  if (u.fatigue > 30 && E.areaAt(u, ground()) === 'river') return 'Wading the icy river.';
   if (dirs.length) return 'Locked in the fight, front to front.';
   if (u.fatigue > 65) return 'Exhausted. They need a rest.';
   if (u.moving) return 'On the march.';
@@ -36,7 +35,7 @@ function panelHTML() {
       return `<div style="display:flex;gap:10px;align-items:center">${Render.iconSVG(u.type, u.side)}<div><h3>${esc(u.name)}</h3><div class="muted">${E.TYPES[u.type].label} · ${u.type === 'general' ? 'Commander' : strengthText(u, u.men)}</div></div></div>
         ${u.type !== 'general' && E.inDeadGround(u, ground()) ? `<div style="display:grid;grid-template-columns:1fr 1fr;border:1px solid #D6CFC0;border-radius:8px;overflow:hidden;margin-top:10px"><button data-act="line" style="border:none;border-radius:0;${!u.hidden ? 'background:#1F4E8C;color:#fff;font-weight:600' : ''}">In the line</button><button data-act="ambush" style="border:none;border-radius:0;${u.hidden ? 'background:#1F4E8C;color:#fff;font-weight:600' : ''}">Ambush</button></div>` : ''}
         <div class="sec" style="font-size:11.5px;line-height:1.5">${fx.map(([s, t]) => `<div><b style="color:${s === '−' ? '#9A4A12' : '#1F4E8C'}">${s}</b> ${esc(t)}</div>`).join('')}</div>
-        <div class="muted sec">${TIP[u.type]}</div>
+        <div class="muted sec">${E.TYPES[u.type].tip}</div>
         <div class="sec" style="display:flex;gap:6px"><button class="sm" data-act="deselect">Done</button></div>
         <button class="dark begin" data-act="begin">Begin battle</button>`;
     }

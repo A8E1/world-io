@@ -53,14 +53,22 @@ function mulberry32(seed) {
   };
 }
 
+// Troop types are data: a new type is an entry here and a row and column in VS, never a new code path.
+//   cls     what kind of troops: 'inf' (formed foot), 'light' (skirmishers on foot), 'cav', 'beast', 'general'
+//   shape   how it is drawn (render.js): square, shield, triangle, chevron, dot, ring, star; tone: dark or light
+//   speed, turn, atk, resist   march speed, turning rate, hitting power, how fast morale falls
+//   guard / exposed            optional: damage taken from the front / from the flank or rear (the pike phalanx)
+//   missile                    damage taken from arrows, stones and javelins coming at its front
+//   ranged                     optional: range, arc (half-angle), reload (ticks), ammo (volleys), shot (power)
+//   skirmish                   optional: falls back from formed enemies that come this close
 const TYPES = {
-  heavyInf: { label: 'Heavy infantry', speed: 10, turn: 0.9, atk: 1.0, resist: 0.85 },
-  lineInf: { label: 'Line infantry', speed: 10, turn: 1.0, atk: 0.85, resist: 1.0 },
-  heavyCav: { label: 'Heavy cavalry', speed: 30, turn: 2.4, atk: 1.15, resist: 1.0 },
-  lightCav: { label: 'Light cavalry', speed: 38, turn: 3.0, atk: 0.7, resist: 0.75 },
-  general: { label: 'Commander', speed: 26, turn: 4.0, atk: 0, resist: 1 },
+  heavyInf: { label: 'Heavy infantry', cls: 'inf', shape: 'square', tone: 'dark', speed: 10, turn: 0.9, atk: 1.0, resist: 0.85, missile: 0.45, tip: 'Holds the line · deadly on a flank' },
+  lineInf: { label: 'Line infantry', cls: 'inf', shape: 'shield', tone: 'light', speed: 10, turn: 1.0, atk: 0.85, resist: 1.0, missile: 0.75, tip: 'Brave but brittle · keep your general near' },
+  heavyCav: { label: 'Heavy cavalry', cls: 'cav', shape: 'triangle', tone: 'dark', speed: 30, turn: 2.4, atk: 1.15, resist: 1.0, missile: 1.1, tip: 'Breaks cavalry · weak against spear fronts' },
+  lightCav: { label: 'Light cavalry', cls: 'cav', shape: 'chevron', tone: 'light', speed: 38, turn: 3.0, atk: 0.7, resist: 0.75, missile: 1.0, tip: 'Fast skirmishers · harass and pursue' },
+  general: { label: 'Commander', cls: 'general', shape: 'star', tone: 'dark', speed: 26, turn: 4.0, atk: 0, resist: 1, missile: 0, tip: 'Morale aura · sends the messengers' },
   // War elephants: a terrifying charge, but skittish. A panicked elephant tramples anyone in its way.
-  elephant: { label: 'War elephants', speed: 18, turn: 1.4, atk: 2.0, resist: 1.9 },
+  elephant: { label: 'War elephants', cls: 'beast', shape: 'dot', tone: 'beast', speed: 18, turn: 1.4, atk: 2.0, resist: 1.9, missile: 0.9, tip: 'Terrifying charge · panics and tramples both sides' },
 };
 const VS = {
   heavyInf: { heavyInf: 1, lineInf: 1.1, heavyCav: 0.9, lightCav: 0.8, elephant: 0.7 },
@@ -69,6 +77,19 @@ const VS = {
   lightCav: { heavyInf: 0.3, lineInf: 0.35, heavyCav: 0.75, lightCav: 1, elephant: 0.9 },
   elephant: { heavyInf: 1.3, lineInf: 1.5, heavyCav: 1.7, lightCav: 1.7, elephant: 1 },
 };
+const isInf = (u) => TYPES[u.type].cls === 'inf';
+const isCav = (u) => TYPES[u.type].cls === 'cav';
+
+// Kinds of ground are data too. A battlefield lists its `areas` (rectangles of one kind); hills are
+// ellipses in `hills` and read their numbers from here.
+//   speed   march speed inside · tire: extra fatigue per second · hide: an ambush can wait here
+const TERRAIN = {
+  hill: { label: 'High ground', attack: 1.2 },
+  river: { label: 'River', speed: 0.4, tire: 3.2 }, // the Trebia: breast-high and icy
+};
+/** The kind of ground a unit stands in (an `areas` entry), or null. @param {Unit} u @param {any} [T] @returns {string | null} */
+function areaAt(u, T) { for (const A of (T || CUR).areas) if (u.x >= A.x0 && u.x <= A.x1 && u.y >= A.y0 && u.y <= A.y1) return A.kind; return null; }
+function groundSpeed(u) { const k = areaAt(u); return k && TERRAIN[k].speed ? TERRAIN[k].speed : 1; }
 const K_CAS = 0.0011, K_MOR = 1.0, ROUT_AT = 12, RALLY_AT = 45;
 const RALLY_COOLDOWN = 90 * 30, RALLY_BOOST = 10 * 30;
 
@@ -110,16 +131,16 @@ function cannaeSetup() {
 // and newBattle() set it first, so everything inside a tick reads the right map.
 const CANNAE_T = {
   id: 'cannae', riverX: RIVER_X, routeMinX: 0, routeMaxX: W - 6, maxY: H - 8, lakeY: 0, exitX: 0, escapeX: 0, escapeShare: 0, veterans: null, faces: 0,
-  hills: [HILL], dead: [DEAD], water: [], deploy: DEPLOY, wind: WIND, sight: [190, 210], reveal: 70,
+  hills: [HILL], dead: [DEAD], areas: [], deploy: DEPLOY, wind: WIND, sight: [190, 210], reveal: 70,
   flee: null, ai: null, elephants: false, lanes: false, enemyBroke: 'The Roman army has broken',
 };
 let CUR = CANNAE_T;
 const LEFT = PI, RIGHT = 0, UP = -HALF_PI, DOWN = HALF_PI;
-const ground = (o) => Object.assign({}, CANNAE_T, { riverX: 0, routeMinX: -40, routeMaxX: W + 40, hills: [], dead: [], water: [], wind: null, flee: null, ai: { rear: [0, -1] } }, o);
+const ground = (o) => Object.assign({}, CANNAE_T, { riverX: 0, routeMinX: -40, routeMaxX: W + 40, hills: [], dead: [], areas: [], wind: null, flee: null, ai: { rear: [0, -1] } }, o);
 
 // The Trebia, December 218 BC. You hold the west bank; the Romans must wade the river to reach you.
 const TREBIA_T = ground({
-  id: 'trebia', water: [{ x0: 575, x1: 618, y0: -50, y1: H + 50 }], dead: [{ x0: 330, x1: 520, y0: 342, y1: 412 }],
+  id: 'trebia', areas: [{ kind: 'river', x0: 575, x1: 618, y0: -50, y1: H + 50 }], dead: [{ x0: 330, x1: 520, y0: 342, y1: 412 }],
   deploy: { x0: 40, x1: 530, y0: 14, y1: 410 }, sight: [300, 320], reveal: 46, elephants: true,
   flee: { carthage: [-1, 0], rome: [1, 0] }, ai: { rear: [1, 0] },
 });
@@ -284,8 +305,6 @@ function onHill(u, T) {
 }
 /** @param {Unit} u @param {any} [T] */
 function inDeadGround(u, T) { for (const D of (T || CUR).dead) if (u.x >= D.x0 && u.x <= D.x1 && u.y >= D.y0 && u.y <= D.y1) return true; return false; }
-/** @param {Unit} u @param {any} [T] */
-function inWater(u, T) { for (const Z of (T || CUR).water) if (u.x >= Z.x0 && u.x <= Z.x1 && u.y >= Z.y0 && u.y <= Z.y1) return true; return false; }
 function attackDir(def, att) {
   const l = toLocal(def, att.x, att.y);
   const nf = l.f / (def.d / 2 + 6), ns = Math.abs(l.s) / (def.w / 2 + 6);
@@ -459,23 +478,23 @@ function step(b) {
       pow /= foes.length;
       if (attackDir(a, d) !== 'front') pow *= 0.35;
       if (a.chargeTime > 0) pow *= 1.9;
-      if (onHill(a) && !onHill(d)) pow *= 1.2;
+      if (onHill(a) && !onHill(d)) pow *= TERRAIN.hill.attack;
       if (facingWind(a)) pow *= 0.9; // dust in their eyes
       if (d.state === 'routing') pow *= 2.5;
-      if (CUR.elephants && a.type === 'elephant' && CUR.lanes && d.type.endsWith('Inf')) pow *= 0.45; // the enemy opened lanes for them
+      if (CUR.elephants && a.type === 'elephant' && CUR.lanes && isInf(d)) pow *= 0.45; // the enemy opened lanes for them
       if (CUR.veterans && a.side === P) pow *= CUR.veterans.atk;
       dmg.set(d, dmg.get(d) + pow * K_CAS * dt);
       if (dir === 'front') { const pr = press.get(d), dd = Math.max(dist(a, d), 1); pr.x += (d.x - a.x) / dd * pow; pr.y += (d.y - a.y) / dd * pow; pr.p += pow; }
       let m = (pow / Math.max(d.men, 300)) * K_MOR * TYPES[d.type].resist * dt;
       if (dir === 'flank') m *= 1.8; else if (dir === 'rear') m *= 2.8;
-      if (dir === 'front' && a.type.endsWith('Inf') && d.type.endsWith('Inf')) m *= 0.4;
+      if (dir === 'front' && isInf(a) && isInf(d)) m *= 0.4;
       if (a.chargeTime > 0) m *= 1.6;
-      if (CUR.elephants && a.type === 'elephant') m *= d.type.endsWith('Cav') ? 1.8 : 1.4; // horses and men fear them
+      if (CUR.elephants && a.type === 'elephant') m *= isCav(d) ? 1.8 : 1.4; // horses and men fear them
       if (CUR.veterans && d.side === P) m *= CUR.veterans.mor;
-      if (CUR.faces && a.side === P && a.type.endsWith('Inf') && d.side === R && d.type === 'heavyCav') m *= CUR.faces; // spears thrust at riders' faces
+      if (CUR.faces && a.side === P && isInf(a) && d.side === R && d.type === 'heavyCav') m *= CUR.faces; // spears thrust at riders' faces
       mor.set(d, mor.get(d) + m);
       if (d.state === 'ok' && !d.attackedFrom.includes(dir)) d.attackedFrom.push(dir);
-      if (b.stats.firstContact === null && a.type.endsWith('Inf') && d.type.endsWith('Inf')) { b.stats.firstContact = b.t; say(b, 'The lines meet', 'info', 'contact'); }
+      if (b.stats.firstContact === null && isInf(a) && isInf(d)) { b.stats.firstContact = b.t; say(b, 'The lines meet', 'info', 'contact'); }
       if (dir === 'rear' && d.side === R && d.type === 'heavyInf' && b.stats.firstRear === null && a.side === P) { b.stats.firstRear = b.t; say(b, `${d.name} struck from the rear — panic is spreading`, 'good', 'rear'); }
       if (dir !== 'front' && a.side === P) { if (dir === 'rear') d.rearHits += dt; else d.flankHits += dt; }
     }
@@ -570,7 +589,7 @@ function step(b) {
           u.a = turnTo(u.a, want, T.turn * dt);
           const isBlocked = (ang) => { const ax = u.x + dcos(ang) * (u.d / 2 + 4), ay = u.y + dsin(ang) * (u.d / 2 + 4); return u.type !== 'general' && U.some((f) => f !== u && f.side === u.side && alive(f) && f.type !== 'general' && distToRect(ax, ay, f) < 1.5); };
           if (Math.abs(wrap(want - u.a)) < 0.9) {
-            if (!isBlocked(u.a)) moved = advance(u, Math.min(dd, T.speed * fatMul * (CUR.water.length && inWater(u) ? 0.4 : 1) * dt));
+            if (!isBlocked(u.a)) moved = advance(u, Math.min(dd, T.speed * fatMul * (CUR.areas.length ? groundSpeed(u) : 1) * dt));
             else if (u.side === P) {
               const side = wrap(want - u.a) >= 0 ? 1 : -1;
               for (const off of [side * 1.2, -side * 1.2]) if (!isBlocked(u.a + off)) { moved = slide(u, dcos(u.a + off) * T.speed * 0.6 * fatMul * dt, dsin(u.a + off) * T.speed * 0.6 * fatMul * dt); break; }
@@ -582,14 +601,14 @@ function step(b) {
         if (Math.abs(wrap(ord.a - u.a)) < 0.02) u.order = null;
       } else if (ord && ord.type === 'hold') u.order = null;
     }
-    if (u.type === 'heavyCav' || u.type === 'lightCav') {
+    if (isCav(u)) {
       if (moved > 0) u.moveTime += dt; else if (!cs.length) u.moveTime = 0;
       if (cs.length && u.moveTime > 1.5 && u.chargeTime === 0) { u.chargeTime = 3; u.moveTime = 0; }
       if (u.chargeTime > 0) u.chargeTime = Math.max(0.0001, u.chargeTime - dt);
       if (!cs.length && u.chargeTime < 0.01) u.chargeTime = 0;
     }
     if (u.state === 'ok') u.fatigue = Math.max(0, Math.min(100, u.fatigue + (cs.length ? 0.9 : moved > 0 ? 0.25 : -1.6) * dt));
-    if (u.state === 'ok' && CUR.water.length && u.type !== 'general' && inWater(u)) u.fatigue = Math.min(100, u.fatigue + 3.2 * dt); // wading icy water
+    if (u.state === 'ok' && CUR.areas.length && u.type !== 'general') { const k = areaAt(u); if (k && TERRAIN[k].tire) u.fatigue = Math.min(100, u.fatigue + TERRAIN[k].tire * dt); } // wading, scrambling
     if (CUR.exitX && u.side === R && u.state === 'ok' && u.type !== 'general' && (u.x > CUR.exitX || u.x < CUR.escapeX)) {
       u.state = 'dead'; b.stats.escaped = (b.stats.escaped || 0) + u.men; say(b, `${u.name} slipped out of the trap`, 'bad', 'escaped');
     }
@@ -666,8 +685,8 @@ function romanAI(b) {
     let best = null, bs = 1e9;
     for (const f of foes) {
       let s = dist(u, f);
-      if (u.type === 'heavyInf') s += Math.abs(f.x - u.x) * 1.2 + (f.type.endsWith('Cav') ? 150 : 0);
-      else s += f.type.endsWith('Cav') ? 0 : 120;
+      if (u.type === 'heavyInf') s += Math.abs(f.x - u.x) * 1.2 + (isCav(f) ? 150 : 0);
+      else s += isCav(f) ? 0 : 120;
       if (s < bs) { bs = s; best = f; }
     }
     if (!best) { if (u.order && u.order.type === 'charge') u.order = null; continue; }
@@ -719,22 +738,22 @@ function enemyAI(b) {
     const near = foes.filter((f) => dist(u, f) < 75);
     // caught in a trap, men with no enemy close by try to get out the way they came
     if (A.escapeW && !foes.some((f) => dist(u, f) < 140)) { u.order = { type: 'move', x: A.escapeW.x, y: A.escapeW.y }; continue; }
-    if (A.holdInf && (b.t < A.patience || b.stats.firstContact !== null) && u.type.endsWith('Inf') && !near.length) { if (u.order && u.order.type === 'charge') u.order = null; continue; }
+    if (A.holdInf && (b.t < A.patience || b.stats.firstContact !== null) && isInf(u) && !near.length) { if (u.order && u.order.type === 'charge') u.order = null; continue; }
     let best = null, bs = 1e9;
     for (const f of foes) {
       let s = dist(u, f);
       // infantry keeps to the enemy in front of it; horsemen hunt other horsemen first
-      if (u.type.endsWith('Inf')) s += Math.abs((f.x - u.x) * ry - (f.y - u.y) * rx) * 1.2 + (f.type.endsWith('Cav') ? 150 : 0);
-      else s += f.type.endsWith('Cav') ? 0 : 120;
+      if (isInf(u)) s += Math.abs((f.x - u.x) * ry - (f.y - u.y) * rx) * 1.2 + (isCav(f) ? 150 : 0);
+      else s += isCav(f) ? 0 : 120;
       if (s < bs) { bs = s; best = f; }
     }
     if (!best) { if (u.order && u.order.type === 'charge') u.order = null; continue; }
-    if (u.type.endsWith('Inf') && b.t < 4) continue;
+    if (isInf(u) && b.t < 4) continue;
     u.order = { type: 'charge', target: best.id };
   }
 }
 
-export const ENGINE = { TICK, W, H, RIVER_X, HILL, DEAD, DEPLOY, P, R, WIND, TYPES, FORMATIONS, RALLY_COOLDOWN, SCENARIOS,
-  cannaeSetup, inWater, applyFormation, newBattle, fingerprint, battleFromSetup, simulate, advanceWithLog, canOrder, step, issueOrder, messengerTicks, strength, general,
+export const ENGINE = { TICK, W, H, RIVER_X, HILL, DEAD, DEPLOY, P, R, WIND, TYPES, TERRAIN, FORMATIONS, RALLY_COOLDOWN, SCENARIOS,
+  cannaeSetup, areaAt, isInf, isCav, applyFormation, newBattle, fingerprint, battleFromSetup, simulate, advanceWithLog, canOrder, step, issueOrder, messengerTicks, strength, general,
   distToRect, attackDir, inContact, onHill, inDeadGround, facingWind, wrap, dsin, dcos, datan2, dhyp, mulberry32, dist, alive };
 export default ENGINE;

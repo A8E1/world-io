@@ -15,8 +15,8 @@ export function renderTop() {
       <div class="title" id="titleText">${tut ? 'TUTORIAL' : S.paused ? 'PAUSED · GIVE ORDERS' : esc(battleText().short)}</div>
       <div style="display:flex;align-items:center;gap:10px" class="muted">
         ${tut ? '' : `<button class="sm" data-act="toggleDispatch">${S.hideDispatch ? 'Show dispatches' : 'Hide dispatches'}</button>`}
-        <div style="display:flex;align-items:center;gap:5px">${esc(battleText().sides.carthage)}<div class="meter"><div id="mP" style="width:100%;background:${Render.colors(E.P).heavyInf}"></div></div></div>
-        <div style="display:flex;align-items:center;gap:5px">${esc(battleText().sides.rome)}<div class="meter"><div id="mR" style="width:100%;background:${Render.colors(E.R).heavyInf}"></div></div></div></div>`;
+        <div style="display:flex;align-items:center;gap:5px">${esc(battleText().sides.carthage)}<div class="meter"><div id="mP" style="width:100%;background:${Render.colors(E.P).dark}"></div></div></div>
+        <div style="display:flex;align-items:center;gap:5px">${esc(battleText().sides.rome)}<div class="meter"><div id="mR" style="width:100%;background:${Render.colors(E.R).dark}"></div></div></div></div>`;
   } else if (sc === 'deploy') {
     const CH = { cool: 'background:#E4ECF6;color:#0F2D57', earth: 'background:#EFE9DC;color:#3B3830', warm: 'background:#F6E3D8;color:#5C2408' };
     h = `<div class="title">DEPLOYMENT · ${esc(battleText().title.replace(/^The /, '').toUpperCase())}</div>

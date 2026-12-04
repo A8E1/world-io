@@ -71,7 +71,7 @@ export function draw() {
     const l = pts[pts.length - 1]; ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(l[0], l[1], 3, 0, 6.3); ctx.fill(); ctx.globalAlpha = 1;
   }
   const h = U.find((u) => u.id === scenario().player);
-  if (h && h.state !== 'dead' && (S.paused || sc === 'deploy' || S.sel.includes('hannibal'))) {
+  if (h && h.state !== 'dead' && (S.paused || sc === 'deploy' || S.sel.includes(h.id))) {
     ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(31,78,140,0.45)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(h.x, h.y, 95, 0, 6.3); ctx.stroke(); ctx.setLineDash([]);
   }

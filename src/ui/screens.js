@@ -49,7 +49,7 @@ function gradeRows(b) {
   const flank = ['Flank & rear attacks', grade(flankSec, 90, 30)];
   const cost = ['Your army kept together', lostShare < 0.3 ? 'A' : lostShare < 0.55 ? 'B' : 'C'];
   switch (b.scenario) {
-    case 'trebia': return [['Made them cross the river to you', U.filter((u) => u.side === E.R && u.type.endsWith('Inf')).some((u) => u.x < 560) ? 'A' : 'C'], ['Mago struck from behind', s.firstRear !== null && ev('ambush') ? 'A' : ev('ambush') ? 'B' : 'C'], ['Elephants kept off your own men', ev('trampled') ? 'C' : 'A'], risk];
+    case 'trebia': return [['Made them cross the river to you', U.filter((u) => u.side === E.R && E.isInf(u)).some((u) => u.x < 560) ? 'A' : 'C'], ['Mago struck from behind', s.firstRear !== null && ev('ambush') ? 'A' : ev('ambush') ? 'B' : 'C'], ['Elephants kept off your own men', ev('trampled') ? 'C' : 'A'], risk];
     case 'trasimene': { const esc2 = (s.escaped || 0) / s.roman0; return [['The trap stayed shut', esc2 < 0.05 ? 'A' : esc2 < 0.2 ? 'B' : 'C'], flank, cost, risk]; }
     case 'zama': return [['Elephants kept off your own men', ev('trampled') ? 'C' : 'A'], ['Veterans held for the decisive moment', U.filter((u) => u.id.startsWith('vet')).every((u) => u.state === 'ok') ? 'A' : 'B'], flank, risk];
     case 'pharsalus': { const lab = U.find((u) => u.id === 'labienus'); return [['Pompey’s cavalry broken', lab && lab.state !== 'ok' ? 'A' : 'C'], ['Fourth line kept hidden until needed', ev('ambush') && s.firstRear !== null ? 'A' : ev('ambush') ? 'B' : 'C'], flank, risk]; }
@@ -86,13 +86,13 @@ function endHTML() {
 }
 function miniMap(key) {
   const f = E.FORMATIONS[key], sx = 0.3, sy = 0.42, ox = -10, oy = -18;
-  const shape = { heavyInf: 'none', lineInf: 'polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)', heavyCav: 'polygon(50% 0,100% 100%,0 100%)', lightCav: 'polygon(50% 0,100% 62%,100% 100%,50% 42%,0 100%,0 62%)' };
+  const shape = { square: 'none', shield: 'polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)', triangle: 'polygon(50% 0,100% 100%,0 100%)', chevron: 'polygon(50% 0,100% 62%,100% 100%,50% 42%,0 100%,0 62%)' };
   let h = '';
   for (const u of E.cannaeSetup()) {
     if (u.type === 'general') continue;
     const pos = u.side === E.P ? f.pos[u.id] : [u.x, u.y]; if (!pos) continue;
-    const col = Render.COL[u.side][u.type];
-    const st = `position:absolute;left:${pos[0] * sx + ox - u.w * sx / 2}px;top:${pos[1] * sy + oy - u.d * sy / 2}px;width:${u.w * sx}px;height:${Math.max(6, u.d * sy)}px;background:${col};${shape[u.type] !== 'none' ? 'clip-path:' + (u.side === E.R && u.type === 'heavyCav' ? 'polygon(0 0,100% 0,50% 100%)' : shape[u.type]) : ''}`;
+    const col = Render.colorOf(u.side, u.type), sh = E.TYPES[u.type].shape;
+    const st = `position:absolute;left:${pos[0] * sx + ox - u.w * sx / 2}px;top:${pos[1] * sy + oy - u.d * sy / 2}px;width:${u.w * sx}px;height:${Math.max(6, u.d * sy)}px;background:${col};${shape[sh] !== 'none' ? 'clip-path:' + (u.side === E.R && sh === 'triangle' ? 'polygon(0 0,100% 0,50% 100%)' : shape[sh]) : ''}`;
     h += `<div style="${st}"></div>`;
   }
   return `<div style="position:relative;width:260px;height:150px;border-radius:10px;overflow:hidden;background:#E4D9B8;border:1px solid #E2DCCF">${h}</div>`;

@@ -194,13 +194,13 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     };
   }
   var TYPES = {
-    heavyInf: { label: "Heavy infantry", speed: 10, turn: 0.9, atk: 1, resist: 0.85 },
-    lineInf: { label: "Line infantry", speed: 10, turn: 1, atk: 0.85, resist: 1 },
-    heavyCav: { label: "Heavy cavalry", speed: 30, turn: 2.4, atk: 1.15, resist: 1 },
-    lightCav: { label: "Light cavalry", speed: 38, turn: 3, atk: 0.7, resist: 0.75 },
-    general: { label: "Commander", speed: 26, turn: 4, atk: 0, resist: 1 },
+    heavyInf: { label: "Heavy infantry", cls: "inf", shape: "square", tone: "dark", speed: 10, turn: 0.9, atk: 1, resist: 0.85, missile: 0.45, tip: "Holds the line · deadly on a flank" },
+    lineInf: { label: "Line infantry", cls: "inf", shape: "shield", tone: "light", speed: 10, turn: 1, atk: 0.85, resist: 1, missile: 0.75, tip: "Brave but brittle · keep your general near" },
+    heavyCav: { label: "Heavy cavalry", cls: "cav", shape: "triangle", tone: "dark", speed: 30, turn: 2.4, atk: 1.15, resist: 1, missile: 1.1, tip: "Breaks cavalry · weak against spear fronts" },
+    lightCav: { label: "Light cavalry", cls: "cav", shape: "chevron", tone: "light", speed: 38, turn: 3, atk: 0.7, resist: 0.75, missile: 1, tip: "Fast skirmishers · harass and pursue" },
+    general: { label: "Commander", cls: "general", shape: "star", tone: "dark", speed: 26, turn: 4, atk: 0, resist: 1, missile: 0, tip: "Morale aura · sends the messengers" },
     // War elephants: a terrifying charge, but skittish. A panicked elephant tramples anyone in its way.
-    elephant: { label: "War elephants", speed: 18, turn: 1.4, atk: 2, resist: 1.9 }
+    elephant: { label: "War elephants", cls: "beast", shape: "dot", tone: "beast", speed: 18, turn: 1.4, atk: 2, resist: 1.9, missile: 0.9, tip: "Terrifying charge · panics and tramples both sides" }
   };
   var VS = {
     heavyInf: { heavyInf: 1, lineInf: 1.1, heavyCav: 0.9, lightCav: 0.8, elephant: 0.7 },
@@ -209,6 +209,21 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     lightCav: { heavyInf: 0.3, lineInf: 0.35, heavyCav: 0.75, lightCav: 1, elephant: 0.9 },
     elephant: { heavyInf: 1.3, lineInf: 1.5, heavyCav: 1.7, lightCav: 1.7, elephant: 1 }
   };
+  var isInf = (u) => TYPES[u.type].cls === "inf";
+  var isCav = (u) => TYPES[u.type].cls === "cav";
+  var TERRAIN = {
+    hill: { label: "High ground", attack: 1.2 },
+    river: { label: "River", speed: 0.4, tire: 3.2 }
+    // the Trebia: breast-high and icy
+  };
+  function areaAt(u, T) {
+    for (const A of (T || CUR).areas) if (u.x >= A.x0 && u.x <= A.x1 && u.y >= A.y0 && u.y <= A.y1) return A.kind;
+    return null;
+  }
+  function groundSpeed(u) {
+    const k = areaAt(u);
+    return k && TERRAIN[k].speed ? TERRAIN[k].speed : 1;
+  }
   var K_CAS = 11e-4;
   var K_MOR = 1;
   var ROUT_AT = 12;
@@ -273,7 +288,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     faces: 0,
     hills: [HILL],
     dead: [DEAD],
-    water: [],
+    areas: [],
     deploy: DEPLOY,
     wind: WIND,
     sight: [190, 210],
@@ -289,10 +304,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   var RIGHT = 0;
   var UP = -HALF_PI;
   var DOWN = HALF_PI;
-  var ground = (o) => Object.assign({}, CANNAE_T, { riverX: 0, routeMinX: -40, routeMaxX: W + 40, hills: [], dead: [], water: [], wind: null, flee: null, ai: { rear: [0, -1] } }, o);
+  var ground = (o) => Object.assign({}, CANNAE_T, { riverX: 0, routeMinX: -40, routeMaxX: W + 40, hills: [], dead: [], areas: [], wind: null, flee: null, ai: { rear: [0, -1] } }, o);
   var TREBIA_T = ground({
     id: "trebia",
-    water: [{ x0: 575, x1: 618, y0: -50, y1: H + 50 }],
+    areas: [{ kind: "river", x0: 575, x1: 618, y0: -50, y1: H + 50 }],
     dead: [{ x0: 330, x1: 520, y0: 342, y1: 412 }],
     deploy: { x0: 40, x1: 530, y0: 14, y1: 410 },
     sight: [300, 320],
@@ -482,10 +497,6 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   }
   function inDeadGround(u, T) {
     for (const D of (T || CUR).dead) if (u.x >= D.x0 && u.x <= D.x1 && u.y >= D.y0 && u.y <= D.y1) return true;
-    return false;
-  }
-  function inWater(u, T) {
-    for (const Z of (T || CUR).water) if (u.x >= Z.x0 && u.x <= Z.x1 && u.y >= Z.y0 && u.y <= Z.y1) return true;
     return false;
   }
   function attackDir(def, att) {
@@ -726,10 +737,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         pow /= foes.length;
         if (attackDir(a, d) !== "front") pow *= 0.35;
         if (a.chargeTime > 0) pow *= 1.9;
-        if (onHill(a) && !onHill(d)) pow *= 1.2;
+        if (onHill(a) && !onHill(d)) pow *= TERRAIN.hill.attack;
         if (facingWind(a)) pow *= 0.9;
         if (d.state === "routing") pow *= 2.5;
-        if (CUR.elephants && a.type === "elephant" && CUR.lanes && d.type.endsWith("Inf")) pow *= 0.45;
+        if (CUR.elephants && a.type === "elephant" && CUR.lanes && isInf(d)) pow *= 0.45;
         if (CUR.veterans && a.side === P) pow *= CUR.veterans.atk;
         dmg.set(d, dmg.get(d) + pow * K_CAS * dt);
         if (dir === "front") {
@@ -741,14 +752,14 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         let m = pow / Math.max(d.men, 300) * K_MOR * TYPES[d.type].resist * dt;
         if (dir === "flank") m *= 1.8;
         else if (dir === "rear") m *= 2.8;
-        if (dir === "front" && a.type.endsWith("Inf") && d.type.endsWith("Inf")) m *= 0.4;
+        if (dir === "front" && isInf(a) && isInf(d)) m *= 0.4;
         if (a.chargeTime > 0) m *= 1.6;
-        if (CUR.elephants && a.type === "elephant") m *= d.type.endsWith("Cav") ? 1.8 : 1.4;
+        if (CUR.elephants && a.type === "elephant") m *= isCav(d) ? 1.8 : 1.4;
         if (CUR.veterans && d.side === P) m *= CUR.veterans.mor;
-        if (CUR.faces && a.side === P && a.type.endsWith("Inf") && d.side === R && d.type === "heavyCav") m *= CUR.faces;
+        if (CUR.faces && a.side === P && isInf(a) && d.side === R && d.type === "heavyCav") m *= CUR.faces;
         mor.set(d, mor.get(d) + m);
         if (d.state === "ok" && !d.attackedFrom.includes(dir)) d.attackedFrom.push(dir);
-        if (b.stats.firstContact === null && a.type.endsWith("Inf") && d.type.endsWith("Inf")) {
+        if (b.stats.firstContact === null && isInf(a) && isInf(d)) {
           b.stats.firstContact = b.t;
           say(b, "The lines meet", "info", "contact");
         }
@@ -902,7 +913,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
               return u.type !== "general" && U.some((f) => f !== u && f.side === u.side && alive(f) && f.type !== "general" && distToRect(ax, ay, f) < 1.5);
             };
             if (Math.abs(wrap(want - u.a)) < 0.9) {
-              if (!isBlocked(u.a)) moved = advance(u, Math.min(dd, T.speed * fatMul * (CUR.water.length && inWater(u) ? 0.4 : 1) * dt));
+              if (!isBlocked(u.a)) moved = advance(u, Math.min(dd, T.speed * fatMul * (CUR.areas.length ? groundSpeed(u) : 1) * dt));
               else if (u.side === P) {
                 const side = wrap(want - u.a) >= 0 ? 1 : -1;
                 for (const off of [side * 1.2, -side * 1.2]) if (!isBlocked(u.a + off)) {
@@ -917,7 +928,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
           if (Math.abs(wrap(ord.a - u.a)) < 0.02) u.order = null;
         } else if (ord && ord.type === "hold") u.order = null;
       }
-      if (u.type === "heavyCav" || u.type === "lightCav") {
+      if (isCav(u)) {
         if (moved > 0) u.moveTime += dt;
         else if (!cs.length) u.moveTime = 0;
         if (cs.length && u.moveTime > 1.5 && u.chargeTime === 0) {
@@ -928,7 +939,10 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         if (!cs.length && u.chargeTime < 0.01) u.chargeTime = 0;
       }
       if (u.state === "ok") u.fatigue = Math.max(0, Math.min(100, u.fatigue + (cs.length ? 0.9 : moved > 0 ? 0.25 : -1.6) * dt));
-      if (u.state === "ok" && CUR.water.length && u.type !== "general" && inWater(u)) u.fatigue = Math.min(100, u.fatigue + 3.2 * dt);
+      if (u.state === "ok" && CUR.areas.length && u.type !== "general") {
+        const k = areaAt(u);
+        if (k && TERRAIN[k].tire) u.fatigue = Math.min(100, u.fatigue + TERRAIN[k].tire * dt);
+      }
       if (CUR.exitX && u.side === R && u.state === "ok" && u.type !== "general" && (u.x > CUR.exitX || u.x < CUR.escapeX)) {
         u.state = "dead";
         b.stats.escaped = (b.stats.escaped || 0) + u.men;
@@ -1016,8 +1030,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       let best = null, bs = 1e9;
       for (const f of foes) {
         let s = dist(u, f);
-        if (u.type === "heavyInf") s += Math.abs(f.x - u.x) * 1.2 + (f.type.endsWith("Cav") ? 150 : 0);
-        else s += f.type.endsWith("Cav") ? 0 : 120;
+        if (u.type === "heavyInf") s += Math.abs(f.x - u.x) * 1.2 + (isCav(f) ? 150 : 0);
+        else s += isCav(f) ? 0 : 120;
         if (s < bs) {
           bs = s;
           best = f;
@@ -1084,15 +1098,15 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         u.order = { type: "move", x: A.escapeW.x, y: A.escapeW.y };
         continue;
       }
-      if (A.holdInf && (b.t < A.patience || b.stats.firstContact !== null) && u.type.endsWith("Inf") && !near.length) {
+      if (A.holdInf && (b.t < A.patience || b.stats.firstContact !== null) && isInf(u) && !near.length) {
         if (u.order && u.order.type === "charge") u.order = null;
         continue;
       }
       let best = null, bs = 1e9;
       for (const f of foes) {
         let s = dist(u, f);
-        if (u.type.endsWith("Inf")) s += Math.abs((f.x - u.x) * ry - (f.y - u.y) * rx) * 1.2 + (f.type.endsWith("Cav") ? 150 : 0);
-        else s += f.type.endsWith("Cav") ? 0 : 120;
+        if (isInf(u)) s += Math.abs((f.x - u.x) * ry - (f.y - u.y) * rx) * 1.2 + (isCav(f) ? 150 : 0);
+        else s += isCav(f) ? 0 : 120;
         if (s < bs) {
           bs = s;
           best = f;
@@ -1102,7 +1116,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         if (u.order && u.order.type === "charge") u.order = null;
         continue;
       }
-      if (u.type.endsWith("Inf") && b.t < 4) continue;
+      if (isInf(u) && b.t < 4) continue;
       u.order = { type: "charge", target: best.id };
     }
   }
@@ -1118,11 +1132,14 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     R,
     WIND,
     TYPES,
+    TERRAIN,
     FORMATIONS,
     RALLY_COOLDOWN,
     SCENARIOS,
     cannaeSetup,
-    inWater,
+    areaAt,
+    isInf,
+    isCav,
     applyFormation,
     newBattle,
     fingerprint,
@@ -1155,22 +1172,24 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   // src/render.js
   var Render = /* @__PURE__ */ (function() {
     const COL = {
-      carthage: { heavyInf: "#1F4E8C", lineInf: "#4F7BB5", heavyCav: "#1F4E8C", lightCav: "#4F7BB5", elephant: "#3A5F8F", general: "#1F4E8C", edge: "#0F2D57" },
-      rome: { heavyInf: "#C2551F", lineInf: "#D98A63", heavyCav: "#C2551F", lightCav: "#D98A63", elephant: "#B5653A", general: "#C2551F", edge: "#7A2E0C" },
-      senate: { heavyInf: "#5B3F7A", lineInf: "#8A6FA8", heavyCav: "#5B3F7A", lightCav: "#8A6FA8", elephant: "#6E5490", general: "#5B3F7A", edge: "#34204D" }
+      carthage: { dark: "#1F4E8C", light: "#4F7BB5", beast: "#3A5F8F", edge: "#0F2D57" },
+      rome: { dark: "#C2551F", light: "#D98A63", beast: "#B5653A", edge: "#7A2E0C" },
+      senate: { dark: "#5B3F7A", light: "#8A6FA8", beast: "#6E5490", edge: "#34204D" }
     };
     let PAL = { carthage: "carthage", rome: "rome" };
     function setPalette(map) {
       PAL = { carthage: "carthage", rome: "rome", ...map || {} };
     }
     const colors = (side) => COL[PAL[side] || side] || COL.carthage;
+    const shapeOf = (type) => engine_default.TYPES[type].shape;
+    const colorOf = (side, type) => colors(side)[engine_default.TYPES[type].tone];
     const LAYOUT = {
-      // spacing across, spacing in depth, dot size
-      heavyInf: { sx: 6, sf: 6, size: 4 },
-      lineInf: { sx: 7.5, sf: 7, size: 5.2 },
-      heavyCav: { sx: 9, sf: 8.5, size: 7 },
-      lightCav: { sx: 11, sf: 10, size: 7 },
-      elephant: { sx: 9, sf: 9, size: 7.5 }
+      // by shape: spacing across, spacing in depth, dot size
+      square: { sx: 6, sf: 6, size: 4 },
+      shield: { sx: 7.5, sf: 7, size: 5.2 },
+      triangle: { sx: 9, sf: 8.5, size: 7 },
+      chevron: { sx: 11, sf: 10, size: 7 },
+      dot: { sx: 9, sf: 9, size: 7.5 }
     };
     function buildTerrain(id) {
       if (!id || id === "cannae") return buildCannae();
@@ -1252,7 +1271,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         }
       }
       if (id === "trebia") {
-        const Z = T.water[0], mid = (Z.x0 + Z.x1) / 2;
+        const Z = T.areas.find((A) => A.kind === "river"), mid = (Z.x0 + Z.x1) / 2;
         const river = () => {
           g.beginPath();
           g.moveTo(mid - 4, -10);
@@ -1579,7 +1598,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       dust = [];
     }
     function slotsFor(u) {
-      const L = LAYOUT[u.type];
+      const L = LAYOUT[shapeOf(u.type)];
       const cols = Math.max(1, Math.floor(u.w / L.sx)), rows = Math.max(1, Math.floor(u.d / L.sf));
       const out = [];
       let seed = 0;
@@ -1587,8 +1606,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       const rnd = engine_default.mulberry32(seed);
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
         let s = (c - (cols - 1) / 2) * L.sx, f = u.d / 2 - L.sf / 2 - r * L.sf;
-        if (u.type === "lineInf" && r % 2) s += L.sx / 2 * (c < cols - 1 ? 1 : -1);
-        if (u.type === "lightCav") {
+        if (L === LAYOUT.shield && r % 2) s += L.sx / 2 * (c < cols - 1 ? 1 : -1);
+        if (L === LAYOUT.chevron) {
           s += (rnd() - 0.5) * 5;
           f += (rnd() - 0.5) * 4;
         }
@@ -1601,7 +1620,6 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       const s = routing ? sl.s * 1.6 + sl.sc : sl.s, f = routing ? sl.f * 1.6 + sl.fc : sl.f;
       return { x: u.x + c * f - sn * s, y: u.y + sn * f + c * s };
     }
-    const CAV = { heavyCav: 1, lightCav: 1 };
     function update(units, simDt, instant, fx) {
       const rallies = fx && fx.rallies || [];
       for (const u of units) {
@@ -1654,7 +1672,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
           const jig = u.moving ? 4 : 0.6;
           wx += Math.cos(sl.wob * 0.7) * jig;
           wy += Math.sin(sl.wob) * jig;
-          const R2 = LAYOUT[u.type].sx * 0.75;
+          const R2 = LAYOUT[shapeOf(u.type)].sx * 0.75;
           for (let k = Math.max(0, i - 12); k < Math.min(bd.dots.length, i + 13); k++) {
             if (k === i) continue;
             const o = bd.dots[k], ex = d.x - o.x, ey = d.y - o.y, e2 = ex * ex + ey * ey;
@@ -1664,7 +1682,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
               wy += ey / e * f;
             }
           }
-          const acc2 = (CAV[u.type] ? 260 : 150) * snap;
+          const cav = engine_default.isCav(u), acc2 = (cav ? 260 : 150) * snap;
           let ax = wx - d.vx, ay = wy - d.vy;
           const al = Math.sqrt(ax * ax + ay * ay), lim = acc2 * simDt;
           if (al > lim) {
@@ -1681,7 +1699,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
           da = Math.atan2(Math.sin(da), Math.cos(da));
           d.a += da * Math.min(1, simDt * (sp > 4 ? 8 : 3));
           d.ph += simDt * sp * 0.6;
-          if (i < want && sp > (CAV[u.type] ? 14 : 8) && dust.length < 320 && Math.random() < simDt * (CAV[u.type] ? 7 : 1.6)) {
+          if (i < want && sp > (cav ? 14 : 8) && dust.length < 320 && Math.random() < simDt * (cav ? 7 : 1.6)) {
             dust.push({ x: d.x - d.vx * 0.05, y: d.y + 1.5, r: 1.2 + Math.random() * 1.6, life: 1, vx: -d.vx * 0.08 + (Math.random() - 0.5) * 3, vy: -2 - Math.random() * 2 });
           }
           if (i < want) err += Math.max(0, dd - 2);
@@ -1722,22 +1740,22 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     function moraleAlpha(u) {
       return u.state === "routing" ? 0.45 : 0.45 + 0.55 * Math.max(0, Math.min(100, u.morale)) / 100;
     }
-    function shapePath(ctx2, type, w, d) {
+    function shapePath(ctx2, shape, w, d) {
       ctx2.beginPath();
-      if (type === "heavyInf") ctx2.rect(-w / 2, -d / 2, w, d);
-      else if (type === "lineInf") {
+      if (shape === "square") ctx2.rect(-w / 2, -d / 2, w, d);
+      else if (shape === "shield") {
         ctx2.moveTo(-w / 2, -d / 2);
         ctx2.lineTo(w / 2, -d / 2);
         ctx2.lineTo(w / 2, -d / 2 + 0.55 * d);
         ctx2.lineTo(0, d / 2);
         ctx2.lineTo(-w / 2, -d / 2 + 0.55 * d);
         ctx2.closePath();
-      } else if (type === "heavyCav") {
+      } else if (shape === "triangle") {
         ctx2.moveTo(0, -d / 2);
         ctx2.lineTo(w / 2, d / 2);
         ctx2.lineTo(-w / 2, d / 2);
         ctx2.closePath();
-      } else if (type === "lightCav") {
+      } else if (shape === "chevron") {
         const y = (p) => -d / 2 + p * d;
         ctx2.moveTo(0, y(0));
         ctx2.lineTo(w / 2, y(0.62));
@@ -1746,21 +1764,21 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         ctx2.lineTo(-w / 2, y(1));
         ctx2.lineTo(-w / 2, y(0.62));
         ctx2.closePath();
-      } else if (type === "elephant") ctx2.ellipse(0, 0, w / 2, d / 2, 0, 0, 6.3);
+      } else if (shape === "dot") ctx2.ellipse(0, 0, w / 2, d / 2, 0, 0, 6.3);
     }
     function drawSoldiers(ctx2, u, opts) {
       const bd = bodies.get(u.id);
       if (!bd) return;
       const c = colors(u.side), base = moraleAlpha(u) * (bd.fade ?? 1) * (opts.ghost ? 0.35 : 1);
       if (base <= 0.01) return;
-      const L = LAYOUT[u.type];
+      const shape = shapeOf(u.type), L = LAYOUT[shape], col = colorOf(u.side, u.type);
       const dotA = (1 - bd.shapeA) * base;
       if (dotA > 0.02) {
         for (let i = 0; i < bd.n; i++) {
           const d = bd.dots[i], sp = Math.sqrt(d.vx * d.vx + d.vy * d.vy);
           if (sp > 10) {
             ctx2.globalAlpha = Math.min(0.22, sp / 300) * dotA;
-            ctx2.strokeStyle = c[u.type];
+            ctx2.strokeStyle = col;
             ctx2.lineWidth = L.size * 0.5;
             ctx2.lineCap = "round";
             ctx2.beginPath();
@@ -1769,13 +1787,13 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
             ctx2.stroke();
           }
           ctx2.globalAlpha = dotA;
-          ctx2.fillStyle = d.flash > 0.25 ? "#D9A441" : c[u.type];
+          ctx2.fillStyle = d.flash > 0.25 ? "#D9A441" : col;
           const bob = sp > 6 ? 1 + 0.12 * Math.sin(d.ph) : 1;
           ctx2.save();
           ctx2.translate(d.x, d.y);
           ctx2.rotate(d.a + Math.PI / 2);
           ctx2.scale(bob, bob);
-          shapePath(ctx2, u.type, L.size, L.size * (u.type === "heavyInf" || u.type === "elephant" ? 1 : 1.05));
+          shapePath(ctx2, shape, L.size, L.size * (shape === "square" || shape === "dot" ? 1 : 1.05));
           ctx2.fill();
           ctx2.restore();
         }
@@ -1786,31 +1804,31 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         ctx2.translate(u.x, u.y);
         ctx2.rotate(u.a + Math.PI / 2);
         ctx2.globalAlpha = bd.shapeA * base;
-        ctx2.fillStyle = c[u.type];
-        const w = u.w * (u.type === "heavyInf" || u.type === "lineInf" ? sh : 1), d = u.d;
-        if (u.type === "elephant") {
+        ctx2.fillStyle = col;
+        const foot = shape === "square" || shape === "shield", w = u.w * (foot ? sh : 1), d = u.d;
+        if (shape === "dot") {
           for (let i = 0; i < bd.n; i++) {
             const p = bd.dots[i];
             ctx2.restore();
             ctx2.save();
             ctx2.globalAlpha = bd.shapeA * base;
-            ctx2.fillStyle = c[u.type];
+            ctx2.fillStyle = col;
             ctx2.translate(p.x, p.y);
             ctx2.rotate(u.a + Math.PI / 2);
-            shapePath(ctx2, "elephant", L.size, L.size);
+            shapePath(ctx2, "dot", L.size, L.size);
             ctx2.fill();
           }
         } else {
-          shapePath(ctx2, u.type, w, d);
+          shapePath(ctx2, shape, w, d);
           ctx2.fill();
-          if (u.type === "heavyInf" || u.type === "lineInf") {
+          if (foot) {
             ctx2.fillStyle = c.edge;
             ctx2.fillRect(-w / 2, -d / 2, w, 3);
           }
           if (bd.glow > 0.05) {
             ctx2.globalAlpha = bd.shapeA * base * bd.glow * 0.8;
             ctx2.fillStyle = "#D9A441";
-            shapePath(ctx2, u.type, w, d);
+            shapePath(ctx2, shape, w, d);
             ctx2.fill();
           }
         }
@@ -1848,7 +1866,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       ctx2.globalAlpha = 1;
     }
     function drawGeneral(ctx2, u, opts) {
-      const col = colors(u.side).general;
+      const col = colorOf(u.side, "general");
       ctx2.save();
       ctx2.translate(u.x, u.y);
       ctx2.globalAlpha = opts.ghost ? 0.3 : 1;
@@ -1892,20 +1910,20 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       ctx2.strokeStyle = color;
       ctx2.lineWidth = 1.5;
       ctx2.globalAlpha = 0.9;
-      shapePath(ctx2, u.type === "general" ? "heavyInf" : u.type, u.type === "general" ? 18 : u.w, u.type === "general" ? 18 : u.d);
+      shapePath(ctx2, u.type === "general" ? "square" : shapeOf(u.type), u.type === "general" ? 18 : u.w, u.type === "general" ? 18 : u.d);
       ctx2.stroke();
       ctx2.setLineDash([]);
       ctx2.restore();
       ctx2.globalAlpha = 1;
     }
     function iconSVG(type, side, w = 30, h = 20) {
-      const col = colors(side || "carthage")[type] || "#1F4E8C";
-      const pts = { heavyInf: "0,0 30,0 30,20 0,20", lineInf: "0,0 30,0 30,11 15,20 0,11", heavyCav: "15,0 30,20 0,20", lightCav: "15,0 30,12.4 30,20 15,8.4 0,20 0,12.4" }[type];
-      if (type === "elephant") return `<svg width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true"><ellipse cx="8" cy="10" rx="7" ry="7" fill="${col}"/><ellipse cx="22" cy="10" rx="7" ry="7" fill="${col}"/></svg>`;
+      const col = colorOf(side || "carthage", type), shape = shapeOf(type);
+      const pts = { square: "0,0 30,0 30,20 0,20", shield: "0,0 30,0 30,11 15,20 0,11", triangle: "15,0 30,20 0,20", chevron: "15,0 30,12.4 30,20 15,8.4 0,20 0,12.4" }[shape];
+      if (shape === "dot") return `<svg width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true"><ellipse cx="8" cy="10" rx="7" ry="7" fill="${col}"/><ellipse cx="22" cy="10" rx="7" ry="7" fill="${col}"/></svg>`;
       if (!pts) return `<svg width="${h}" height="${h}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#FBF9F4" stroke="${col}" stroke-width="2"/><path d="M10 4.5 L11.4 8.2 L15.3 8.3 L12.2 10.7 L13.3 14.5 L10 12.3 L6.7 14.5 L7.8 10.7 L4.7 8.3 L8.6 8.2 Z" fill="${col}"/></svg>`;
       return `<svg width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true"><polygon points="${pts}" fill="${col}"/></svg>`;
     }
-    return { buildTerrain, reset, update, drawSoldiers, drawDust, drawRallyWave, drawGeneral, drawGhostOutline, shapePath, iconSVG, COL, colors, setPalette, bodies };
+    return { buildTerrain, reset, update, drawSoldiers, drawDust, drawRallyWave, drawGeneral, drawGhostOutline, shapePath, iconSVG, colors, colorOf, setPalette, bodies };
   })();
   var render_default = Render;
 
@@ -2422,7 +2440,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     const cost = ["Your army kept together", lostShare < 0.3 ? "A" : lostShare < 0.55 ? "B" : "C"];
     switch (b.scenario) {
       case "trebia":
-        return [["Made them cross the river to you", U.filter((u) => u.side === engine_default.R && u.type.endsWith("Inf")).some((u) => u.x < 560) ? "A" : "C"], ["Mago struck from behind", s.firstRear !== null && ev("ambush") ? "A" : ev("ambush") ? "B" : "C"], ["Elephants kept off your own men", ev("trampled") ? "C" : "A"], risk];
+        return [["Made them cross the river to you", U.filter((u) => u.side === engine_default.R && engine_default.isInf(u)).some((u) => u.x < 560) ? "A" : "C"], ["Mago struck from behind", s.firstRear !== null && ev("ambush") ? "A" : ev("ambush") ? "B" : "C"], ["Elephants kept off your own men", ev("trampled") ? "C" : "A"], risk];
       case "trasimene": {
         const esc2 = (s.escaped || 0) / s.roman0;
         return [["The trap stayed shut", esc2 < 0.05 ? "A" : esc2 < 0.2 ? "B" : "C"], flank, cost, risk];
@@ -2466,14 +2484,14 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   }
   function miniMap(key) {
     const f = engine_default.FORMATIONS[key], sx = 0.3, sy = 0.42, ox = -10, oy = -18;
-    const shape = { heavyInf: "none", lineInf: "polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)", heavyCav: "polygon(50% 0,100% 100%,0 100%)", lightCav: "polygon(50% 0,100% 62%,100% 100%,50% 42%,0 100%,0 62%)" };
+    const shape = { square: "none", shield: "polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)", triangle: "polygon(50% 0,100% 100%,0 100%)", chevron: "polygon(50% 0,100% 62%,100% 100%,50% 42%,0 100%,0 62%)" };
     let h = "";
     for (const u of engine_default.cannaeSetup()) {
       if (u.type === "general") continue;
       const pos = u.side === engine_default.P ? f.pos[u.id] : [u.x, u.y];
       if (!pos) continue;
-      const col = render_default.COL[u.side][u.type];
-      const st = `position:absolute;left:${pos[0] * sx + ox - u.w * sx / 2}px;top:${pos[1] * sy + oy - u.d * sy / 2}px;width:${u.w * sx}px;height:${Math.max(6, u.d * sy)}px;background:${col};${shape[u.type] !== "none" ? "clip-path:" + (u.side === engine_default.R && u.type === "heavyCav" ? "polygon(0 0,100% 0,50% 100%)" : shape[u.type]) : ""}`;
+      const col = render_default.colorOf(u.side, u.type), sh = engine_default.TYPES[u.type].shape;
+      const st = `position:absolute;left:${pos[0] * sx + ox - u.w * sx / 2}px;top:${pos[1] * sy + oy - u.d * sy / 2}px;width:${u.w * sx}px;height:${Math.max(6, u.d * sy)}px;background:${col};${shape[sh] !== "none" ? "clip-path:" + (u.side === engine_default.R && sh === "triangle" ? "polygon(0 0,100% 0,50% 100%)" : shape[sh]) : ""}`;
       h += `<div style="${st}"></div>`;
     }
     return `<div style="position:relative;width:260px;height:150px;border-radius:10px;overflow:hidden;background:#E4D9B8;border:1px solid #E2DCCF">${h}</div>`;
@@ -2504,8 +2522,8 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       <div class="title" id="titleText">${tut ? "TUTORIAL" : S.paused ? "PAUSED · GIVE ORDERS" : esc(battleText().short)}</div>
       <div style="display:flex;align-items:center;gap:10px" class="muted">
         ${tut ? "" : `<button class="sm" data-act="toggleDispatch">${S.hideDispatch ? "Show dispatches" : "Hide dispatches"}</button>`}
-        <div style="display:flex;align-items:center;gap:5px">${esc(battleText().sides.carthage)}<div class="meter"><div id="mP" style="width:100%;background:${render_default.colors(engine_default.P).heavyInf}"></div></div></div>
-        <div style="display:flex;align-items:center;gap:5px">${esc(battleText().sides.rome)}<div class="meter"><div id="mR" style="width:100%;background:${render_default.colors(engine_default.R).heavyInf}"></div></div></div></div>`;
+        <div style="display:flex;align-items:center;gap:5px">${esc(battleText().sides.carthage)}<div class="meter"><div id="mP" style="width:100%;background:${render_default.colors(engine_default.P).dark}"></div></div></div>
+        <div style="display:flex;align-items:center;gap:5px">${esc(battleText().sides.rome)}<div class="meter"><div id="mR" style="width:100%;background:${render_default.colors(engine_default.R).dark}"></div></div></div></div>`;
     } else if (sc === "deploy") {
       const CH = { cool: "background:#E4ECF6;color:#0F2D57", earth: "background:#EFE9DC;color:#3B3830", warm: "background:#F6E3D8;color:#5C2408" };
       h = `<div class="title">DEPLOYMENT · ${esc(battleText().title.replace(/^The /, "").toUpperCase())}</div>
@@ -2796,7 +2814,6 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
   // src/ui/panel.js
   var moraleWord = (u) => u.state === "routing" ? "Routing" : u.morale > 70 ? "Steady" : u.morale > 40 ? "Shaken" : "Wavering";
   var fatigueWord = (u) => u.fatigue < 30 ? "Fresh" : u.fatigue < 65 ? "Tired" : "Exhausted";
-  var TIP = { heavyInf: "Holds the line · deadly on a flank", lineInf: "Brave but brittle · keep your general near", heavyCav: "Breaks cavalry · weak against spear fronts", lightCav: "Fast skirmishers · harass and pursue", elephant: "Terrifying charge · panics and tramples both sides", general: "Morale aura · sends the messengers" };
   var strengthText = (u, n) => u.type === "elephant" ? `${Math.max(1, Math.round(u.beasts * n / u.maxMen))} elephants` : fmt(n) + " men";
   function story(u, b) {
     if (u.state === "routing") return "They're running. Rally them!";
@@ -2806,7 +2823,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     if (dirs.includes("flank")) return "Attacked in the flank!";
     const h = engine_default.general(b, engine_default.P);
     if (dirs.length && u.morale < 45) return h && h.state !== "dead" && engine_default.dist(h, u) < 95 ? `${h.name} is among them. Bloodied, but holding.` : "Giving ground step by step.";
-    if (u.fatigue > 30 && ground2().water.length && engine_default.inWater(u, ground2())) return "Wading the icy river.";
+    if (u.fatigue > 30 && engine_default.areaAt(u, ground2()) === "river") return "Wading the icy river.";
     if (dirs.length) return "Locked in the fight, front to front.";
     if (u.fatigue > 65) return "Exhausted. They need a rest.";
     if (u.moving) return "On the march.";
@@ -2825,7 +2842,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
         return `<div style="display:flex;gap:10px;align-items:center">${render_default.iconSVG(u2.type, u2.side)}<div><h3>${esc(u2.name)}</h3><div class="muted">${engine_default.TYPES[u2.type].label} · ${u2.type === "general" ? "Commander" : strengthText(u2, u2.men)}</div></div></div>
         ${u2.type !== "general" && engine_default.inDeadGround(u2, ground2()) ? `<div style="display:grid;grid-template-columns:1fr 1fr;border:1px solid #D6CFC0;border-radius:8px;overflow:hidden;margin-top:10px"><button data-act="line" style="border:none;border-radius:0;${!u2.hidden ? "background:#1F4E8C;color:#fff;font-weight:600" : ""}">In the line</button><button data-act="ambush" style="border:none;border-radius:0;${u2.hidden ? "background:#1F4E8C;color:#fff;font-weight:600" : ""}">Ambush</button></div>` : ""}
         <div class="sec" style="font-size:11.5px;line-height:1.5">${fx.map(([s, t]) => `<div><b style="color:${s === "−" ? "#9A4A12" : "#1F4E8C"}">${s}</b> ${esc(t)}</div>`).join("")}</div>
-        <div class="muted sec">${TIP[u2.type]}</div>
+        <div class="muted sec">${engine_default.TYPES[u2.type].tip}</div>
         <div class="sec" style="display:flex;gap:6px"><button class="sm" data-act="deselect">Done</button></div>
         <button class="dark begin" data-act="begin">Begin battle</button>`;
       }
@@ -3081,7 +3098,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       ctx.globalAlpha = 1;
     }
     const h = U.find((u) => u.id === scenario().player);
-    if (h && h.state !== "dead" && (S.paused || sc === "deploy" || S.sel.includes("hannibal"))) {
+    if (h && h.state !== "dead" && (S.paused || sc === "deploy" || S.sel.includes(h.id))) {
       ctx.setLineDash([4, 4]);
       ctx.strokeStyle = "rgba(31,78,140,0.45)";
       ctx.lineWidth = 1;

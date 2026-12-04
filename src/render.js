@@ -2,22 +2,25 @@
 import E from './engine.js';
 
 export const Render = (function () {
+  // Each side's colours by tone (E.TYPES[type].tone): dark for heavy troops, light for light ones.
   const COL = {
-    carthage: { heavyInf: '#1F4E8C', lineInf: '#4F7BB5', heavyCav: '#1F4E8C', lightCav: '#4F7BB5', elephant: '#3A5F8F', general: '#1F4E8C', edge: '#0F2D57' },
-    rome: { heavyInf: '#C2551F', lineInf: '#D98A63', heavyCav: '#C2551F', lightCav: '#D98A63', elephant: '#B5653A', general: '#C2551F', edge: '#7A2E0C' },
-    senate: { heavyInf: '#5B3F7A', lineInf: '#8A6FA8', heavyCav: '#5B3F7A', lightCav: '#8A6FA8', elephant: '#6E5490', general: '#5B3F7A', edge: '#34204D' },
+    carthage: { dark: '#1F4E8C', light: '#4F7BB5', beast: '#3A5F8F', edge: '#0F2D57' },
+    rome: { dark: '#C2551F', light: '#D98A63', beast: '#B5653A', edge: '#7A2E0C' },
+    senate: { dark: '#5B3F7A', light: '#8A6FA8', beast: '#6E5490', edge: '#34204D' },
   };
   // Which palette each side is drawn in. The player is always the 'carthage' side in the engine;
   // at Pharsalus that side is Caesar's Romans (rust) and the enemy is Pompey's (purple).
   let PAL = { carthage: 'carthage', rome: 'rome' };
   function setPalette(map) { PAL = { carthage: 'carthage', rome: 'rome', ...(map || {}) }; }
   const colors = (side) => COL[PAL[side] || side] || COL.carthage;
-  const LAYOUT = { // spacing across, spacing in depth, dot size
-    heavyInf: { sx: 6, sf: 6, size: 4 },
-    lineInf: { sx: 7.5, sf: 7, size: 5.2 },
-    heavyCav: { sx: 9, sf: 8.5, size: 7 },
-    lightCav: { sx: 11, sf: 10, size: 7 },
-    elephant: { sx: 9, sf: 9, size: 7.5 },
+  const shapeOf = (type) => E.TYPES[type].shape;
+  const colorOf = (side, type) => colors(side)[E.TYPES[type].tone];
+  const LAYOUT = { // by shape: spacing across, spacing in depth, dot size
+    square: { sx: 6, sf: 6, size: 4 },
+    shield: { sx: 7.5, sf: 7, size: 5.2 },
+    triangle: { sx: 9, sf: 8.5, size: 7 },
+    chevron: { sx: 11, sf: 10, size: 7 },
+    dot: { sx: 9, sf: 9, size: 7.5 },
   };
 
   // ---------- terrain ----------
@@ -57,7 +60,7 @@ export const Render = (function () {
     }
     if (id === 'trebia') {
       // the Trebia, running north to south between the armies, with sandy banks
-      const Z = T.water[0], mid = (Z.x0 + Z.x1) / 2;
+      const Z = T.areas.find((A) => A.kind === 'river'), mid = (Z.x0 + Z.x1) / 2;
       const river = () => { g.beginPath(); g.moveTo(mid - 4, -10); g.bezierCurveTo(mid + 14, 90, mid - 16, 200, mid + 6, 290); g.bezierCurveTo(mid + 18, 360, mid - 6, 400, mid, 430); };
       g.lineCap = 'round';
       g.strokeStyle = '#D4CDB6'; g.lineWidth = Z.x1 - Z.x0 + 16; river(); g.stroke();
@@ -181,15 +184,15 @@ export const Render = (function () {
   let dust = []; // { x, y, r, life, vx, vy }
   function reset() { bodies.clear(); dust = []; }
   function slotsFor(u) {
-    const L = LAYOUT[u.type];
+    const L = LAYOUT[shapeOf(u.type)];
     const cols = Math.max(1, Math.floor(u.w / L.sx)), rows = Math.max(1, Math.floor(u.d / L.sf));
     const out = [];
     let seed = 0; for (const ch of u.id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
     const rnd = E.mulberry32(seed);
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       let s = (c - (cols - 1) / 2) * L.sx, f = u.d / 2 - L.sf / 2 - r * L.sf;
-      if (u.type === 'lineInf' && r % 2) s += L.sx / 2 * (c < cols - 1 ? 1 : -1);
-      if (u.type === 'lightCav') { s += (rnd() - 0.5) * 5; f += (rnd() - 0.5) * 4; }
+      if (L === LAYOUT.shield && r % 2) s += L.sx / 2 * (c < cols - 1 ? 1 : -1);
+      if (L === LAYOUT.chevron) { s += (rnd() - 0.5) * 5; f += (rnd() - 0.5) * 4; }
       out.push({ s, f, row: r, rows, sc: (rnd() - 0.5) * 44, fc: (rnd() - 0.5) * 30, pace: 0.85 + rnd() * 0.4, wob: rnd() * 6.3 });
     }
     return out;
@@ -199,7 +202,6 @@ export const Render = (function () {
     const s = routing ? sl.s * 1.6 + sl.sc : sl.s, f = routing ? sl.f * 1.6 + sl.fc : sl.f;
     return { x: u.x + c * f - sn * s, y: u.y + sn * f + c * s };
   }
-  const CAV = { heavyCav: 1, lightCav: 1 };
   // simDt: seconds of battle time that passed this frame (0 while paused).
   // fx.rallies: [{ x, y, age, target }] rally waves in progress (age in seconds).
   function update(units, simDt, instant, fx) {
@@ -236,12 +238,12 @@ export const Render = (function () {
         const jig = u.moving ? 4 : 0.6;
         wx += Math.cos(sl.wob * 0.7) * jig; wy += Math.sin(sl.wob) * jig;
         // keep a little room from the men beside you (only near neighbours in the same unit)
-        const R = LAYOUT[u.type].sx * 0.75;
+        const R = LAYOUT[shapeOf(u.type)].sx * 0.75;
         for (let k = Math.max(0, i - 12); k < Math.min(bd.dots.length, i + 13); k++) {
           if (k === i) continue; const o = bd.dots[k], ex = d.x - o.x, ey = d.y - o.y, e2 = ex * ex + ey * ey;
           if (e2 < R * R && e2 > 0.0001) { const e = Math.sqrt(e2), f = (R - e) * 6; wx += ex / e * f; wy += ey / e * f; }
         }
-        const acc = (CAV[u.type] ? 260 : 150) * snap;
+        const cav = E.isCav(u), acc = (cav ? 260 : 150) * snap;
         let ax = wx - d.vx, ay = wy - d.vy; const al = Math.sqrt(ax * ax + ay * ay), lim = acc * simDt;
         if (al > lim) { ax *= lim / al; ay *= lim / al; }
         d.vx += ax; d.vy += ay; d.x += d.vx * simDt; d.y += d.vy * simDt;
@@ -249,7 +251,7 @@ export const Render = (function () {
         const ta = sp > 4 ? Math.atan2(d.vy, d.vx) : u.a;
         let da = ta - d.a; da = Math.atan2(Math.sin(da), Math.cos(da)); d.a += da * Math.min(1, simDt * (sp > 4 ? 8 : 3));
         d.ph += simDt * sp * 0.6;
-        if (i < want && sp > (CAV[u.type] ? 14 : 8) && dust.length < 320 && Math.random() < simDt * (CAV[u.type] ? 7 : 1.6)) {
+        if (i < want && sp > (cav ? 14 : 8) && dust.length < 320 && Math.random() < simDt * (cav ? 7 : 1.6)) {
           dust.push({ x: d.x - d.vx * 0.05, y: d.y + 1.5, r: 1.2 + Math.random() * 1.6, life: 1, vx: -d.vx * 0.08 + (Math.random() - 0.5) * 3, vy: -2 - Math.random() * 2 });
         }
         if (i < want) err += Math.max(0, dd - 2);
@@ -275,44 +277,44 @@ export const Render = (function () {
 
   function moraleAlpha(u) { return u.state === 'routing' ? 0.45 : 0.45 + 0.55 * Math.max(0, Math.min(100, u.morale)) / 100; }
   // local frame: x = across the front, y = -forward (front edge at y = -d/2)
-  function shapePath(ctx, type, w, d) {
+  function shapePath(ctx, shape, w, d) {
     ctx.beginPath();
-    if (type === 'heavyInf') ctx.rect(-w / 2, -d / 2, w, d);
-    else if (type === 'lineInf') { ctx.moveTo(-w / 2, -d / 2); ctx.lineTo(w / 2, -d / 2); ctx.lineTo(w / 2, -d / 2 + 0.55 * d); ctx.lineTo(0, d / 2); ctx.lineTo(-w / 2, -d / 2 + 0.55 * d); ctx.closePath(); }
-    else if (type === 'heavyCav') { ctx.moveTo(0, -d / 2); ctx.lineTo(w / 2, d / 2); ctx.lineTo(-w / 2, d / 2); ctx.closePath(); }
-    else if (type === 'lightCav') { const y = (p) => -d / 2 + p * d; ctx.moveTo(0, y(0)); ctx.lineTo(w / 2, y(0.62)); ctx.lineTo(w / 2, y(1)); ctx.lineTo(0, y(0.42)); ctx.lineTo(-w / 2, y(1)); ctx.lineTo(-w / 2, y(0.62)); ctx.closePath(); }
-    else if (type === 'elephant') ctx.ellipse(0, 0, w / 2, d / 2, 0, 0, 6.3);
+    if (shape === 'square') ctx.rect(-w / 2, -d / 2, w, d);
+    else if (shape === 'shield') { ctx.moveTo(-w / 2, -d / 2); ctx.lineTo(w / 2, -d / 2); ctx.lineTo(w / 2, -d / 2 + 0.55 * d); ctx.lineTo(0, d / 2); ctx.lineTo(-w / 2, -d / 2 + 0.55 * d); ctx.closePath(); }
+    else if (shape === 'triangle') { ctx.moveTo(0, -d / 2); ctx.lineTo(w / 2, d / 2); ctx.lineTo(-w / 2, d / 2); ctx.closePath(); }
+    else if (shape === 'chevron') { const y = (p) => -d / 2 + p * d; ctx.moveTo(0, y(0)); ctx.lineTo(w / 2, y(0.62)); ctx.lineTo(w / 2, y(1)); ctx.lineTo(0, y(0.42)); ctx.lineTo(-w / 2, y(1)); ctx.lineTo(-w / 2, y(0.62)); ctx.closePath(); }
+    else if (shape === 'dot') ctx.ellipse(0, 0, w / 2, d / 2, 0, 0, 6.3);
   }
   function drawSoldiers(ctx, u, opts) {
     const bd = bodies.get(u.id); if (!bd) return;
     const c = colors(u.side), base = moraleAlpha(u) * (bd.fade ?? 1) * (opts.ghost ? 0.35 : 1);
     if (base <= 0.01) return;
-    const L = LAYOUT[u.type];
+    const shape = shapeOf(u.type), L = LAYOUT[shape], col = colorOf(u.side, u.type);
     const dotA = (1 - bd.shapeA) * base;
     if (dotA > 0.02) {
       for (let i = 0; i < bd.n; i++) {
         const d = bd.dots[i], sp = Math.sqrt(d.vx * d.vx + d.vy * d.vy);
         if (sp > 10) { // a soft trail behind men on the move
-          ctx.globalAlpha = Math.min(0.22, sp / 300) * dotA; ctx.strokeStyle = c[u.type]; ctx.lineWidth = L.size * 0.5; ctx.lineCap = 'round';
+          ctx.globalAlpha = Math.min(0.22, sp / 300) * dotA; ctx.strokeStyle = col; ctx.lineWidth = L.size * 0.5; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.vx * 0.1, d.y - d.vy * 0.1); ctx.stroke();
         }
-        ctx.globalAlpha = dotA; ctx.fillStyle = d.flash > 0.25 ? '#D9A441' : c[u.type];
+        ctx.globalAlpha = dotA; ctx.fillStyle = d.flash > 0.25 ? '#D9A441' : col;
         const bob = sp > 6 ? 1 + 0.12 * Math.sin(d.ph) : 1;
         ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.a + Math.PI / 2); ctx.scale(bob, bob);
-        shapePath(ctx, u.type, L.size, L.size * (u.type === 'heavyInf' || u.type === 'elephant' ? 1 : 1.05)); ctx.fill();
+        shapePath(ctx, shape, L.size, L.size * (shape === 'square' || shape === 'dot' ? 1 : 1.05)); ctx.fill();
         ctx.restore();
       }
     }
     if (bd.shapeA > 0.02) {
       const sh = Math.max(0.55, Math.sqrt(Math.min(1, bd.n / bd.slots.length)));
       ctx.save(); ctx.translate(u.x, u.y); ctx.rotate(u.a + Math.PI / 2);
-      ctx.globalAlpha = bd.shapeA * base; ctx.fillStyle = c[u.type];
-      const w = u.w * (u.type === 'heavyInf' || u.type === 'lineInf' ? sh : 1), d = u.d;
-      if (u.type === 'elephant') { for (let i = 0; i < bd.n; i++) { const p = bd.dots[i]; ctx.restore(); ctx.save(); ctx.globalAlpha = bd.shapeA * base; ctx.fillStyle = c[u.type]; ctx.translate(p.x, p.y); ctx.rotate(u.a + Math.PI / 2); shapePath(ctx, 'elephant', L.size, L.size); ctx.fill(); } }
+      ctx.globalAlpha = bd.shapeA * base; ctx.fillStyle = col;
+      const foot = shape === 'square' || shape === 'shield', w = u.w * (foot ? sh : 1), d = u.d;
+      if (shape === 'dot') { for (let i = 0; i < bd.n; i++) { const p = bd.dots[i]; ctx.restore(); ctx.save(); ctx.globalAlpha = bd.shapeA * base; ctx.fillStyle = col; ctx.translate(p.x, p.y); ctx.rotate(u.a + Math.PI / 2); shapePath(ctx, 'dot', L.size, L.size); ctx.fill(); } }
       else {
-        shapePath(ctx, u.type, w, d); ctx.fill();
-        if (u.type === 'heavyInf' || u.type === 'lineInf') { ctx.fillStyle = c.edge; ctx.fillRect(-w / 2, -d / 2, w, 3); }
-        if (bd.glow > 0.05) { ctx.globalAlpha = bd.shapeA * base * bd.glow * 0.8; ctx.fillStyle = '#D9A441'; shapePath(ctx, u.type, w, d); ctx.fill(); }
+        shapePath(ctx, shape, w, d); ctx.fill();
+        if (foot) { ctx.fillStyle = c.edge; ctx.fillRect(-w / 2, -d / 2, w, 3); }
+        if (bd.glow > 0.05) { ctx.globalAlpha = bd.shapeA * base * bd.glow * 0.8; ctx.fillStyle = '#D9A441'; shapePath(ctx, shape, w, d); ctx.fill(); }
       }
       ctx.restore();
     }
@@ -335,7 +337,7 @@ export const Render = (function () {
     ctx.restore(); ctx.globalAlpha = 1;
   }
   function drawGeneral(ctx, u, opts) {
-    const col = colors(u.side).general;
+    const col = colorOf(u.side, 'general');
     ctx.save(); ctx.translate(u.x, u.y);
     ctx.globalAlpha = opts.ghost ? 0.3 : 1;
     const guards = Math.max(0, Math.round(6 * Math.max(0, u.hp) / 100));
@@ -352,18 +354,18 @@ export const Render = (function () {
   function drawGhostOutline(ctx, u, x, y, a, color) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2);
     ctx.setLineDash([4, 3]); ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.9;
-    shapePath(ctx, u.type === 'general' ? 'heavyInf' : u.type, u.type === 'general' ? 18 : u.w, u.type === 'general' ? 18 : u.d); ctx.stroke();
+    shapePath(ctx, u.type === 'general' ? 'square' : shapeOf(u.type), u.type === 'general' ? 18 : u.w, u.type === 'general' ? 18 : u.d); ctx.stroke();
     ctx.setLineDash([]); ctx.restore(); ctx.globalAlpha = 1;
   }
   // small icon of a troop type for the HTML panel
   function iconSVG(type, side, w = 30, h = 20) {
-    const col = colors(side || 'carthage')[type] || '#1F4E8C';
-    const pts = { heavyInf: '0,0 30,0 30,20 0,20', lineInf: '0,0 30,0 30,11 15,20 0,11', heavyCav: '15,0 30,20 0,20', lightCav: '15,0 30,12.4 30,20 15,8.4 0,20 0,12.4' }[type];
-    if (type === 'elephant') return `<svg width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true"><ellipse cx="8" cy="10" rx="7" ry="7" fill="${col}"/><ellipse cx="22" cy="10" rx="7" ry="7" fill="${col}"/></svg>`;
+    const col = colorOf(side || 'carthage', type), shape = shapeOf(type);
+    const pts = { square: '0,0 30,0 30,20 0,20', shield: '0,0 30,0 30,11 15,20 0,11', triangle: '15,0 30,20 0,20', chevron: '15,0 30,12.4 30,20 15,8.4 0,20 0,12.4' }[shape];
+    if (shape === 'dot') return `<svg width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true"><ellipse cx="8" cy="10" rx="7" ry="7" fill="${col}"/><ellipse cx="22" cy="10" rx="7" ry="7" fill="${col}"/></svg>`;
     if (!pts) return `<svg width="${h}" height="${h}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#FBF9F4" stroke="${col}" stroke-width="2"/><path d="M10 4.5 L11.4 8.2 L15.3 8.3 L12.2 10.7 L13.3 14.5 L10 12.3 L6.7 14.5 L7.8 10.7 L4.7 8.3 L8.6 8.2 Z" fill="${col}"/></svg>`;
     return `<svg width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true"><polygon points="${pts}" fill="${col}"/></svg>`;
   }
-  return { buildTerrain, reset, update, drawSoldiers, drawDust, drawRallyWave, drawGeneral, drawGhostOutline, shapePath, iconSVG, COL, colors, setPalette, bodies };
+  return { buildTerrain, reset, update, drawSoldiers, drawDust, drawRallyWave, drawGeneral, drawGhostOutline, shapePath, iconSVG, colors, colorOf, setPalette, bodies };
 })();
 
 export default Render;
