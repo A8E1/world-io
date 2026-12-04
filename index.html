@@ -2190,25 +2190,25 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
       return `<svg width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true"><polygon points="${pts}" fill="${col}"/></svg>`;
     }
     function drawVolley(ctx2, v) {
-      const dx = v.tx - v.x, dy = v.ty - v.y, dist2 = Math.sqrt(dx * dx + dy * dy), flight = Math.max(8, dist2 / 6);
+      const dx = v.tx - v.x, dy = v.ty - v.y, dist2 = Math.sqrt(dx * dx + dy * dy), flight = Math.max(12, dist2 / 3.5);
       const p = v.age / flight;
       if (p >= 1) return;
-      const n = v.what === "javelins" ? 4 : 6, nx = -dy / (dist2 || 1), ny = dx / (dist2 || 1), lift = dist2 * 0.18 * Math.sin(Math.PI * p);
+      const n = v.what === "javelins" ? 5 : 8, nx = -dy / (dist2 || 1), ny = dx / (dist2 || 1), lift = dist2 * 0.2 * Math.sin(Math.PI * p);
       ctx2.save();
       ctx2.strokeStyle = "#1C1B19";
       ctx2.fillStyle = "#1C1B19";
-      ctx2.globalAlpha = 0.55 * (1 - p * 0.4);
+      ctx2.globalAlpha = 0.8 * (1 - p * 0.3);
       ctx2.lineCap = "round";
       for (let i = 0; i < n; i++) {
-        const off = (i - (n - 1) / 2) * 3.2, q = Math.min(1, p + i % 3 * 0.04), x = v.x + dx * q + nx * off, y = v.y + dy * q + ny * off - lift;
+        const off = (i - (n - 1) / 2) * 3.6, q = Math.min(1, p + i % 3 * 0.05), x = v.x + dx * q + nx * off, y = v.y + dy * q + ny * off - lift;
         if (v.what === "stones") {
           ctx2.beginPath();
-          ctx2.arc(x, y, 0.9, 0, 6.3);
+          ctx2.arc(x, y, 1.4, 0, 6.3);
           ctx2.fill();
           continue;
         }
-        const len = v.what === "javelins" ? 5 : 3.2;
-        ctx2.lineWidth = v.what === "javelins" ? 1 : 0.8;
+        const len = v.what === "javelins" ? 8 : 6;
+        ctx2.lineWidth = v.what === "javelins" ? 1.5 : 1.2;
         ctx2.beginPath();
         ctx2.moveTo(x - dx / dist2 * len, y - dy / dist2 * len);
         ctx2.lineTo(x, y);
@@ -2562,7 +2562,7 @@ button.node,button.node.on{border:0;background:none;min-height:0;padding:0}
     const out = [];
     for (let i = b.events.length - 1; i >= 0; i--) {
       const e = b.events[i];
-      if (b.tick - e.tick > 45) break;
+      if (b.tick - e.tick > 60) break;
       if (e.key === "volley") out.push({ x: e.x, y: e.y, tx: e.tx, ty: e.ty, from: e.from, to: e.to, what: e.what, age: b.tick - e.tick });
     }
     return out;

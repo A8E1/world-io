@@ -396,14 +396,14 @@ export const Render = (function () {
   }
   // arrows, stones and javelins in flight: drawn from 'volley' events, in battle time; age in ticks
   function drawVolley(ctx, v) {
-    const dx = v.tx - v.x, dy = v.ty - v.y, dist = Math.sqrt(dx * dx + dy * dy), flight = Math.max(8, dist / 6);
+    const dx = v.tx - v.x, dy = v.ty - v.y, dist = Math.sqrt(dx * dx + dy * dy), flight = Math.max(12, dist / 3.5);
     const p = v.age / flight; if (p >= 1) return;
-    const n = v.what === 'javelins' ? 4 : 6, nx = -dy / (dist || 1), ny = dx / (dist || 1), lift = dist * 0.18 * Math.sin(Math.PI * p);
-    ctx.save(); ctx.strokeStyle = '#1C1B19'; ctx.fillStyle = '#1C1B19'; ctx.globalAlpha = 0.55 * (1 - p * 0.4); ctx.lineCap = 'round';
+    const n = v.what === 'javelins' ? 5 : 8, nx = -dy / (dist || 1), ny = dx / (dist || 1), lift = dist * 0.2 * Math.sin(Math.PI * p);
+    ctx.save(); ctx.strokeStyle = '#1C1B19'; ctx.fillStyle = '#1C1B19'; ctx.globalAlpha = 0.8 * (1 - p * 0.3); ctx.lineCap = 'round';
     for (let i = 0; i < n; i++) {
-      const off = (i - (n - 1) / 2) * 3.2, q = Math.min(1, p + (i % 3) * 0.04), x = v.x + dx * q + nx * off, y = v.y + dy * q + ny * off - lift;
-      if (v.what === 'stones') { ctx.beginPath(); ctx.arc(x, y, 0.9, 0, 6.3); ctx.fill(); continue; }
-      const len = v.what === 'javelins' ? 5 : 3.2; ctx.lineWidth = v.what === 'javelins' ? 1 : 0.8;
+      const off = (i - (n - 1) / 2) * 3.6, q = Math.min(1, p + (i % 3) * 0.05), x = v.x + dx * q + nx * off, y = v.y + dy * q + ny * off - lift;
+      if (v.what === 'stones') { ctx.beginPath(); ctx.arc(x, y, 1.4, 0, 6.3); ctx.fill(); continue; }
+      const len = v.what === 'javelins' ? 8 : 6; ctx.lineWidth = v.what === 'javelins' ? 1.5 : 1.2;
       ctx.beginPath(); ctx.moveTo(x - dx / dist * len, y - dy / dist * len); ctx.lineTo(x, y); ctx.stroke();
     }
     ctx.restore(); ctx.globalAlpha = 1;
