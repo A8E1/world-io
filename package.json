@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc -p jsconfig.json",
     "test:engine": "node --test \"test/engine/*.test.js\"",
+    "test:campaign": "node --test \"test/campaign/*.test.js\"",
     "test:app": "node verify/cli.mjs run",
     "shot": "node verify/cli.mjs shot",
     "verify": "node verify/cli.mjs all"

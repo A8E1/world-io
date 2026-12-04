@@ -18,7 +18,12 @@ export type Order =
   | { type: 'ability'; id: string; target?: string; x?: number; y?: number; from?: number };
 
 /** How a battle was started; kept on the battle so replays and rewinds rebuild it exactly. */
-export interface BattleOpts { scenario?: string; seed?: number; aiOff?: boolean; name?: string; legend?: string[] }
+export interface BattleOpts {
+  scenario?: string; seed?: number; aiOff?: boolean;
+  /** Mythical General: your general's name, your legend abilities, the ground your approach led to, your
+   *  army (by role), how much the enemy has grown, your army's fatigue and your wounds. */
+  name?: string; legend?: string[]; ground?: string; army?: any[]; enemyScale?: number; fatigue?: number; wounds?: number;
+}
 
 export interface LogEntry { tick: number; unit: string; order: Order }
 export interface SetupEntry { id: string; x: number; y: number; a: number; hidden: boolean }

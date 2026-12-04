@@ -27,8 +27,8 @@ export default [
   },
   { files: ['scripts/**', 'test/**', 'verify/**', 'eslint.config.js'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
   {
-    // The battle engine: pure, deterministic, no page access.
-    files: ['src/engine.js'],
+    // The battle engine and the Mythical General campaign: pure, deterministic, no page access.
+    files: ['src/engine.js', 'src/campaign.js'],
     languageOptions: { globals: {} },
     rules: {
       'no-restricted-properties': ['error',
@@ -47,6 +47,16 @@ export default [
         { selector: "BinaryExpression[operator='**']", message: engineMessage('The ** operator', 'Multiply it out (x * x).') },
         { selector: "AssignmentExpression[operator='**=']", message: engineMessage('The **= operator', 'Multiply it out.') },
         { selector: "ImportDeclaration", message: 'The engine imports nothing, so it stays pure and portable.' },
+      ],
+    },
+  },
+  {
+    // the campaign may use the engine (its armies, its seeded random numbers) and nothing else
+    files: ['src/campaign.js'],
+    rules: {
+      'no-restricted-syntax': ['error',
+        { selector: "BinaryExpression[operator='**']", message: engineMessage('The ** operator', 'Multiply it out (x * x).') },
+        { selector: "ImportDeclaration[source.value!='./engine.js']", message: 'The campaign imports only the engine, so it stays pure and testable without a page.' },
       ],
     },
   },

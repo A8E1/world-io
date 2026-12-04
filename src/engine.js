@@ -123,7 +123,7 @@ function mkUnit(o) {
     moving: false, moveTime: 0, chargeTime: 0, engagedTime: 0, hp: 100,
     seen: o.side === P, lastSeen: null, flankHits: 0, rearHits: 0, hidden: false,
     boostUntil: -1, moraleHist: [], story: null, attackedFrom: [],
-  }, o, { maxMen: o.men });
+  }, o, { maxMen: o.maxMen || o.men });
   const RG = TYPES[u.type].ranged; if (RG) { u.ammo = RG.ammo; u.reload = 0; }
   return u;
 }
@@ -297,33 +297,50 @@ const CHAERONEA_T = ground({
   deploy: { x0: 52, x1: 888, y0: 236, y1: 406 }, sight: [240, 260], reveal: 56, ai: { rear: [0, -1] },
   enemyBroke: 'The Greek line has broken',
 });
-/** @param {{ name?: string }} [o] */
-function chaeroneaSetup(o) {
+// A Mythical battle's armies are data: your army by role (where each role stands in the historical
+// lineup) and the enemy's. A life replaces your army with its own and scales the enemy as he grows.
+const CHAERONEA_ARMIES = {
+  you: [
+    { id: 'companions', role: 'horseL', type: 'companions', name: 'Companion cavalry', men: 1500, w: 44, d: 16 },
+    { id: 'javL', role: 'screenL', type: 'javelins', name: 'Javelinmen', men: 1200, w: 64, d: 10 },
+    { id: 'phalanxL', role: 'centreL', type: 'phalanx', name: 'Phalanx (left)', men: 6000, w: 70, d: 24 },
+    { id: 'phalanxC', role: 'centre', type: 'phalanx', name: 'Phalanx (centre)', men: 6000, w: 70, d: 24 },
+    { id: 'phalanxR', role: 'centreR', type: 'phalanx', name: 'Phalanx (right)', men: 6000, w: 70, d: 24 },
+    { id: 'archers', role: 'screenR', type: 'archers', name: 'Archers', men: 800, w: 50, d: 10 },
+    { id: 'hypaspists', role: 'footR', type: 'hypaspists', name: 'Hypaspists', men: 3000, w: 52, d: 20 },
+    { id: 'allies', role: 'flankR', type: 'lineInf', name: 'Allied foot', men: 5000, w: 64, d: 18 },
+    { id: 'thessalians', role: 'horseR', type: 'thessalians', name: 'Thessalian horse', men: 600, w: 36, d: 14 },
+  ],
+  at: { horseL: [104, 300], screenL: [250, 244], centreL: [186, 284], centre: [318, 284], centreR: [450, 284], screenR: [480, 244], footR: [574, 284], flankR: [680, 284], horseR: [796, 296], footL: [130, 340], reserve1: [260, 350], reserve2: [520, 350] },
+  general: [330, 346],
+  enemy: [
+    { id: 'sacredBand', type: 'heavyInf', name: 'Sacred Band & Thebans', men: 4000, x: 104, y: 140, w: 50, d: 22 },
+    { id: 'thebans', type: 'heavyInf', name: 'Theban hoplites', men: 8000, x: 202, y: 140, w: 80, d: 24 },
+    { id: 'boeotianHorse', type: 'heavyCav', name: 'Boeotian horse', men: 800, x: 260, y: 92, w: 40, d: 14 },
+    { id: 'alliesC', type: 'lineInf', name: 'Corinthians & Achaeans', men: 5000, x: 336, y: 140, w: 80, d: 18 },
+    { id: 'greekJav', type: 'javelins', name: 'Greek javelinmen', men: 1500, x: 400, y: 178, w: 70, d: 10 },
+    { id: 'alliesR', type: 'lineInf', name: 'Allied Greeks', men: 5000, x: 462, y: 140, w: 80, d: 18 },
+    { id: 'athenians', type: 'heavyInf', name: 'Athenian hoplites', men: 6000, x: 590, y: 140, w: 70, d: 22 },
+    { id: 'athenians2', type: 'heavyInf', name: 'Athenian hoplites (left)', men: 4000, x: 696, y: 146, w: 60, d: 22 },
+    { id: 'slingers', type: 'slingers', name: 'Slingers on the heights', men: 600, x: 790, y: 96, w: 40, d: 10 },
+    { id: 'athenianHorse', type: 'lightCav', name: 'Athenian horse', men: 600, x: 820, y: 168, w: 36, d: 14 },
+    { id: 'chares', type: 'general', name: 'Chares', men: 1, x: 560, y: 66, w: 18, d: 18 },
+  ],
+};
+/** Builds a Mythical battle's units. opts: name (your general), army (your units: id, role, type, name, men,
+ *  maxMen, w, d; each stands at its role's place), enemyScale (his men ×), fatigue (yours at the start),
+ *  wounds (each costs your general 15 of his safety). Without opts it is the historical battle.
+ * @param {any} A @param {BattleOpts} [o] @returns {Unit[]} */
+function mythSetup(A, o) {
+  o = o || {};
   const U = [];
-  const C = (x) => U.push(mkUnit(Object.assign({ side: P, a: UP }, x))), G = (x) => U.push(mkUnit(Object.assign({ side: R, a: DOWN }, x)));
-  C({ id: 'companions', role: 'horseL', type: 'companions', name: 'Companion cavalry', men: 1500, x: 104, y: 300, w: 44, d: 16 });
-  C({ id: 'javL', role: 'screenL', type: 'javelins', name: 'Javelinmen', men: 1200, x: 250, y: 244, w: 64, d: 10 });
-  C({ id: 'phalanxL', role: 'centreL', type: 'phalanx', name: 'Phalanx (left)', men: 6000, x: 186, y: 284, w: 70, d: 24 });
-  C({ id: 'phalanxC', role: 'centre', type: 'phalanx', name: 'Phalanx (centre)', men: 6000, x: 318, y: 284, w: 70, d: 24 });
-  C({ id: 'phalanxR', role: 'centreR', type: 'phalanx', name: 'Phalanx (right)', men: 6000, x: 450, y: 284, w: 70, d: 24 });
-  C({ id: 'archers', role: 'screenR', type: 'archers', name: 'Archers', men: 800, x: 480, y: 244, w: 50, d: 10 });
-  C({ id: 'hypaspists', role: 'footR', type: 'hypaspists', name: 'Hypaspists', men: 3000, x: 574, y: 284, w: 52, d: 20 });
-  C({ id: 'allies', role: 'flankR', type: 'lineInf', name: 'Allied foot', men: 5000, x: 680, y: 284, w: 64, d: 18 });
-  C({ id: 'thessalians', role: 'horseR', type: 'thessalians', name: 'Thessalian horse', men: 600, x: 796, y: 296, w: 36, d: 14 });
-  C({ id: 'you', role: 'general', type: 'general', name: (o && o.name) || 'The prince', men: 1, x: 330, y: 346, w: 18, d: 18 });
-  G({ id: 'sacredBand', type: 'heavyInf', name: 'Sacred Band & Thebans', men: 4000, x: 104, y: 140, w: 50, d: 22 });
-  G({ id: 'thebans', type: 'heavyInf', name: 'Theban hoplites', men: 8000, x: 202, y: 140, w: 80, d: 24 });
-  G({ id: 'boeotianHorse', type: 'heavyCav', name: 'Boeotian horse', men: 800, x: 260, y: 92, w: 40, d: 14 });
-  G({ id: 'alliesC', type: 'lineInf', name: 'Corinthians & Achaeans', men: 5000, x: 336, y: 140, w: 80, d: 18 });
-  G({ id: 'greekJav', type: 'javelins', name: 'Greek javelinmen', men: 1500, x: 400, y: 178, w: 70, d: 10 });
-  G({ id: 'alliesR', type: 'lineInf', name: 'Allied Greeks', men: 5000, x: 462, y: 140, w: 80, d: 18 });
-  G({ id: 'athenians', type: 'heavyInf', name: 'Athenian hoplites', men: 6000, x: 590, y: 140, w: 70, d: 22 });
-  G({ id: 'athenians2', type: 'heavyInf', name: 'Athenian hoplites (left)', men: 4000, x: 696, y: 146, w: 60, d: 22 });
-  G({ id: 'slingers', type: 'slingers', name: 'Slingers on the heights', men: 600, x: 790, y: 96, w: 40, d: 10 });
-  G({ id: 'athenianHorse', type: 'lightCav', name: 'Athenian horse', men: 600, x: 820, y: 168, w: 36, d: 14 });
-  G({ id: 'chares', type: 'general', name: 'Chares', men: 1, x: 560, y: 66, w: 18, d: 18 });
+  for (const d of o.army || A.you) U.push(mkUnit(Object.assign({ side: P, a: UP }, d, { x: A.at[d.role][0], y: A.at[d.role][1] }, o.fatigue ? { fatigue: o.fatigue } : {})));
+  U.push(mkUnit({ id: 'you', role: 'general', type: 'general', side: P, a: UP, name: o.name || 'The prince', men: 1, x: A.general[0], y: A.general[1], w: 18, d: 18, ...(o.wounds ? { hp: 100 - 15 * o.wounds } : {}) }));
+  for (const d of A.enemy) U.push(mkUnit(Object.assign({ side: R, a: DOWN }, d, o.enemyScale && d.type !== 'general' ? { men: Math.round(d.men * o.enemyScale) } : {})));
   return U;
 }
+/** @param {BattleOpts} [o] */
+function chaeroneaSetup(o) { return mythSetup(CHAERONEA_ARMIES, o); }
 
 /** Every playable battle: its ground, its armies, and the ids of the two commanders. */
 const SCENARIOS = {
@@ -560,10 +577,10 @@ function cloneSetup(units) { return units.map((u) => ({ id: u.id, x: u.x, y: u.y
  * @param {Unit[]} units @param {BattleOpts} [opts] @returns {Battle} */
 function newBattle(units, opts) {
   opts = opts || {};
-  const sc = SCENARIOS[opts.scenario || 'cannae'];
-  CUR = sc.T;
+  const sc = SCENARIOS[opts.scenario || 'cannae'], T = opts.ground && sc.grounds ? sc.grounds[opts.ground] : sc.T;
+  CUR = T;
   const b = {
-    scenario: sc.id, T: sc.T,
+    scenario: sc.id, T,
     tick: 0, t: 0, units, byId: {}, events: [], over: null, log: [], aiOff: !!opts.aiOff,
     rng: mulberry32(opts.seed || 216), setup: cloneSetup(units), seed: opts.seed || 216,
     stats: { firstRear: null, hannibalMinHp: 100, roman0: 0, carth0: 0, firstContact: null },
@@ -1019,7 +1036,9 @@ function enemyAI(b) {
   }
 }
 
-export const ENGINE = { TICK, W, H, RIVER_X, HILL, DEAD, DEPLOY, P, R, WIND, TYPES, VS, TERRAIN, FORMATIONS, PRESETS, ABILITIES, mod, concealed, RALLY_COOLDOWN, SCENARIOS,
+/** The ground a battle is fought on: its own, or the variant a Mythical approach led to. */
+const groundOf = (id, variant) => (variant && SCENARIOS[id].grounds ? SCENARIOS[id].grounds[variant] : SCENARIOS[id].T);
+export const ENGINE = { TICK, W, H, RIVER_X, HILL, DEAD, DEPLOY, P, R, WIND, TYPES, VS, TERRAIN, FORMATIONS, PRESETS, ABILITIES, mod, concealed, groundOf, RALLY_COOLDOWN, SCENARIOS,
   cannaeSetup, areaAt, isInf, isCav, rangeOf, inReach, lineClear, inMist, applyFormation, newBattle, fingerprint, battleFromSetup, simulate, advanceWithLog, canOrder, step, issueOrder, messengerTicks, strength, general,
   distToRect, attackDir, inContact, onHill, inDeadGround, facingWind, wrap, dsin, dcos, datan2, dhyp, mulberry32, dist, alive };
 export default ENGINE;

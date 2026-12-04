@@ -108,7 +108,7 @@ async function main() {
     const ok = step('lint', 'npx', ['eslint', '.'])
       && step('types', 'npx', ['tsc', '-p', 'jsconfig.json'])
       && step(CI ? 'index.html is up to date' : 'build', 'node', ['scripts/build.mjs', ...(CI ? ['--check'] : [])])
-      && step('engine tests', 'node', ['--test', '--test-reporter=dot', 'test/engine/*.test.js']);
+      && step('engine and campaign tests', 'node', ['--test', '--test-reporter=dot', 'test/engine/*.test.js', 'test/campaign/*.test.js']);
     if (!ok) return 1;
     process.stdout.write('\n▶ product scenarios\n');
     await rm(OUT, { recursive: true, force: true });
